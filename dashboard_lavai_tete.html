@@ -602,6 +602,80 @@ tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
+
+/* ══ Resultados Financeiros (página nova) ══ */
+body.pag-resultados .so-painel{display:none !important}
+.res-topo{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 14px}
+.res-topo h2{font-family:var(--font-heading);font-size:22px;color:var(--ink);letter-spacing:-.3px}
+.res-topo .res-periodo{color:var(--slate);font-size:13px;margin-top:2px}
+.res-botoes{display:flex;gap:8px;flex-wrap:wrap}
+.res-btn{display:inline-flex;align-items:center;gap:7px;border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:600;border:1px solid var(--mist);background:#fff;color:var(--ink);cursor:pointer}
+.res-btn:hover{border-color:#B9CCDA;background:var(--foam)}
+.res-btn.verde{background:var(--mint);border-color:var(--mint);color:#fff}.res-btn.verde:hover{background:#0F8F6B}
+.res-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.res-kpi{background:#fff;border:1px solid var(--mist);border-radius:16px;padding:16px 18px;position:relative;overflow:hidden;box-shadow:0 2px 10px -6px rgba(14,42,71,.12)}
+.res-kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3.5px;background:var(--mist)}
+.res-kpi.pos::before{background:var(--mint)}.res-kpi.neg::before{background:var(--coral)}
+.res-kpi .rot{font-size:12.5px;color:var(--slate)}
+.res-kpi .val{font-family:var(--font-heading);font-size:22px;font-weight:700;color:var(--ink);margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.res-kpi.pos .val{color:#0B8A66}.res-kpi.neg .val{color:var(--coral)}
+.res-kpi .sub{font-size:11.5px;color:var(--slate);margin-top:4px}
+.res-secao{margin-bottom:24px}
+.res-secao > h3{font-family:var(--font-heading);font-size:16px;color:var(--ink);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.res-secao > h3 .dica{font-family:var(--font-body);font-weight:400;font-size:12.5px;color:var(--slate)}
+.res-tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.res-tipo{background:#fff;border:1px solid var(--mist);border-radius:16px;padding:16px 18px;border-top:4px solid var(--cor)}
+.res-tipo-cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.res-tipo-nome{font-family:var(--font-heading);font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+.res-tipo-nome i{color:var(--cor)}
+.res-tipo-share{font-size:12px;color:var(--slate)}
+.res-tipo-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.res-tipo-nums b{display:block;font-family:var(--font-heading);font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.res-tipo-nums span{font-size:11.5px;color:var(--slate)}
+.res-tipo-nums b.neg{color:var(--coral)}.res-tipo-nums b.pos{color:#0B8A66}
+.res-tipo-barra{height:6px;background:var(--foam);border-radius:3px;overflow:hidden;margin-bottom:10px}
+.res-tipo-barra span{display:block;height:100%;background:var(--cor)}
+.res-tipo-acao{font-size:12.5px;color:var(--text);background:var(--foam);border-radius:10px;padding:9px 11px;line-height:1.45}
+.res-tipo-acao strong{color:var(--ink)}
+.res-acoes{background:#fff;border:1px solid var(--mist);border-radius:16px;overflow:hidden}
+.res-acao{display:grid;grid-template-columns:110px minmax(0,220px) minmax(0,1fr);gap:14px;align-items:start;padding:12px 16px;border-bottom:1px solid #EDF2F6;cursor:pointer}
+.res-acao:last-child{border-bottom:none}
+.res-acao:hover,.res-acao:focus-visible{background:#F7FBFD;outline:none}
+.res-nivel{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;justify-self:start}
+.res-nivel.urgente{background:rgba(224,86,74,.12);color:#B8382D}
+.res-nivel.atencao{background:rgba(233,162,59,.16);color:#9A6210}
+.res-nivel.oportunidade{background:rgba(20,166,126,.12);color:#0B7F5F}
+.res-nivel.info{background:rgba(26,175,208,.12);color:var(--aqua-d)}
+.res-nivel.ok{background:var(--foam);color:var(--slate)}
+.res-acao-pdv{font-weight:600;color:var(--ink)}
+.res-acao-pdv small{display:block;font-weight:400;color:var(--slate);font-size:11.5px}
+.res-acao-txt{font-size:13px;color:var(--text);line-height:1.45}
+.res-acao-txt b{color:var(--ink)}
+.res-mais{padding:10px 16px;text-align:center;font-size:12.5px;color:var(--aqua-d);font-weight:600;cursor:pointer;background:var(--foam)}
+.res-abas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.res-aba{border:1px solid var(--mist);background:#fff;color:var(--ink);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer}
+.res-aba.ativa{background:var(--ink);border-color:var(--ink);color:#fff}
+.res-tabela-wrap{background:#fff;border:1px solid var(--mist);border-radius:16px;overflow:auto}
+.res-tabela{width:100%;border-collapse:collapse;font-size:12.5px;min-width:980px}
+.res-tabela th{position:sticky;top:0;background:var(--foam);color:var(--slate);font-weight:600;text-align:right;padding:10px 12px;border-bottom:1px solid var(--mist);white-space:nowrap}
+.res-tabela th:first-child,.res-tabela td:first-child,.res-tabela th.esq,.res-tabela td.esq{text-align:left}
+.res-tabela td{padding:10px 12px;border-bottom:1px solid #EDF2F6;text-align:right;font-variant-numeric:tabular-nums;color:var(--text);vertical-align:top}
+.res-tabela tbody tr{cursor:pointer}
+.res-tabela tbody tr:hover td{background:#F7FBFD}
+.res-tabela tfoot td{background:var(--foam);font-weight:700;color:var(--ink)}
+.res-tabela .pdv{font-weight:600;color:var(--ink)}
+.res-tabela .tag{display:inline-block;font-size:10.5px;font-weight:600;border-radius:6px;padding:1px 6px;margin-top:3px;background:var(--foam);color:var(--slate)}
+.res-tabela .neg{color:var(--coral);font-weight:600}.res-tabela .pos{color:#0B8A66;font-weight:600}
+.res-tabela .acao{max-width:320px;white-space:normal;text-align:left;color:var(--text);font-size:12px;line-height:1.4}
+.res-spark{display:inline-flex;align-items:flex-end;gap:2px;height:20px;margin-left:6px;vertical-align:middle}
+.res-spark i{display:block;width:4px;border-radius:1px;background:#B9CCDA}
+.res-spark i.ult{background:var(--ink)}
+.res-sim{background:#fff;border:1px solid var(--mist);border-radius:16px;padding:4px 18px;margin-bottom:24px}
+.res-sim summary{cursor:pointer;padding:12px 0;font-family:var(--font-heading);font-weight:600;color:var(--ink)}
+.res-sim[open] summary{border-bottom:1px solid var(--mist);margin-bottom:12px}
+.res-sim .fin-sim-card{border:none;box-shadow:none;padding:0 0 14px;margin:0}
+@media (max-width:760px){.res-acao{grid-template-columns:1fr;gap:6px}}
+
 /* ══ Faixa de cotações no rodapé (estilo terminal financeiro) ══ */
 body{padding-bottom:44px}
 .insight-strip{display:none !important}
@@ -703,9 +777,6 @@ body{padding-bottom:44px}
       </button>
       <button class="page-tab fin" id="tab-resultados" onclick="switchPage('resultados')">
         <i class="fas fa-chart-pie"></i> Resultados Financeiros
-      </button>
-      <button class="page-tab trend" id="tab-tendencias" onclick="switchPage('tendencias')">
-        <i class="fas fa-chart-line"></i> Tendências e Ações
       </button>
       <a href="repasse_condominios.html" class="page-tab" style="background:rgba(20,166,126,0.1);color:#0B6B53;border:1px solid rgba(20,166,126,0.28)">
         <i class="fas fa-hand-holding-dollar"></i> Repasse Condomínios
@@ -815,10 +886,10 @@ body{padding-bottom:44px}
   <!-- ══════════════════════════════════════════════════
        KPI MAIN — 9 CARDS EXECUTIVOS (5 + 4)
   ══════════════════════════════════════════════════ -->
-  <div class="section-label">Visão Geral Operacional e Financeira</div>
+  <div class="section-label so-painel">Visão Geral Operacional e Financeira</div>
 
   <!-- LINHA 1: 5 CARDS -->
-  <div class="kpi-exec-row-1" id="kpi-main">
+  <div class="kpi-exec-row-1 so-painel" id="kpi-main">
     <!-- 1. Valor Total Faturado -->
     <div class="exec-card accent-mint" data-drill="faturamento" role="button" tabindex="0" onclick="abrirDetalhe('faturamento')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('faturamento')}">
       <div class="exec-card-top">
@@ -916,7 +987,7 @@ body{padding-bottom:44px}
   </div>
 
   <!-- LINHA 2: 4 CARDS -->
-  <div class="kpi-exec-row-2">
+  <div class="kpi-exec-row-2 so-painel">
     <!-- 6. Parque Instalado -->
     <div class="exec-card accent-slate" data-drill="parque" role="button" tabindex="0" onclick="abrirDetalhe('parque')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('parque')}">
       <div class="exec-card-top">
@@ -1116,17 +1187,37 @@ body{padding-bottom:44px}
        PÁGINA: RESULTADOS FINANCEIROS (+ SIMULADOR)
   ══════════════════════════════════════════════ -->
   <div id="page-resultados">
-    <div class="fin-section-title" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-      <span><i class="fas fa-chart-pie" style="color:var(--aqua)"></i> Consolidado Financeiro</span>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <button class="btn-export" onclick="openReportModal()" style="background:linear-gradient(135deg,#059669,#10b981);font-size:12px;padding:7px 14px"><i class="fas fa-file-excel"></i> Relatório Excel por PDV</button>
-        <div class="fin-view-toggle" style="margin:0">
-          <button class="fin-view-btn active" id="finview-cards" onclick="setFinView('cards')"><i class="fas fa-th-large"></i> Cards</button>
-          <button class="fin-view-btn" id="finview-table" onclick="setFinView('table')"><i class="fas fa-table"></i> Tabela</button>
-        </div>
+    <div class="res-topo">
+      <div>
+        <h2>Resultados Financeiros</h2>
+        <div class="res-periodo" id="res-periodo">—</div>
+      </div>
+      <div class="res-botoes">
+        <button class="res-btn" onclick="exportResultadosExcel()"><i class="fas fa-table"></i> Baixar tabela (Excel)</button>
+        <button class="res-btn verde" onclick="openReportModal()"><i class="fas fa-file-excel"></i> Relatório detalhado por PDV</button>
       </div>
     </div>
 
+    <div class="res-kpis" id="res-kpis"></div>
+
+    <section class="res-secao">
+      <h3><i class="fas fa-layer-group" style="color:var(--aqua)"></i> Por tipo de negócio</h3>
+      <div class="res-tipos" id="res-tipos"></div>
+    </section>
+
+    <section class="res-secao">
+      <h3><i class="fas fa-list-check" style="color:var(--coral)"></i> Ações prioritárias <span class="dica">clique num PDV para filtrar a página por ele</span></h3>
+      <div class="res-acoes" id="res-acoes"></div>
+    </section>
+
+    <section class="res-secao">
+      <h3><i class="fas fa-store" style="color:var(--ink)"></i> Resultado por PDV</h3>
+      <div class="res-abas" id="res-abas"></div>
+      <div class="res-tabela-wrap"><table class="res-tabela" id="res-tabela"></table></div>
+    </section>
+
+    <details class="res-sim">
+      <summary><i class="fas fa-sliders" style="color:var(--aqua-d)"></i> Simulador: reajuste de preço e ganho de giro</summary>
     <!-- SIMULADOR DE BREAK-EVEN / REAJUSTE EM TEMPO REAL -->
     <div class="fin-sim-card">
       <div class="sim-slider-box">
@@ -1166,6 +1257,9 @@ body{padding-bottom:44px}
       </div>
     </div>
 
+    </details>
+
+    <div id="fin-legado" hidden>
     <div class="fin-kpi-grid" id="fin-kpi-grid">
       <div class="fin-kpi revenue">
         <div class="fin-kpi-label">Receita Total</div>
@@ -1231,18 +1325,10 @@ body{padding-bottom:44px}
         </table>
       </div>
     </div>
+    </div>
   </div><!-- /page-resultados -->
 
-  <!-- ══════════════════════════════════════════════
-       PÁGINA: ANÁLISE DE TENDÊNCIAS POR PDV
-  ══════════════════════════════════════════════ -->
-  <div id="page-tendencias">
-    <div class="fin-section-title" style="margin-bottom:16px">
-      <i class="fas fa-chart-line" style="color:#8b5cf6"></i> Análise de Tendências por PDV
-    </div>
-    <div class="trend-summary-grid" id="trend-summary-grid"></div>
-    <div class="trend-grid" id="trend-grid"></div>
-  </div><!-- /page-tendencias -->
+
 
   <!-- MODAL: RELATÓRIO FINANCEIRO POR PDV -->
   <div id="report-modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);z-index:9000;overflow-y:auto;padding:20px" onclick="closeReportModal(event)">
@@ -3386,6 +3472,146 @@ function _syncBotoesMes() {
 const _applyFilterSemSync = applyFilter;
 applyFilter = function () { _syncBotoesMes(); return _applyFilterSemSync.apply(this, arguments); };
 
+// ══════════════════════════════════════════════════════
+// RESULTADOS FINANCEIROS — por PDV, por tipo de negócio e ações
+// (inclui a análise de tendência que ficava na antiga aba Tendências)
+// ══════════════════════════════════════════════════════
+let _resOrdem = 'prioridade', _resTodasAcoes = false, _resLinhas = [], _tendCache = { chave: '', mapa: {} };
+const _TIPOS_NEG = {
+  RUA:   { nome: 'Rua / Varejo', icone: 'fa-store',         cor: '#1AAFD0' },
+  GPA:   { nome: 'GPA (Extra)',  icone: 'fa-cart-shopping', cor: '#E9A23B' },
+  CONDO: { nome: 'Condomínios',  icone: 'fa-building',      cor: '#4F46E5' }
+};
+const _NIVEL = { urgente: 0, atencao: 1, oportunidade: 2, info: 3, ok: 4 };
+const _NIVEL_ROT = { urgente: 'Urgente', atencao: 'Atenção', oportunidade: 'Oportunidade', info: 'Acompanhar', ok: 'Saudável' };
+function _tipoNegocio(custo) { return custo.tipo === 'CONDO' ? 'CONDO' : (/extra/i.test(custo.pdv) ? 'GPA' : 'RUA'); }
+function _tendenciasPorPdv() {
+  const chave = allRows.length + '|' + (document.getElementById('filter-nucleo') || {}).value;
+  if (_tendCache.chave !== chave) {
+    let t = []; try { t = renderTrends() || []; } catch (e) { console.error('tendências', e); }
+    _tendCache = { chave, mapa: Object.fromEntries(t.map(x => [x.pdv, x])) };
+  }
+  return _tendCache.mapa;
+}
+function _pct(v) { return `${v > 0 ? '+' : ''}${fmtN(v, 1)}%`; }
+function _acaoPdv(l) {
+  const t = l.tend;
+  if (l.receita <= 0) return { nivel: 'urgente', txt: 'Sem vendas no período. Verificar máquinas, internet e meios de pagamento no local.' };
+  if (l.resultado < 0) {
+    const falta = l.faltaMes > 0 && isFinite(l.faltaMes) ? ` Faltam <b>~${Math.ceil(l.faltaMes).toLocaleString('pt-BR')} ciclos/mês</b> para empatar.` : '';
+    const como = l.giro < 1.2 ? 'Demanda baixa: divulgação local (condomínios e comércio vizinho) ou avaliar realocar as máquinas.'
+               : 'Custo fixo alto para o volume: renegociar aluguel/comissão ou reajustar o preço.';
+    return { nivel: 'urgente', txt: `Prejuízo de <b>${fmtBRL(Math.abs(l.resultado))}</b> no período.${falta} ${como}` };
+  }
+  if (t && t.status === 'down') {
+    const queda = t.valPrev > 0 ? `Faturamento caiu <b>${fmtN(Math.abs(t.mom), 1)}%</b> no último mês fechado. ` : '';
+    return { nivel: 'atencao', txt: `${queda}Checar manutenção, insumos e concorrência; fazer promoção no horário ocioso.` };
+  }
+  if (l.margem < 10) return { nivel: 'atencao', txt: `Margem baixa (<b>${fmtN(l.margem, 1)}%</b>). Revisar custos fixos ou reajustar o preço.` };
+  if (t && t.status === 'up') {
+    return l.giro >= 2.5
+      ? { nivel: 'oportunidade', txt: `Em alta (${_pct(t.mom)} no mês) e giro de <b>${fmtN(l.giro, 1)}</b> ciclos/máq/dia. Avaliar instalar mais uma torre.` }
+      : { nivel: 'oportunidade', txt: `Em alta (${_pct(t.mom)} no mês). Reforçar divulgação para manter o ritmo.` };
+  }
+  if (l.giro >= 3) return { nivel: 'oportunidade', txt: `Giro alto (<b>${fmtN(l.giro, 1)}</b> ciclos/máq/dia): risco de fila. Avaliar mais uma torre.` };
+  if (t && t.status === 'new') return { nivel: 'info', txt: 'PDV novo: acompanhar o crescimento mês a mês.' };
+  return { nivel: 'ok', txt: 'Saudável. Manter manutenção preventiva e acompanhar o ticket médio.' };
+}
+function _montarLinhasResultado() {
+  const { result, diasPeriodo } = getFilteredPdvData(), dias = Math.max(1, diasPeriodo || 1), tend = _tendenciasPorPdv();
+  return { dias, linhas: result.map(({ custo, calc }) => {
+    const ciclos = calc.washCycles + calc.dryCycles, maq = Math.max(1, custo.stack) * 2;
+    const l = { pdv: custo.pdv, tipo: _tipoNegocio(custo), receita: calc.receita, custos: calc.totalCustos, resultado: calc.resultado,
+      margem: calc.margemLiq, ciclos, maq, giro: ciclos / maq / dias, tend: tend[custo.pdv] || null,
+      faltaMes: isFinite(calc.ciclosBE) ? (calc.ciclosBE - ciclos) / dias * 30 : Infinity };
+    l.acao = _acaoPdv(l); return l;
+  }).filter(l => l.receita > 0 || l.custos > 0) };
+}
+function _somar(ls) {
+  const s = { receita: 0, custos: 0, resultado: 0, ciclos: 0, maq: 0, n: ls.length, neg: 0 };
+  ls.forEach(l => { s.receita += l.receita; s.custos += l.custos; s.resultado += l.resultado; if (l.receita > 0) { s.ciclos += l.ciclos; s.maq += l.maq; } if (l.resultado < 0) s.neg++; });
+  s.margem = s.receita > 0 ? s.resultado / s.receita * 100 : 0; return s;
+}
+function renderResultados() {
+  if (currentPage !== 'resultados' || !document.getElementById('res-kpis')) return;
+  const { dias, linhas } = _montarLinhasResultado(); _resLinhas = linhas;
+  const T = _somar(linhas), giroRede = T.maq ? T.ciclos / T.maq / dias : 0;
+  document.getElementById('res-periodo').textContent = `${dias} dia${dias > 1 ? 's' : ''} no período filtrado · ${linhas.length} PDVs · use os filtros do topo para mudar o período`;
+  const k = (rot, val, sub, cls) => `<div class="res-kpi ${cls || ''}"><div class="rot">${rot}</div><div class="val">${val}</div><div class="sub">${sub}</div></div>`;
+  document.getElementById('res-kpis').innerHTML =
+    k('Receita', fmtBRL(T.receita), `${T.ciclos.toLocaleString('pt-BR')} ciclos`) +
+    k('Custos (produto, água, luz e fixos)', fmtBRL(T.custos), `${T.receita > 0 ? fmtN(T.custos / T.receita * 100, 1) : '0'}% da receita`) +
+    k('Resultado líquido', fmtBRL(T.resultado), T.resultado >= 0 ? 'Lucro no período' : 'Prejuízo no período', T.resultado >= 0 ? 'pos' : 'neg') +
+    k('Margem líquida', `${fmtN(T.margem, 1)}%`, 'Resultado ÷ receita', T.margem >= 15 ? 'pos' : T.margem < 0 ? 'neg' : '') +
+    k('PDVs no prejuízo', `${T.neg} de ${T.n}`, T.neg ? 'Veja as ações abaixo' : 'Todos no azul', T.neg ? 'neg' : 'pos') +
+    k('Giro da rede', fmtN(giroRede, 1), 'ciclos por máquina por dia (meta 2,5)', giroRede >= 2.5 ? 'pos' : '');
+
+  // Por tipo de negócio
+  document.getElementById('res-tipos').innerHTML = Object.entries(_TIPOS_NEG).map(([cod, info]) => {
+    const ls = linhas.filter(l => l.tipo === cod); if (!ls.length) return '';
+    const s = _somar(ls), share = T.receita > 0 ? s.receita / T.receita * 100 : 0, giro = s.maq ? s.ciclos / s.maq / dias : 0;
+    const ord = [...ls].sort((a, b) => b.resultado - a.resultado), melhor = ord[0], pior = ord[ord.length - 1];
+    const curto = n => n.replace(/^\d+#\s*/, '');
+    let acao;
+    if (s.resultado < 0) acao = `<strong>Segmento no prejuízo.</strong> Priorizar os ${s.neg} PDV${s.neg > 1 ? 's' : ''} negativos, começando por ${curto(pior.pdv)} (${fmtBRL(pior.resultado)}).`;
+    else if (s.neg) acao = `<strong>${s.neg} PDV${s.neg > 1 ? 's' : ''} no prejuízo</strong> puxa${s.neg > 1 ? 'm' : ''} o resultado para baixo. Pior: ${curto(pior.pdv)} (${fmtBRL(pior.resultado)}). Melhor: ${curto(melhor.pdv)}.`;
+    else if (s.margem < 10) acao = `<strong>Margem apertada (${fmtN(s.margem, 1)}%).</strong> Revisar contratos de aluguel/comissão do segmento.`;
+    else acao = `<strong>Segmento saudável.</strong> Destaque: ${curto(melhor.pdv)} (${fmtBRL(melhor.resultado)}).${giro >= 2.5 ? ' Giro alto: espaço para expandir.' : ''}`;
+    return `<div class="res-tipo" style="--cor:${info.cor}">
+      <div class="res-tipo-cab"><span class="res-tipo-nome"><i class="fas ${info.icone}"></i> ${info.nome}</span><span class="res-tipo-share">${ls.length} PDVs · ${fmtN(share, 0)}% da receita</span></div>
+      <div class="res-tipo-barra"><span style="width:${share}%"></span></div>
+      <div class="res-tipo-nums">
+        <div><b>${fmtBRL(s.receita)}</b><span>Receita</span></div>
+        <div><b class="${s.resultado < 0 ? 'neg' : 'pos'}">${fmtBRL(s.resultado)}</b><span>Resultado</span></div>
+        <div><b>${fmtN(s.margem, 1)}%</b><span>Margem · giro ${fmtN(giro, 1)}</span></div>
+      </div>
+      <div class="res-tipo-acao">${acao}</div></div>`;
+  }).join('');
+
+  // Ações prioritárias
+  const acoes = linhas.filter(l => _NIVEL[l.acao.nivel] <= 2)
+    .sort((a, b) => _NIVEL[a.acao.nivel] - _NIVEL[b.acao.nivel] || a.resultado - b.resultado);
+  const visiveis = _resTodasAcoes ? acoes : acoes.slice(0, 8);
+  const esc = n => n.replace(/'/g, "\\'");
+  document.getElementById('res-acoes').innerHTML = acoes.length
+    ? visiveis.map(l => `<div class="res-acao" role="button" tabindex="0" onclick="filtrarPorPdv('${esc(l.pdv)}')" onkeydown="if(event.key==='Enter')filtrarPorPdv('${esc(l.pdv)}')">
+        <span class="res-nivel ${l.acao.nivel}">${_NIVEL_ROT[l.acao.nivel]}</span>
+        <span class="res-acao-pdv">${l.pdv}<small>${_TIPOS_NEG[l.tipo].nome} · resultado ${fmtBRL(l.resultado)}</small></span>
+        <span class="res-acao-txt">${l.acao.txt}</span></div>`).join('') +
+      (acoes.length > 8 ? `<div class="res-mais" onclick="_resTodasAcoes=!_resTodasAcoes;renderResultados()">${_resTodasAcoes ? 'Mostrar menos' : `Ver todas as ${acoes.length} ações`}</div>` : '')
+    : '<div class="res-acao" style="cursor:default"><span class="res-nivel ok">Tudo certo</span><span class="res-acao-txt" style="grid-column:2/4">Nenhum PDV precisa de ação no período.</span></div>';
+
+  // Tabela por PDV
+  const ORD = { prioridade: 'Prioridade', resultado: 'Resultado', receita: 'Receita', margem: 'Margem', tendencia: 'Tendência' };
+  document.getElementById('res-abas').innerHTML = Object.entries(ORD).map(([k, v]) => `<button class="res-aba ${_resOrdem === k ? 'ativa' : ''}" onclick="_resOrdem='${k}';renderResultados()">${v}</button>`).join('');
+  const tm = l => l.tend && l.tend.valPrev > 0 ? l.tend.mom : -Infinity;
+  const ord = [...linhas].sort((a, b) => _resOrdem === 'prioridade' ? (_NIVEL[a.acao.nivel] - _NIVEL[b.acao.nivel] || a.resultado - b.resultado)
+    : _resOrdem === 'tendencia' ? tm(b) - tm(a) : b[_resOrdem] - a[_resOrdem]);
+  const spark = t => { if (!t || !t.spark) return ''; const s = t.spark.slice(-6), mx = Math.max(1, ...s.map(x => x.val));
+    return `<span class="res-spark" title="Últimos meses fechados">${s.map((x, i) => `<i class="${i === s.length - 1 ? 'ult' : ''}" style="height:${Math.max(8, x.val / mx * 100)}%"></i>`).join('')}</span>`; };
+  document.getElementById('res-tabela').innerHTML = `<thead><tr><th>PDV</th><th>Receita</th><th>Custos</th><th>Resultado</th><th>Margem</th><th>Giro</th><th>Último mês</th><th class="esq">Situação e ação</th></tr></thead>
+    <tbody>${ord.map(l => `<tr onclick="filtrarPorPdv('${esc(l.pdv)}')">
+      <td><span class="pdv">${l.pdv}</span><br><span class="tag">${_TIPOS_NEG[l.tipo].nome}</span></td>
+      <td>${fmtBRL(l.receita)}</td><td>${fmtBRL(l.custos)}</td>
+      <td class="${l.resultado < 0 ? 'neg' : 'pos'}">${fmtBRL(l.resultado)}</td>
+      <td>${fmtN(l.margem, 1)}%</td><td>${fmtN(l.giro, 1)}</td>
+      <td>${l.tend && l.tend.valPrev > 0 ? `<span class="${l.tend.mom < 0 ? 'neg' : 'pos'}">${_pct(l.tend.mom)}</span>` : '<span style="color:var(--slate)">—</span>'}${spark(l.tend)}</td>
+      <td class="acao"><span class="res-nivel ${l.acao.nivel}">${_NIVEL_ROT[l.acao.nivel]}</span><br>${l.acao.txt}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td>Total (${T.n} PDVs)</td><td>${fmtBRL(T.receita)}</td><td>${fmtBRL(T.custos)}</td><td class="${T.resultado < 0 ? 'neg' : 'pos'}">${fmtBRL(T.resultado)}</td><td>${fmtN(T.margem, 1)}%</td><td>${fmtN(giroRede, 1)}</td><td></td><td></td></tr></tfoot>`;
+}
+function exportResultadosExcel() {
+  if (!_resLinhas.length) { alert('Não há dados no período selecionado.'); return; }
+  const limpa = h => h.replace(/<[^>]+>/g, '');
+  const aoa = [['PDV', 'Tipo de negócio', 'Receita (R$)', 'Custos (R$)', 'Resultado (R$)', 'Margem (%)', 'Giro (ciclos/máq/dia)', 'Último mês fechado (%)', 'Situação', 'Ação sugerida'],
+    ..._resLinhas.map(l => [l.pdv, _TIPOS_NEG[l.tipo].nome, +l.receita.toFixed(2), +l.custos.toFixed(2), +l.resultado.toFixed(2), +l.margem.toFixed(1), +l.giro.toFixed(2),
+      l.tend && l.tend.valPrev > 0 ? +l.tend.mom.toFixed(1) : '', _NIVEL_ROT[l.acao.nivel], limpa(l.acao.txt)])];
+  const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 34 }, { wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 11 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 80 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Resultados por PDV');
+  XLSX.writeFile(wb, `resultados_por_pdv_${new Date().toISOString().slice(0, 10)}.xlsx`);
+}
+const _renderFinanceiroBase = renderFinanceiro;
+renderFinanceiro = function () { _renderFinanceiroBase(); try { renderResultados(); } catch (e) { console.error('resultados', e); } };
+
 function selectPdvFromModal(pdvName) {
   const selPdv = document.getElementById('filter-pdv');
   if (selPdv) { if (!Array.from(selPdv.options).find(o => o.value === pdvName)) { const newOpt = document.createElement('option'); newOpt.value = pdvName; newOpt.textContent = pdvName; selPdv.appendChild(newOpt); } selPdv.value = pdvName; applyFilter(); }
@@ -3495,6 +3721,7 @@ function renderTrends() {
     return b.avg2026 - a.avg2026;
   });
 
+  if (!document.getElementById('trend-grid')) return trends;
   document.getElementById('trend-summary-grid').innerHTML = `
     <div class="trend-summary-card"><div class="val" style="color:#ef4444">${trends.filter(t => t.status === 'down').length}</div><div class="lbl">🔻 Em Queda</div></div>
     <div class="trend-summary-card"><div class="val" style="color:#10b981">${trends.filter(t => t.status === 'up').length}</div><div class="lbl">🚀 Em Alta</div></div>
@@ -3519,14 +3746,12 @@ function renderTrends() {
 
 function switchPage(page) {
   currentPage = page;
+  document.body.classList.toggle('pag-resultados', page === 'resultados');
   document.getElementById('page-dashboard').classList.toggle('hidden', page !== 'dashboard');
   const rPage = document.getElementById('page-resultados'); rPage.classList.toggle('active', page === 'resultados'); rPage.style.display = page === 'resultados' ? 'block' : 'none';
-  const tPage = document.getElementById('page-tendencias'); tPage.classList.toggle('active', page === 'tendencias'); tPage.style.display = page === 'tendencias' ? 'block' : 'none';
   document.getElementById('tab-dashboard').classList.toggle('active', page === 'dashboard');
   document.getElementById('tab-resultados').classList.toggle('active', page === 'resultados');
-  document.getElementById('tab-tendencias').classList.toggle('active', page === 'tendencias');
   if (page === 'resultados') renderFinanceiro();
-  if (page === 'tendencias') renderTrends();
 }
 
 let finViewMode = 'cards';
