@@ -601,6 +601,37 @@ tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
   .page-tab{white-space:nowrap;flex-shrink:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ══ Faixa de cotações no rodapé (estilo terminal financeiro) ══ */
+body{padding-bottom:44px}
+.insight-strip{display:none !important}
+.ticker{position:fixed;left:0;right:0;bottom:0;z-index:90;height:40px;display:flex;align-items:stretch;
+  background:#07111D;border-top:1px solid #1C3550;color:#E8EEF4;font-family:var(--font-heading);font-size:12.5px;
+  box-shadow:0 -10px 24px -16px rgba(0,0,0,.6)}
+.ticker-marca{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--aqua);color:#07111D;
+  font-weight:700;letter-spacing:.4px;white-space:nowrap}
+.ticker-marca .relogio{font-variant-numeric:tabular-nums;font-weight:600;opacity:.85}
+.ticker-marca .ponto{width:7px;height:7px;border-radius:50%;background:#07111D}
+.ticker-janela{flex:1;overflow:hidden;position:relative;display:flex;align-items:center;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%);
+          mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%)}
+.ticker-trilho{display:flex;width:max-content;animation:ticker-rolar var(--ticker-dur,90s) linear infinite}
+.ticker:hover .ticker-trilho,.ticker:focus-within .ticker-trilho{animation-play-state:paused}
+.ticker-grupo{display:flex;align-items:center;flex-shrink:0}
+@keyframes ticker-rolar{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tk{display:inline-flex;align-items:baseline;gap:7px;padding:0 18px;white-space:nowrap;border-right:1px solid #1C3550;
+  cursor:pointer;line-height:40px;color:inherit;background:none;border-top:0;border-bottom:0;border-left:0;font:inherit}
+.tk:hover,.tk:focus-visible{background:#0F2236;outline:none}
+.tk-rot{color:#F5A524;font-weight:600;font-size:11.5px}
+.tk-val{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+.tk-sub{color:#8FA3B8;font-size:11.5px}
+.tk-up{color:#2BD49A;font-weight:600}.tk-down{color:#FF6B5E;font-weight:600}.tk-neutro{color:#8FA3B8}
+.tk-alerta .tk-rot{color:#FF6B5E}
+@media (prefers-reduced-motion:reduce){
+  .ticker-trilho{animation:none}.ticker-janela{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
+  .ticker-grupo + .ticker-grupo{display:none}
+}
+@media print{.ticker{display:none}body{padding-bottom:0}}
 </style>
 </head>
 <body>
@@ -2437,7 +2468,7 @@ function renderInsights(){
 
   document.getElementById('strip-best-dow').textContent = `${WEEKDAYS_FULL[bestDow]} (média ${fmtBRL(dowAvg[bestDow])})`;
   document.getElementById('strip-peak-hour').textContent = `${String(bHr).padStart(2,'0')}h (${maxHr} ciclos)`;
-  document.getElementById('strip-quiet-slot').textContent = `${WEEKDAYS_FULL[quietDow]} às ${String(quietHr).padStart(2,'0')}h (${quietVal} ciclos)`;
+  document.getElementById('strip-quiet-slot').textContent = `${WEEKDAYS_FULL[quietDow]} às ${String(quietHr).padStart(2,'0')}h (${quietVal} ${quietVal === 1 ? 'ciclo' : 'ciclos'})`;
   document.getElementById('strip-best-day').textContent = bDate ? `${String(bDate.getDate()).padStart(2,'0')}/${String(bDate.getMonth()+1).padStart(2,'0')} (${fmtBRL(busiest[1].total)})` : '--';
 }
 
@@ -3265,6 +3296,74 @@ function renderDetalhe() {
   lista.innerHTML = html.includes('drill-row"') || html.includes('drill-row" ') || html.split('drill-row').length > 2 ? html : '<div class="drill-vazio">Nenhum PDV no período selecionado.</div>';
 }
 
+// ══════════════════════════════════════════════════════
+// FAIXA DE COTAÇÕES NO RODAPÉ — destaques que passam continuamente
+// ══════════════════════════════════════════════════════
+let _tickerUltimo = '';
+function _tkTxt(id) { const e = document.getElementById(id); return e ? e.textContent.trim() : ''; }
+function _tkVar(pct) {
+  if (pct === null || !isFinite(pct)) return '';
+  const cls = pct > 0.05 ? 'tk-up' : pct < -0.05 ? 'tk-down' : 'tk-neutro';
+  return `<span class="${cls}">${pct > 0.05 ? '▲' : pct < -0.05 ? '▼' : '■'} ${pct > 0 ? '+' : ''}${fmtN(pct, 1)}%</span>`;
+}
+function _tkItem(rot, val, sub, acao, alerta) {
+  return `<button type="button" class="tk${alerta ? ' tk-alerta' : ''}" onclick="${acao}"><span class="tk-rot">${rot}</span><span class="tk-val">${val}</span>${sub ? `<span class="tk-sub">${sub}</span>` : ''}</button>`;
+}
+function renderTicker() {
+  const trilho = document.getElementById('ticker-trilho'); if (!trilho) return;
+  _tickerRelogio();
+  const itens = [];
+  // Faturamento do período e variação contra o período anterior
+  const delta = (document.getElementById('kpi-revenue-delta') || {}).textContent || '';
+  const mDelta = delta.match(/([+-]?\d[\d.]*,\d)%/);
+  itens.push(_tkItem('FATURAMENTO', _tkTxt('kpi-revenue-val'), mDelta ? _tkVar(parseFloat(mDelta[1].replace(/\./g, '').replace(',', '.'))) + ' <span class="tk-sub">vs. per. ant.</span>' : '', "abrirDetalhe('faturamento')"));
+  // Hoje x ontem (todas as fontes e filtros ativos, menos as datas)
+  const hojeS = getTodayStr(), ontemS = getYesterdayStr(); let fh = 0, fo = 0, ch = 0, co = 0;
+  allRows.forEach(r => { const d = r[C.data]; if ((d !== hojeS && d !== ontemS) || !_passaFiltrosAtivos(r)) return;
+    const v = toNum(r[C.total]), c = isCredito(r) ? 0 : 1; if (d === hojeS) { fh += v; ch += c; } else { fo += v; co += c; } });
+  itens.push(_tkItem('HOJE', fmtBRL(fh), `${ch} vendas · ontem ${fmtBRL(fo)}`, "abrirDetalhe('hoje')"));
+  itens.push(_tkItem('PROJEÇÃO DO MÊS', _tkTxt('kpi-projection-val'), '', "abrirDetalhe('projecao')"));
+  const pctMeta = parseFloat(_tkTxt('kpi-sales-pct-txt')) || 0;
+  itens.push(_tkItem('META DE VENDAS', `${pctMeta}%`, _tkVar(pctMeta - 100) + ' <span class="tk-sub">ritmo</span>', "abrirDetalhe('vendas')", pctMeta < 65));
+  itens.push(_tkItem('TICKET MÉDIO', _tkTxt('kpi-ticket-val'), `RevPAM ${_tkTxt('kpi-revpam-val')}`, "abrirDetalhe('ticket')"));
+  const giro = parseFloat(_tkTxt('kpi-machine-cycles-val').replace(',', '.')) || 0;
+  itens.push(_tkItem('GIRO', `${_tkTxt('kpi-machine-cycles-val')} ciclos/máq/dia`, _tkVar((giro / 2.5 - 1) * 100) + ' <span class="tk-sub">vs. meta 2,5</span>', "abrirDetalhe('giro')", giro < 1.5));
+  // Rede
+  const ativos = _tkTxt('kpi-health-active'), total = _tkTxt('kpi-health-total').replace(/\D/g, '');
+  itens.push(_tkItem('REDE', `${ativos}/${total} PDVs ativos`, _tkTxt('kpi-health-badge'), "abrirDetalhe('saude')"));
+  const ult = _ultimaVendaPorPdv(), agora = Date.now();
+  const parados = _pdvsEsperados().filter(c => { const d = ult[c.pdv]; return !d || agora - d.getTime() > 24 * 3600000; })
+    .map(c => c.pdv.replace(/^\d+#\s*/, ''));
+  if (parados.length) itens.push(_tkItem('SEM VENDA >24H', parados.slice(0, 4).join(', ') + (parados.length > 4 ? ` +${parados.length - 4}` : ''), '', "abrirDetalhe('saude','sem')", true));
+  // Destaques operacionais (antes na faixa do painel)
+  itens.push(_tkItem('DIA CAMPEÃO', _tkTxt('strip-best-dow'), '', "abrirDetalhe('semana','desc')"));
+  itens.push(_tkItem('HORÁRIO DE PICO', _tkTxt('strip-peak-hour'), '', "abrirDetalhe('horas','desc')"));
+  itens.push(_tkItem('JANELA OCIOSA (PROMO)', _tkTxt('strip-quiet-slot'), '', "abrirDetalhe('horas','asc')"));
+  itens.push(_tkItem('RECORDE NO PERÍODO', _tkTxt('strip-best-day'), '', "abrirDetalhe('dias','desc')"));
+  // Ranking de PDVs no período
+  const agg = _aggPorPdv(filtered).filter(a => a.receita > 0).sort((a, b) => b.receita - a.receita);
+  if (agg.length) {
+    const tot = agg.reduce((s, a) => s + a.receita, 0);
+    itens.push(_tkItem('LÍDER', agg[0].pdv.replace(/^\d+#\s*/, ''), `${fmtBRL(agg[0].receita)} · ${fmtN(agg[0].receita / tot * 100, 1)}% da rede`, "abrirDetalhe('faturamento')"));
+  }
+  const dias = Math.max(1, getFilteredDaysCount());
+  const abaixo = _uniaoEsperados(_aggPorPdv(filtered)).filter(a => { const c = findCustoPDV(a.pdv), meta = (c ? c.stack : 1) * 2 * 2.56 * dias; return meta > 0 && a.vendas / meta < 0.65; }).length;
+  if (abaixo) itens.push(_tkItem('ABAIXO DE 65% DA META', `${abaixo} PDVs`, '', "abrirDetalhe('vendas')", true));
+  const cred = filtered.filter(isCredito).length;
+  if (cred) itens.push(_tkItem('CRÉDITOS CONCEDIDOS', `${cred}`, 'vendas de R$ 0,00', "abrirDetalhe('faturamento')"));
+  itens.push(_tkItem('ÚLTIMA VENDA', `há ${_tkTxt('time-last-sale')}`, '', "abrirDetalhe('saude')"));
+
+  const html = itens.join('');
+  if (html === _tickerUltimo) return;
+  _tickerUltimo = html;
+  trilho.innerHTML = `<div class="ticker-grupo">${html}</div><div class="ticker-grupo" aria-hidden="true">${html.replace(/<button /g, '<button tabindex="-1" ')}</div>`;
+  requestAnimationFrame(() => { const w = trilho.firstElementChild.offsetWidth; trilho.style.setProperty('--ticker-dur', `${Math.max(30, w / 70)}s`); });
+}
+function _tickerRelogio() { const e = document.getElementById('ticker-relogio'); if (e) e.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+_tickerRelogio(); setInterval(_tickerRelogio, 30000);
+const _renderAllSemTicker = renderAll;
+renderAll = function () { _renderAllSemTicker(); try { renderTicker(); } catch (e) { console.error('ticker', e); } };
+
 function selectPdvFromModal(pdvName) {
   const selPdv = document.getElementById('filter-pdv');
   if (selPdv) { if (!Array.from(selPdv.options).find(o => o.value === pdvName)) { const newOpt = document.createElement('option'); newOpt.value = pdvName; newOpt.textContent = pdvName; selPdv.appendChild(newOpt); } selPdv.value = pdvName; applyFilter(); }
@@ -3620,5 +3719,12 @@ function renderWeatherChart() {
 document.addEventListener('DOMContentLoaded', () => { fetchWeatherData(); });
 
 </script>
+
+<!-- FAIXA DE COTAÇÕES (rodapé) -->
+<div class="ticker" id="ticker" role="region" aria-label="Destaques do período">
+  <div class="ticker-marca"><span class="ponto"></span>LAVAÍ <span class="relogio" id="ticker-relogio">--:--</span></div>
+  <div class="ticker-janela"><div class="ticker-trilho" id="ticker-trilho"></div></div>
+</div>
+
 </body>
 </html>
