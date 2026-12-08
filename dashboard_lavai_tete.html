@@ -596,6 +596,14 @@ header > *{position:relative;z-index:1}
 .drill-hint{font-size:11.5px;font-weight:600;color:var(--aqua-d,#0E8FAE);white-space:nowrap;opacity:.75}
 .exec-card[data-drill]:hover .drill-hint{opacity:1}
 .drill-hint i{font-size:9px;margin-left:2px}
+.kpi-insight[data-drill]{cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.kpi-insight[data-drill]:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(14,42,71,.18)}
+.kpi-insight[data-drill]:focus-visible{outline:2px solid var(--aqua,#1AAFD0);outline-offset:2px}
+.ins-hint{font-size:11px;font-weight:600;color:rgba(255,255,255,.75);margin-top:6px}
+.kpi-insight[data-drill]:hover .ins-hint{color:#fff}
+.ins-hint i{font-size:8px;margin-left:2px}
+.drill-row.estatico{cursor:default}.drill-row.estatico:hover{background:transparent}
+.drill-row.destaque{background:#F2FAFC}
 .drill-modal{max-width:820px}
 .drill-modal .op-tab.active{background:var(--ink,#0E2A47);border-color:var(--ink,#0E2A47);color:#fff}
 .drill-modal h2{font-family:var(--font-heading)}
@@ -915,7 +923,7 @@ tbody tr:hover{background:#F7FBFD}
       <div id="drill-resumo" class="drill-resumo"></div>
       <div id="drill-abas" class="op-type-tabs"></div>
       <div class="drill-lista" id="drill-lista"></div>
-      <div class="drill-rodape">Clique num PDV para filtrar o painel por ele.</div>
+      <div class="drill-rodape" id="drill-rodape-fixo">Clique num PDV para filtrar o painel por ele.</div>
     </div>
   </div>
 
@@ -963,9 +971,9 @@ tbody tr:hover{background:#F7FBFD}
   <div class="kpi-exec-row-1" id="kpi-main">
 
     <!-- CARD 1: Valor Total Faturado -->
-    <div class="exec-card accent-mint">
+    <div class="exec-card accent-mint" data-drill="faturamento" role="button" tabindex="0" onclick="abrirDetalhe('faturamento')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('faturamento')}">
       <div class="exec-card-top">
-        <div class="exec-card-title"><span>Valor Total Faturado</span></div>
+        <div class="exec-card-title"><span>Valor Total Faturado</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
         <div class="exec-main-val" id="kpi-revenue-val">R$ 0,00</div>
         <div class="exec-sub-line" id="kpi-revenue-delta">
           <span class="exec-delta-up"><i class="fas fa-arrow-trend-up"></i> Receita no período</span>
@@ -978,9 +986,9 @@ tbody tr:hover{background:#F7FBFD}
     </div>
 
     <!-- CARD 2: Projeção de Faturamento -->
-    <div class="exec-card accent-sun">
+    <div class="exec-card accent-sun" data-drill="projecao" role="button" tabindex="0" onclick="abrirDetalhe('projecao')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('projecao')}">
       <div class="exec-card-top">
-        <div class="exec-card-title"><span>Projeção de Faturamento</span></div>
+        <div class="exec-card-title"><span>Projeção de Faturamento</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
         <div class="exec-main-val" id="kpi-projection-val">R$ 0,00</div>
         <div class="exec-sub-line" id="kpi-projection-sub"><span>Calculando...</span></div>
       </div>
@@ -996,9 +1004,9 @@ tbody tr:hover{background:#F7FBFD}
     </div>
 
     <!-- CARD 3: Vendas no Período -->
-    <div class="exec-card accent-ink">
+    <div class="exec-card accent-ink" data-drill="vendas" role="button" tabindex="0" onclick="abrirDetalhe('vendas')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('vendas')}">
       <div class="exec-card-top">
-        <div class="exec-card-title"><span id="kpi-today-title">Vendas no Período</span></div>
+        <div class="exec-card-title"><span id="kpi-today-title">Vendas no Período</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
         <div class="exec-main-val">
           <span id="kpi-today-val">0</span>
           <span class="exec-main-unit" id="kpi-sales-goal-denom">/ 0</span>
@@ -1022,9 +1030,9 @@ tbody tr:hover{background:#F7FBFD}
     </div>
 
     <!-- CARD 4: Ciclos Hoje (vs. Mesmo Dia da Semana) -->
-    <div class="exec-card accent-aqua">
+    <div class="exec-card accent-aqua" data-drill="hoje" role="button" tabindex="0" onclick="abrirDetalhe('hoje')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('hoje')}">
       <div class="exec-card-top">
-        <div class="exec-card-title"><span id="kpi-today-yesterday-title">Ciclos Hoje</span></div>
+        <div class="exec-card-title"><span id="kpi-today-yesterday-title">Ciclos Hoje</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
         <div class="exec-main-val">
           <span id="kpi-today-count">0</span>
           <span class="exec-main-unit">ciclos</span>
@@ -1043,9 +1051,9 @@ tbody tr:hover{background:#F7FBFD}
     </div>
 
     <!-- CARD 5: Ticket Médio & RevPAM -->
-    <div class="exec-card accent-slate">
+    <div class="exec-card accent-slate" data-drill="ticket" role="button" tabindex="0" onclick="abrirDetalhe('ticket')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('ticket')}">
       <div class="exec-card-top">
-        <div class="exec-card-title"><span>Ticket Médio &amp; RevPAM</span></div>
+        <div class="exec-card-title"><span>Ticket Médio &amp; RevPAM</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
         <div class="exec-main-val">
           <span id="kpi-ticket-val">R$ 0,00</span>
           <span class="exec-main-unit">/ ciclo</span>
@@ -1153,34 +1161,34 @@ tbody tr:hover{background:#F7FBFD}
   <!-- KPI INSIGHTS -->
   <div class="section-label" style="margin-top:8px">Inteligência Operacional</div>
   <div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
-    <div class="kpi-insight ins-busiest-day">
+    <div class="kpi-insight ins-busiest-day" data-drill="dias" role="button" tabindex="0" onclick="abrirDetalhe('dias','desc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('dias','desc')}">
       <div class="kpi-content"><h3>Dia de Maior Movimento</h3><div class="kpi-value" id="kpi-busiest-day-val" style="font-size:15px">--/--</div>
-        <div class="kpi-subtext" id="kpi-busiest-day-sub">Carregando...</div></div>
+        <div class="kpi-subtext" id="kpi-busiest-day-sub">Carregando...</div><div class="ins-hint">Ver detalhe <i class="fas fa-chevron-right"></i></div></div>
       <div class="kpi-icon"><i class="fas fa-fire"></i></div>
     </div>
-    <div class="kpi-insight ins-quiet-day">
+    <div class="kpi-insight ins-quiet-day" data-drill="dias" role="button" tabindex="0" onclick="abrirDetalhe('dias','asc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('dias','asc')}">
       <div class="kpi-content"><h3>Dia de Menor Movimento</h3><div class="kpi-value" id="kpi-quietest-day-val" style="font-size:15px">--/--</div>
-        <div class="kpi-subtext" id="kpi-quietest-day-sub">Carregando...</div></div>
+        <div class="kpi-subtext" id="kpi-quietest-day-sub">Carregando...</div><div class="ins-hint">Ver detalhe <i class="fas fa-chevron-right"></i></div></div>
       <div class="kpi-icon"><i class="fas fa-snowflake"></i></div>
     </div>
-    <div class="kpi-insight ins-busiest-hr">
+    <div class="kpi-insight ins-busiest-hr" data-drill="horas" role="button" tabindex="0" onclick="abrirDetalhe('horas','desc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('horas','desc')}">
       <div class="kpi-content"><h3>Horário de Maior Uso</h3><div class="kpi-value" id="kpi-busiest-hour-val">--:--</div>
-        <div class="kpi-subtext" id="kpi-busiest-hour-sub">Carregando...</div></div>
+        <div class="kpi-subtext" id="kpi-busiest-hour-sub">Carregando...</div><div class="ins-hint">Ver detalhe <i class="fas fa-chevron-right"></i></div></div>
       <div class="kpi-icon"><i class="fas fa-bolt"></i></div>
     </div>
-    <div class="kpi-insight ins-quiet-hr">
+    <div class="kpi-insight ins-quiet-hr" data-drill="horas" role="button" tabindex="0" onclick="abrirDetalhe('horas','asc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('horas','asc')}">
       <div class="kpi-content"><h3>Horário de Menor Uso</h3><div class="kpi-value" id="kpi-quietest-hour-val">--:--</div>
-        <div class="kpi-subtext" id="kpi-quietest-hour-sub">Carregando...</div></div>
+        <div class="kpi-subtext" id="kpi-quietest-hour-sub">Carregando...</div><div class="ins-hint">Ver detalhe <i class="fas fa-chevron-right"></i></div></div>
       <div class="kpi-icon"><i class="fas fa-moon"></i></div>
     </div>
-    <div class="kpi-insight ins-best-dow">
+    <div class="kpi-insight ins-best-dow" data-drill="semana" role="button" tabindex="0" onclick="abrirDetalhe('semana','desc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('semana','desc')}">
       <div class="kpi-content"><h3>Melhor Dia da Semana</h3><div class="kpi-value" id="kpi-best-dow-val">--</div>
-        <div class="kpi-subtext" id="kpi-best-dow-sub">Carregando...</div></div>
+        <div class="kpi-subtext" id="kpi-best-dow-sub">Carregando...</div><div class="ins-hint">Ver detalhe <i class="fas fa-chevron-right"></i></div></div>
       <div class="kpi-icon"><i class="fas fa-crown"></i></div>
     </div>
-    <div class="kpi-insight ins-worst-dow">
+    <div class="kpi-insight ins-worst-dow" data-drill="semana" role="button" tabindex="0" onclick="abrirDetalhe('semana','asc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('semana','asc')}">
       <div class="kpi-content"><h3>Pior Dia da Semana</h3><div class="kpi-value" id="kpi-worst-dow-val">--</div>
-        <div class="kpi-subtext" id="kpi-worst-dow-sub">Carregando...</div></div>
+        <div class="kpi-subtext" id="kpi-worst-dow-sub">Carregando...</div><div class="ins-hint">Ver detalhe <i class="fas fa-chevron-right"></i></div></div>
       <div class="kpi-icon"><i class="fas fa-triangle-exclamation"></i></div>
     </div>
   </div>
@@ -2811,10 +2819,10 @@ function _aggPorPdv(rows) {
   const m = {};
   rows.forEach(r => {
     const n = getCanonicalPdvName(r); if (!n || n === 'Desconhecido') return;
-    const o = m[n] || (m[n] = { pdv: n, lav: 0, sec: 0, receita: 0, vendas: 0 });
+    const o = m[n] || (m[n] = { pdv: n, lav: 0, sec: 0, receita: 0, vendas: 0, cred: 0 });
     const c = getRowCycles(r);
     if (isMaqWash(r)) o.lav += c; else if (isMaqDry(r)) o.sec += c;
-    o.receita += toNum(r[C.total]); if (!isCredito(r)) o.vendas++;
+    o.receita += toNum(r[C.total]); if (!isCredito(r)) o.vendas++; else o.cred++;
   });
   return Object.values(m);
 }
@@ -2842,7 +2850,7 @@ function _pdvsEsperados() {
     && (filterOpType === 'all' || c.tipo === filterOpType) && pdvPassaNucleo(c.pdv)
     && (filterPdv === 'all' || c.pdv === filterPdv));
 }
-function abrirDetalhe(tipo) { _drillTipo = tipo; _drillAba = tipo === 'saude' ? 'todos' : 'todos'; renderDetalhe();
+function abrirDetalhe(tipo, aba) { _drillTipo = tipo; _drillAba = aba || 'todos'; renderDetalhe();
   document.getElementById('drill-modal-overlay').classList.add('open'); }
 function fecharDetalhe(e) { if (!e || e.target === document.getElementById('drill-modal-overlay'))
   document.getElementById('drill-modal-overlay').classList.remove('open'); }
@@ -2857,6 +2865,39 @@ function _linhaPdv(nome, dotCls, cols) {
   return `<div class="drill-row" role="button" tabindex="0" onclick="filtrarPorPdv('${safe}')" onkeydown="if(event.key==='Enter')filtrarPorPdv('${safe}')">
     <span class="drill-dot ${dotCls}"></span><span class="drill-nome">${nome}</span>${cols.map(c => `<span class="drill-num">${c}</span>`).join('')}</div>`;
 }
+const _DIAS_SEMANA = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+function _passaFiltrosAtivos(r) {
+  const filterPdv = document.getElementById('filter-pdv').value;
+  if (filterPdv !== 'all' && getCanonicalPdvName(r) !== filterPdv) return false;
+  if (filterOpType !== 'all') { const c = findCustoPDV((r[C.maquina] || '').trim()); if ((c ? c.tipo : 'RUA') !== filterOpType) return false; }
+  if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false;
+  return rowPassaNucleo(r);
+}
+function _linhaInfo(label, dotCls, cols, acao, extraCls) {
+  const click = acao ? ` role="button" tabindex="0" onclick="${acao}" onkeydown="if(event.key==='Enter'){${acao}}"` : '';
+  return `<div class="drill-row ${acao ? '' : 'estatico'} ${extraCls || ''}"${click}>
+    <span class="drill-dot ${dotCls}"></span><span class="drill-nome">${label}</span>${cols.map(c => `<span class="drill-num">${c}</span>`).join('')}</div>`;
+}
+function _barra(v, max, baixo) { return `<div class="drill-barra"><span class="${baixo ? 'baixo' : ''}" style="width:${max > 0 ? Math.min(100, v / max * 100) : 0}%"></span></div>`; }
+function _abasDrill(opcoes) {
+  const abas = document.getElementById('drill-abas'); abas.style.display = 'flex';
+  abas.innerHTML = opcoes.map(([k, l]) => `<button class="op-tab ${_drillAba === k ? 'active rua' : ''}" onclick="_drillAba='${k}';renderDetalhe()">${l}</button>`).join('');
+}
+function filtrarPorDia(str) {
+  fecharDetalhe();
+  if (fpStart) fpStart.setDate(str, false); if (fpEnd) fpEnd.setDate(str, false);
+  document.getElementById('date-start').value = str; document.getElementById('date-end').value = str;
+  document.querySelectorAll('.btn-range').forEach(b => b.classList.remove('active'));
+  dtFrom = parseInputDate(str, false); dtTo = parseInputDate(str, true);
+  document.getElementById('filter-year').value = 'all'; document.getElementById('filter-month').value = 'all';
+  applyFilter();
+}
+function _uniaoEsperados(agg) {
+  const m = Object.fromEntries(agg.map(a => [a.pdv, a]));
+  _pdvsEsperados().forEach(c => { if (!m[c.pdv]) m[c.pdv] = { pdv: c.pdv, lav: 0, sec: 0, receita: 0, vendas: 0, cred: 0 }; });
+  return Object.values(m);
+}
+
 function renderDetalhe() {
   const t = _drillTipo, titulo = document.getElementById('drill-title'), resumo = document.getElementById('drill-resumo'),
         abas = document.getElementById('drill-abas'), lista = document.getElementById('drill-lista');
@@ -2917,6 +2958,115 @@ function renderDetalhe() {
       linhas.map(l => _linhaPdv(l.pdv, l.giro >= META ? '' : l.giro >= META * 0.6 ? 'warn' : 'danger', [l.ciclos.toLocaleString('pt-BR'), l.maq,
         `${fmtN(l.giro, 1)}<div class="drill-barra"><span class="${l.giro < META ? 'baixo' : ''}" style="width:${Math.min(100, l.giro / max * 100)}%"></span></div>`])).join('');
   }
+  else if (t === 'faturamento') {
+    titulo.innerHTML = '<i class="fas fa-sack-dollar" style="color:#14A67E"></i> Faturamento — por PDV';
+    const linhas = agg.filter(a => a.receita > 0 || a.cred > 0).sort((a, b) => b.receita - a.receita);
+    const tot = linhas.reduce((s, a) => s + a.receita, 0), cred = linhas.reduce((s, a) => s + a.cred, 0), max = linhas.length ? linhas[0].receita : 1;
+    resumo.innerHTML = chip(fmtBRL(tot), 'faturado no período') + chip(linhas.length, 'PDVs com receita') + chip(cred, 'créditos concedidos (R$ 0)');
+    html = `<div class="drill-row cab"><span></span><span>PDV</span><span class="drill-num">Faturado</span><span class="drill-num">% da rede</span><span class="drill-num">Vendas</span></div>` +
+      linhas.map(a => _linhaPdv(a.pdv, '', [`${fmtBRL(a.receita)}${_barra(a.receita, max)}`, tot > 0 ? fmtN(a.receita / tot * 100, 1) + '%' : '—',
+        a.vendas.toLocaleString('pt-BR') + (a.cred ? `<span class="drill-sub">+${a.cred} crédito${a.cred > 1 ? 's' : ''}</span>` : '')])).join('');
+  }
+  else if (t === 'projecao') {
+    titulo.innerHTML = '<i class="fas fa-chart-line" style="color:#E9A23B"></i> Projeção de Faturamento — por PDV';
+    const now = new Date(), fy = document.getElementById('filter-year').value, fm = document.getElementById('filter-month').value;
+    const passado = (fy !== 'all' && +fy < now.getFullYear()) || (fy !== 'all' && +fy === now.getFullYear() && fm !== 'all' && +fm < now.getMonth() + 1)
+      || (dtTo && dtTo < new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+    const ontem = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const diasMes = new Date(parseInt(fy, 10) || now.getFullYear(), parseInt(fm, 10) || (now.getMonth() + 1), 0).getDate();
+    const diasPass = Math.max(1, now.getDate() - 1), diasRest = Math.max(0, diasMes - diasPass);
+    const ate = {}; filtered.forEach(r => { const d = parseDate(r[C.data]); if (d && new Date(d.getFullYear(), d.getMonth(), d.getDate()) <= ontem) { const n = getCanonicalPdvName(r); ate[n] = (ate[n] || 0) + toNum(r[C.total]); } });
+    const linhas = agg.filter(a => a.receita > 0).map(a => { const base = ate[a.pdv] || 0, media = passado ? a.receita / dias : base / diasPass;
+      return { pdv: a.pdv, real: a.receita, media, proj: passado ? a.receita : base + media * diasRest }; }).sort((a, b) => b.proj - a.proj);
+    const tp = linhas.reduce((s, l) => s + l.proj, 0), tm = linhas.reduce((s, l) => s + l.media, 0), max = linhas.length ? linhas[0].proj : 1;
+    resumo.innerHTML = chip(fmtBRL(tp), passado ? 'faturamento consolidado' : 'projeção do mês') + chip(fmtBRL(tm), 'média diária da rede') + chip(passado ? 'Fechado' : diasRest, passado ? 'período encerrado' : 'dias restantes');
+    html = `<div class="drill-row cab"><span></span><span>PDV</span><span class="drill-num">Realizado</span><span class="drill-num">Média/dia</span><span class="drill-num">${passado ? 'Consolidado' : 'Projeção'}</span></div>` +
+      linhas.map(l => _linhaPdv(l.pdv, '', [fmtBRL(l.real), fmtBRL(l.media), `${fmtBRL(l.proj)}${_barra(l.proj, max)}`])).join('') +
+      `<div class="drill-rodape" style="padding:10px 14px">${passado ? 'Período encerrado: valores consolidados.' : `Projeção = realizado até ontem + média diária até ontem × ${diasRest} dias restantes.`}</div>`;
+  }
+  else if (t === 'vendas') {
+    titulo.innerHTML = '<i class="fas fa-bullseye" style="color:#0E2A47"></i> Vendas no período — meta por PDV';
+    const linhas = _uniaoEsperados(agg).map(a => { const c = findCustoPDV(a.pdv), maq = (c ? c.stack : 1) * 2, meta = Math.round(maq * 2.56 * dias);
+      return { pdv: a.pdv, vendas: a.vendas, meta, pct: meta > 0 ? a.vendas / meta * 100 : 0 }; }).sort((a, b) => b.pct - a.pct);
+    const v = linhas.reduce((s, l) => s + l.vendas, 0), abaixo = linhas.filter(l => l.pct < 65).length;
+    resumo.innerHTML = chip(v.toLocaleString('pt-BR'), 'vendas no período') + chip(linhas.filter(l => l.pct >= 90).length, 'PDVs com 90%+ da meta') + chip(abaixo, 'PDVs abaixo de 65%');
+    html = `<div class="drill-row cab"><span></span><span>PDV</span><span class="drill-num">Vendas</span><span class="drill-num">Meta</span><span class="drill-num">% da meta</span></div>` +
+      linhas.map(l => _linhaPdv(l.pdv, l.pct >= 90 ? '' : l.pct >= 65 ? 'warn' : 'danger', [l.vendas.toLocaleString('pt-BR'), l.meta.toLocaleString('pt-BR'),
+        `${fmtN(l.pct, 0)}%${_barra(l.pct, 100, l.pct < 90)}`])).join('') +
+      `<div class="drill-rodape" style="padding:10px 14px">Meta por PDV = máquinas × 2,56 vendas × ${dias} dia${dias > 1 ? 's' : ''}. Créditos concedidos não contam como venda.</div>`;
+  }
+  else if (t === 'hoje') {
+    titulo.innerHTML = '<i class="fas fa-calendar-day" style="color:#1AAFD0"></i> Ciclos hoje vs. ontem — por PDV';
+    const hojeS = getTodayStr(), ontemS = getYesterdayStr(), m = {};
+    allRows.forEach(r => { const d = r[C.data]; if ((d !== hojeS && d !== ontemS) || isCredito(r) || !_passaFiltrosAtivos(r)) return;
+      const n = getCanonicalPdvName(r); if (!n || n === 'Desconhecido') return; const o = m[n] || (m[n] = { h: 0, o: 0 }); if (d === hojeS) o.h++; else o.o++; });
+    _pdvsEsperados().forEach(c => { if (!m[c.pdv]) m[c.pdv] = { h: 0, o: 0 }; });
+    const linhas = Object.entries(m).map(([pdv, x]) => ({ pdv, ...x })).sort((a, b) => b.h - a.h || b.o - a.o);
+    const H = linhas.reduce((s, l) => s + l.h, 0), O = linhas.reduce((s, l) => s + l.o, 0);
+    resumo.innerHTML = chip(H, 'vendas hoje') + chip(O, 'vendas ontem (dia inteiro)') + chip(linhas.filter(l => l.h === 0).length, 'PDVs sem venda hoje');
+    html = `<div class="drill-row cab"><span></span><span>PDV</span><span class="drill-num">Hoje</span><span class="drill-num">Ontem</span><span class="drill-num">Diferença</span></div>` +
+      linhas.map(l => { const d = l.h - l.o; return _linhaPdv(l.pdv, l.h > 0 ? '' : l.o > 0 ? 'warn' : 'off', [l.h, l.o,
+        `<span style="color:${d > 0 ? '#14A67E' : d < 0 ? '#E0564A' : 'inherit'}">${d > 0 ? '+' : ''}${d}</span>`]); }).join('') +
+      `<div class="drill-rodape" style="padding:10px 14px">Hoje é parcial (até agora); ontem é o dia completo.</div>`;
+  }
+  else if (t === 'ticket') {
+    titulo.innerHTML = '<i class="fas fa-receipt" style="color:#5B6E82"></i> Ticket Médio &amp; RevPAM — por PDV';
+    const linhas = agg.filter(a => a.lav + a.sec > 0).map(a => { const c = findCustoPDV(a.pdv), maq = (c ? c.stack : 1) * 2, ci = a.lav + a.sec;
+      return { pdv: a.pdv, ticket: a.receita / ci, revpam: a.receita / maq / dias, ciclos: ci, receita: a.receita, maq }; }).sort((a, b) => b.revpam - a.revpam);
+    const R = linhas.reduce((s, l) => s + l.receita, 0), CI = linhas.reduce((s, l) => s + l.ciclos, 0), M = linhas.reduce((s, l) => s + l.maq, 0), max = linhas.length ? linhas[0].revpam : 1;
+    resumo.innerHTML = chip(fmtBRL(CI ? R / CI : 0), 'ticket médio da rede') + chip(fmtBRL(M ? R / M / dias : 0), 'RevPAM (por máq/dia)') + chip(linhas.length, 'PDVs');
+    html = `<div class="drill-row cab"><span></span><span>PDV</span><span class="drill-num">Ticket médio</span><span class="drill-num">RevPAM /máq/dia</span><span class="drill-num">Ciclos</span></div>` +
+      linhas.map(l => _linhaPdv(l.pdv, '', [fmtBRL(l.ticket), `${fmtBRL(l.revpam)}${_barra(l.revpam, max)}`, l.ciclos.toLocaleString('pt-BR')])).join('');
+  }
+  else if (t === 'dias') {
+    titulo.innerHTML = '<i class="fas fa-calendar-days" style="color:#0E2A47"></i> Movimento por dia';
+    const m = {}; filtered.forEach(r => { const d = r[C.data]; if (!d) return; const o = m[d] || (m[d] = { d, dt: parseDate(d), total: 0, n: 0, pdvs: new Set() });
+      o.total += toNum(r[C.total]); o.n++; o.pdvs.add(getCanonicalPdvName(r)); });
+    _abasDrill([['desc', 'Maior movimento'], ['asc', 'Menor movimento'], ['data', 'Por data']]);
+    const hojeS = getTodayStr();
+    const linhas = Object.values(m).filter(o => o.dt).sort((a, b) => _drillAba === 'data' ? b.dt - a.dt : _drillAba === 'asc' ? a.total - b.total : b.total - a.total);
+    const tot = linhas.reduce((s, l) => s + l.total, 0), max = Math.max(1, ...linhas.map(l => l.total)), med = linhas.length ? tot / linhas.length : 0;
+    resumo.innerHTML = chip(linhas.length, 'dias no período') + chip(fmtBRL(med), 'média por dia') + chip(fmtBRL(max), 'melhor dia');
+    html = `<div class="drill-row cab"><span></span><span>Dia</span><span class="drill-num">Faturado</span><span class="drill-num">Transações</span><span class="drill-num">PDVs com venda</span></div>` +
+      linhas.map(l => _linhaInfo(`${l.d.slice(0, 5)} · ${_DIAS_SEMANA[l.dt.getDay()]}${l.d === hojeS ? ' <span class="drill-sub" style="display:inline">(hoje, parcial)</span>' : ''}`,
+        l.total >= med ? '' : l.total >= med * 0.6 ? 'warn' : 'danger',
+        [`${fmtBRL(l.total)}${_barra(l.total, max, l.total < med)}`, l.n.toLocaleString('pt-BR'), l.pdvs.size], `filtrarPorDia('${l.d}')`)).join('') +
+      `<div class="drill-rodape" style="padding:10px 14px">Clique num dia para filtrar o painel só por ele.</div>`;
+  }
+  else if (t === 'horas') {
+    titulo.innerHTML = '<i class="fas fa-clock" style="color:#1AAFD0"></i> Uso por horário';
+    const n = Array(24).fill(0), rec = Array(24).fill(0), pdv = Array.from({ length: 24 }, () => ({}));
+    filtered.forEach(r => { const h = parseInt((r[C.hora] || '').split(':')[0], 10); if (isNaN(h) || h < 0 || h > 23) return;
+      n[h]++; rec[h] += toNum(r[C.total]); const p = getCanonicalPdvName(r); pdv[h][p] = (pdv[h][p] || 0) + 1; });
+    _abasDrill([['desc', 'Mais movimentados'], ['asc', 'Menos movimentados'], ['hora', 'Por horário']]);
+    const tot = n.reduce((a, b) => a + b, 0), max = Math.max(1, ...n);
+    let horas = [...Array(24).keys()];
+    if (_drillAba !== 'hora') horas = horas.filter(h => n[h] > 0).sort((a, b) => _drillAba === 'asc' ? n[a] - n[b] : n[b] - n[a]);
+    const pico = n.indexOf(max);
+    resumo.innerHTML = chip(tot.toLocaleString('pt-BR'), 'transações') + chip(`${String(pico).padStart(2, '0')}h`, 'horário de pico') + chip(n.filter(v => v === 0).length, 'horas sem uso');
+    html = `<div class="drill-row cab"><span></span><span>Horário</span><span class="drill-num">Transações</span><span class="drill-num">% do total</span><span class="drill-num">PDV que mais usa</span></div>` +
+      horas.map(h => { const top = Object.entries(pdv[h]).sort((a, b) => b[1] - a[1])[0];
+        return _linhaInfo(`${String(h).padStart(2, '0')}h – ${String(h).padStart(2, '0')}h59`, n[h] === 0 ? 'off' : n[h] >= max * 0.6 ? '' : n[h] >= max * 0.25 ? 'warn' : 'danger',
+          [`${n[h].toLocaleString('pt-BR')}${_barra(n[h], max)}<span class="drill-sub">${fmtBRL(rec[h])}</span>`, tot ? fmtN(n[h] / tot * 100, 1) + '%' : '—',
+           top ? `<span style="font-family:var(--font-body,inherit);font-size:12px">${top[0]}</span><span class="drill-sub">${top[1]} transações</span>` : '—']); }).join('');
+  }
+  else if (t === 'semana') {
+    titulo.innerHTML = '<i class="fas fa-calendar-week" style="color:#0E2A47"></i> Desempenho por dia da semana';
+    const m = {}; filtered.forEach(r => { const d = r[C.data], dt = parseDate(d); if (!dt) return; const o = m[d] || (m[d] = { dow: dt.getDay(), total: 0, n: 0 }); o.total += toNum(r[C.total]); o.n++; });
+    const w = Array.from({ length: 7 }, (_, i) => ({ i, total: 0, n: 0, dias: 0 }));
+    Object.values(m).forEach(o => { w[o.dow].total += o.total; w[o.dow].n += o.n; w[o.dow].dias++; });
+    w.forEach(x => { x.med = x.dias ? x.total / x.dias : 0; x.medN = x.dias ? x.n / x.dias : 0; });
+    _abasDrill([['desc', 'Melhor → pior'], ['asc', 'Pior → melhor'], ['ordem', 'Dom → Sáb']]);
+    const linhas = w.filter(x => x.dias > 0).sort((a, b) => _drillAba === 'ordem' ? a.i - b.i : _drillAba === 'asc' ? a.med - b.med : b.med - a.med);
+    const max = Math.max(1, ...linhas.map(x => x.med)), mediaGeral = linhas.length ? linhas.reduce((s, x) => s + x.med, 0) / linhas.length : 0;
+    const melhor = [...linhas].sort((a, b) => b.med - a.med)[0];
+    resumo.innerHTML = chip(melhor ? _DIAS_SEMANA[melhor.i] : '—', 'melhor dia') + chip(fmtBRL(mediaGeral), 'média entre os dias') + chip(Object.keys(m).length, 'dias no período');
+    html = `<div class="drill-row cab"><span></span><span>Dia da semana</span><span class="drill-num">Média faturada</span><span class="drill-num">Transações/dia</span><span class="drill-num">Dias no período</span></div>` +
+      linhas.map(x => _linhaInfo(_DIAS_SEMANA[x.i], x.med >= mediaGeral ? '' : x.med >= mediaGeral * 0.8 ? 'warn' : 'danger',
+        [`${fmtBRL(x.med)}${_barra(x.med, max, x.med < mediaGeral)}`, fmtN(x.medN, 1), x.dias])).join('');
+  }
+
+  const rf = document.getElementById('drill-rodape-fixo'); if (rf) rf.style.display = ['dias','horas','semana'].includes(t) ? 'none' : '';
   lista.innerHTML = html.includes('drill-row"') || html.includes('drill-row" ') || html.split('drill-row').length > 2 ? html : '<div class="drill-vazio">Nenhum PDV no período selecionado.</div>';
 }
 
