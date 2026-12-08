@@ -6,6 +6,9 @@
 <title>Dashboard LAVAÍ — Consolidado</title>
 
 <!-- Bibliotecas Externas -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
@@ -508,6 +511,145 @@ tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
 .fin-view-btn{padding:6px 14px;border-radius:6px;font-size:11px;font-weight:700;
   border:none;background:transparent;color:var(--text-muted);cursor:pointer;transition:all .15s}
 .fin-view-btn.active{background:#fff;color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+
+/* ══════════════════════════════════════════════════════
+   TEMA LAVAÍ 2026 — camada visual (não altera a lógica)
+   Tinta #0E2A47 · Água #1AAFD0 · Espuma #F2F7FA · Névoa #DCE6EE
+══════════════════════════════════════════════════════ */
+:root{
+  --ink:#0E2A47; --ink-2:#1F3B5A; --aqua:#1AAFD0; --aqua-d:#0E8FAE;
+  --foam:#F2F7FA; --mist:#DCE6EE; --slate:#5B6E82; --mint:#14A67E; --coral:#E0564A; --sun:#E9A23B;
+  --cyan:var(--aqua); --teal:#3B8FD9; --green:var(--mint); --amber:var(--sun); --red:var(--coral);
+  --text:#14273B; --text-muted:var(--slate); --border:var(--mist);
+  --font-heading:'Sora',system-ui,sans-serif; --font-body:'Figtree',system-ui,sans-serif; --font-mono:'Sora',system-ui,sans-serif;
+  --r:16px;
+}
+html{background:var(--foam)}
+body{font-family:var(--font-body);font-size:14px;color:var(--text);-webkit-font-smoothing:antialiased}
+body::before{display:none}
+.app-container{max-width:1440px;padding:24px 28px 56px}
+:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+
+/* Cabeçalho: a porta da máquina */
+header{
+  position:relative;overflow:hidden;border:none;border-radius:22px;padding:26px 30px;margin-bottom:18px;
+  background:var(--ink);color:#fff;box-shadow:0 18px 40px -24px rgba(14,42,71,.55);
+}
+header::after{
+  content:'';position:absolute;right:-120px;top:50%;width:420px;height:420px;transform:translateY(-50%);pointer-events:none;
+  background:
+    radial-gradient(circle, transparent 46%, rgba(26,175,208,.16) 46.5%, rgba(26,175,208,.16) 47.5%, transparent 48%),
+    radial-gradient(circle, transparent 60%, rgba(255,255,255,.07) 60.5%, rgba(255,255,255,.07) 62%, transparent 62.5%),
+    radial-gradient(circle, rgba(26,175,208,.10) 0 30%, transparent 30.5%);
+}
+header > *{position:relative;z-index:1}
+.brand-logo{width:48px;height:48px;border-radius:50%;background:var(--aqua);box-shadow:inset 0 0 0 5px rgba(255,255,255,.22)}
+.brand-info h1{font-family:var(--font-heading);font-size:22px;font-weight:700;color:#fff;letter-spacing:-.4px}
+.brand-info p{color:rgba(255,255,255,.66)}
+.filter-group label{color:rgba(255,255,255,.62);text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:600}
+.filter-group select,.filter-group input{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 11px}
+.filter-group select option{color:var(--text)}
+.filter-group input::placeholder{color:rgba(255,255,255,.45)}
+.filter-group select:focus,.filter-group input:focus{border-color:var(--aqua);background:rgba(255,255,255,.12)}
+.btn-range{background:transparent;border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.82);border-radius:999px;padding:7px 14px}
+.btn-range:hover{color:#fff;border-color:rgba(255,255,255,.5)}
+.btn-range.active{background:var(--aqua);border-color:var(--aqua);color:var(--ink)}
+#elapsed-time-badge{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.18)!important;color:#fff!important}
+
+/* Navegação e filtros */
+.page-nav{border:1px solid var(--mist);border-radius:14px;box-shadow:none;padding:5px}
+.page-tab{border-radius:10px;font-weight:600;color:var(--slate)}
+.page-tab.active,.page-tab.active.fin,.page-tab.active.trend{background:var(--ink);color:#fff;box-shadow:none}
+.source-filter-bar{border-radius:14px;box-shadow:none;border-color:var(--mist)}
+.source-filter-label{text-transform:none;letter-spacing:0;font-size:12px}
+.btn-source{border-width:1px;font-weight:600}
+.btn-source:hover{transform:none}
+.btn-op-type,.btn-gpa{border-radius:999px}
+
+/* Rótulos de seção em caixa normal */
+.section-label,.fin-section-title{text-transform:none;letter-spacing:-.1px;font-family:var(--font-heading);
+  font-size:15px;font-weight:600;color:var(--text);margin:22px 0 12px}
+.fin-section-title::after{background:var(--mist)}
+
+/* Cards de indicadores: barra lateral indica a categoria */
+.kpi-grid{gap:12px}
+.kpi-card{
+  border:1px solid var(--mist);border-radius:var(--r);box-shadow:none;padding:18px 18px 18px 22px;background:#fff;
+}
+.kpi-card::before{top:16px;bottom:16px;left:0;right:auto;width:4px;height:auto;border-radius:0 4px 4px 0;background:var(--mist)}
+.kpi-revenue::before{background:var(--mint)}
+.kpi-projection::before{background:var(--sun)}
+.kpi-wash::before{background:var(--aqua)}
+.kpi-dry::before{background:#3B8FD9}
+.kpi-today::before,.kpi-today-yesterday::before{background:var(--ink)}
+.kpi-cycles-machine::before,.kpi-pdvs::before,.kpi-torres::before,.kpi-maquinas::before{background:#8FA4B8}
+.kpi-weekday::before,.kpi-weather::before{background:#8FA4B8}
+.kpi-creditos::before{background:var(--mint)}
+.kpi-content h3{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;color:var(--slate);margin-bottom:8px}
+.kpi-value{font-family:var(--font-heading);font-size:26px;font-weight:700;letter-spacing:-.8px;color:var(--ink);
+  font-variant-numeric:tabular-nums}
+.kpi-subtext{font-size:11.5px;color:var(--slate)}
+.kpi-icon{width:40px;height:40px;border-radius:12px;font-size:16px;background:var(--foam)!important;color:var(--ink-2)!important}
+.kpi-revenue .kpi-value{color:#0B6B53}
+
+/* Inteligência operacional: melhor em tinta, pior em grafite */
+.kpi-insight{border:none;border-radius:var(--r);padding:18px 20px}
+.ins-busiest-day,.ins-busiest-hr,.ins-best-dow{background:var(--ink)}
+.ins-quiet-day,.ins-quiet-hr,.ins-worst-dow{background:#33475C}
+.kpi-insight .kpi-content h3{text-transform:none;letter-spacing:0;font-size:12.5px;color:rgba(255,255,255,.7)}
+.kpi-insight .kpi-value{font-family:var(--font-heading);font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.ins-busiest-day .kpi-icon,.ins-busiest-hr .kpi-icon,.ins-best-dow .kpi-icon{background:var(--aqua)!important;color:var(--ink)!important}
+.ins-quiet-day .kpi-icon,.ins-quiet-hr .kpi-icon,.ins-worst-dow .kpi-icon{background:rgba(255,255,255,.1)!important;color:#fff!important}
+
+/* Painéis e tabelas */
+.card-panel,.table-panel{border:1px solid var(--mist);border-radius:20px;box-shadow:none;padding:22px}
+.card-header h2{font-family:var(--font-heading);font-size:15px;font-weight:600;color:var(--ink)}
+.pdv-ranking-item{background:#fff;border-color:var(--mist);border-radius:12px}
+.pdv-ranking-item:hover{transform:none;box-shadow:none;border-color:var(--aqua)}
+.pdv-ranking-val{font-family:var(--font-heading);color:#0B6B53;font-variant-numeric:tabular-nums}
+.pdv-ranking-bar-bg{background:var(--foam);height:5px}
+.pdv-ranking-bar-fill{background:var(--aqua)}
+.table-responsive{border-color:var(--mist);border-radius:14px}
+thead th{background:var(--foam);text-transform:none;letter-spacing:0;font-size:12px;color:var(--slate)}
+tbody tr:hover{background:#F7FBFD}
+.td-mono{font-family:var(--font-heading);color:var(--ink);font-variant-numeric:tabular-nums}
+.badge{border-radius:999px;font-weight:600}
+.search-input{background:var(--foam);border-color:var(--mist);border-radius:10px}
+.pg-btn{border-radius:8px}
+.pg-btn.active{background:var(--ink);border-color:var(--ink)}
+.btn-export{border-radius:10px;font-weight:600}
+
+/* Resultados financeiros e tendências */
+.fin-kpi,.fin-pdv-card,.trend-card,.trend-summary-card{border:1px solid var(--mist);border-radius:var(--r);box-shadow:none}
+.fin-kpi::before{top:14px;bottom:14px;left:0;right:auto;width:4px;height:auto;border-radius:0 4px 4px 0}
+.fin-kpi-label,.trend-metric-label{text-transform:none;letter-spacing:0;font-size:12px}
+.fin-kpi-value,.trend-summary-card .val,.trend-metric-value{font-family:var(--font-heading);font-variant-numeric:tabular-nums}
+.fin-pdv-card:hover,.trend-card:hover{transform:none;box-shadow:none;border-color:#B9CCDA}
+.trend-card::before{height:3px}
+
+@media (max-width:760px){
+  .app-container{padding:14px 12px 40px}
+  header{padding:20px 18px;border-radius:18px}
+  header::after{right:-200px;opacity:.6}
+  .kpi-value{font-size:22px}
+  .page-nav{max-width:100%;overflow-x:auto;flex-wrap:nowrap}
+  .page-tab{white-space:nowrap;flex-shrink:0}
+}
+
+.card-header > span{text-transform:none!important;letter-spacing:0!important}
+#average-cycles-badge{background:var(--foam)!important;color:var(--ink)!important;font-family:var(--font-heading)}
+#kpi-weekday-val{font-size:20px;letter-spacing:-.3px}
+.apexcharts-text{fill:#5B6E82!important;font-family:'Figtree',system-ui,sans-serif!important}
+.apexcharts-legend-text{font-family:'Figtree',system-ui,sans-serif!important;color:#14273B!important}
+
+/* ícone no canto: o número usa a largura inteira do card */
+.kpi-card{display:block}
+.kpi-card .kpi-content{min-width:0;padding-right:4px}
+.kpi-card .kpi-content h3{padding-right:40px}
+.kpi-card .kpi-icon{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:10px;font-size:13px}
+.kpi-value{font-size:clamp(21px,1.75vw,27px)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -1863,13 +2005,13 @@ function renderChartCycles(){
   const days=Object.keys(byDay).sort((a,b)=>parseDate(a)-parseDate(b)), washData=days.map(d=>byDay[d].wash), dryData=days.map(d=>byDay[d].dry), labels=days.map(d=>{const p=parseDate(d);return p?`${String(p.getDate()).padStart(2,'0')}/${String(p.getMonth()+1).padStart(2,'0')}`:d;});
   document.getElementById('average-cycles-badge').textContent=`Média: ${((washData.reduce((s,v)=>s+v,0)+dryData.reduce((s,v)=>s+v,0))/getFilteredDaysCount()).toFixed(1)} ciclos/dia`;
 
-  const opts={ series:[{name:'Lavagem',data:washData},{name:'Secagem',data:dryData}], chart:{type:'bar',stacked:true,height:260,toolbar:{show:false},background:'transparent'}, colors:['#2563eb','#0ea5e9'], xaxis:{categories:labels,labels:{style:{colors:'#64748b',fontSize:'11px'},rotate:-45}}, yaxis:{labels:{style:{colors:'#64748b',fontSize:'11px'}}}, grid:{borderColor:'#e8edf5',strokeDashArray:4}, legend:{labels:{colors:'#475569'},fontSize:'12px'}, plotOptions:{bar:{borderRadius:3,columnWidth:'65%'}}, dataLabels:{enabled:false} };
+  const opts={ series:[{name:'Lavagem',data:washData},{name:'Secagem',data:dryData}], chart:{type:'bar',stacked:true,height:260,toolbar:{show:false},background:'transparent'}, colors:['#1AAFD0','#0E2A47'], xaxis:{categories:labels,labels:{style:{colors:'#64748b',fontSize:'11px'},rotate:-45}}, yaxis:{labels:{style:{colors:'#64748b',fontSize:'11px'}}}, grid:{borderColor:'#e8edf5',strokeDashArray:4}, legend:{labels:{colors:'#475569'},fontSize:'12px'}, plotOptions:{bar:{borderRadius:3,columnWidth:'65%'}}, dataLabels:{enabled:false} };
   if(chartCycles) chartCycles.updateOptions(opts); else{ chartCycles=new ApexCharts(document.getElementById('chart-cycles-daily'),opts); chartCycles.render(); }
 }
 
 function renderChartPeak(){
   const byHour=Array(24).fill(0); filtered.forEach(r=>{ const h=r[C.hora]; if(h){ const hr=parseInt(h.split(':')[0]); if(!isNaN(hr)) byHour[hr]++; }});
-  const opts={ series:[{name:'Transações',data:byHour}], chart:{type:'bar',height:240,toolbar:{show:false},background:'transparent'}, colors:['#0ea5e9'], xaxis:{categories:Array.from({length:24},(_,i)=>`${String(i).padStart(2,'0')}h`),labels:{style:{colors:'#64748b',fontSize:'10px'}}}, grid:{borderColor:'#e8edf5',strokeDashArray:4}, plotOptions:{bar:{borderRadius:3,columnWidth:'70%',colors:{ranges:[{from:Math.max(...byHour),to:Math.max(...byHour),color:'#2563eb'}]}}}, dataLabels:{enabled:false} };
+  const opts={ series:[{name:'Transações',data:byHour}], chart:{type:'bar',height:240,toolbar:{show:false},background:'transparent'}, colors:['#9FD9E8'], xaxis:{categories:Array.from({length:24},(_,i)=>`${String(i).padStart(2,'0')}h`),labels:{style:{colors:'#64748b',fontSize:'10px'}}}, grid:{borderColor:'#e8edf5',strokeDashArray:4}, plotOptions:{bar:{borderRadius:3,columnWidth:'70%',colors:{ranges:[{from:Math.max(...byHour),to:Math.max(...byHour),color:'#0E2A47'}]}}}, dataLabels:{enabled:false} };
   if(chartPeak) chartPeak.updateOptions(opts); else{ chartPeak=new ApexCharts(document.getElementById('chart-peak-times'),opts); chartPeak.render(); }
 }
 
