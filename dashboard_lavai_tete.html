@@ -253,6 +253,7 @@ tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
 .badge-pix{background:rgba(245,158,11,.12);color:var(--amber)}
 .badge-wash{background:rgba(37,99,235,.1);color:var(--cyan)}
 .badge-dry{background:rgba(14,165,233,.1);color:var(--teal)}
+.badge-credito{background:rgba(16,185,129,.12);color:#059669}
 
 /* ── Pagination ─────────────────────────────────── */
 .pagination-container{display:flex;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap;gap:8px}
@@ -775,6 +776,17 @@ tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
         </div>
       </div>
       <div class="kpi-icon" id="kpi-weather-icon-box" style="background:rgba(14,165,233,.12);color:var(--cyan)"><i class="fas fa-cloud-sun"></i></div>
+    </div>
+    <div class="kpi-card kpi-creditos">
+      <div class="kpi-content">
+        <h3>Créditos Concedidos</h3>
+        <div class="kpi-value" id="kpi-creditos-val">0</div>
+        <div class="kpi-subtext" id="kpi-creditos-sub">
+          <i class="fas fa-gift" style="color:#059669"></i>
+          <span>Ciclos grátis (R$ 0,00) — fora da contagem de vendas</span>
+        </div>
+      </div>
+      <div class="kpi-icon" style="background:rgba(16,185,129,.12);color:#059669"><i class="fas fa-gift"></i></div>
     </div>
   </div><!-- /kpi-grid -->
 
@@ -1536,6 +1548,11 @@ function getYesterdayStr() {
   const d = new Date(); d.setDate(d.getDate() - 1);
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 }
+// Venda de R$ 0,00 = crédito concedido (ciclo grátis): conta como ciclo, não como venda
+function isCredito(r){
+  const t = (r[C.tipo] || '').toLowerCase();
+  return toNum(r[C.total]) === 0 || t.includes('crédito concedido') || t.includes('credito concedido') || t === 'grátis' || t === 'gratis';
+}
 function fmtBRL(n){return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
 function fmtN(n,d=2){return n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});}
 
@@ -1770,7 +1787,15 @@ function renderKPIs(){
 
   const numDays = getFilteredDaysCount() || 1, filterPdv = document.getElementById('filter-pdv').value;
   let dailyGoal = (filterPdv !== 'all' || filterOpType !== 'all') ? (totalTorres * 2) * 2.56 : 200;
-  const periodGoal = Math.round(dailyGoal * numDays), periodSales = filtered.length;
+  const periodGoal = Math.round(dailyGoal * numDays), periodSales = filtered.filter(r => !isCredito(r)).length;
+  const creditos = filtered.filter(isCredito);
+  const elCred = document.getElementById('kpi-creditos-val');
+  if (elCred) {
+    elCred.textContent = creditos.length.toLocaleString('pt-BR');
+    const pdvsCred = [...new Set(creditos.map(getCanonicalPdvName))];
+    document.getElementById('kpi-creditos-sub').querySelector('span').textContent =
+      creditos.length ? `Ciclos grátis no período · ${pdvsCred.slice(0,2).join(', ')}${pdvsCred.length>2?'…':''}` : 'Nenhum ciclo grátis no período';
+  }
   let pctText = "", pctColor = "";
   if (periodGoal > 0) { const pct = Math.round((periodSales / periodGoal) * 100); pctText = `${pct}% da meta atingida`; pctColor = pct >= 100 ? '#10b981' : '#ef4444'; } 
   else { pctText = "Sem meta"; pctColor = 'var(--text-muted)'; }
@@ -1781,8 +1806,8 @@ function renderKPIs(){
   const todayStr = getTodayStr(), yesterdayStr = getYesterdayStr();
   const todayRows = allRows.filter(r => { if (filterPdv !== 'all') { const custoObj = findCustoPDV((r[C.maquina] || '').trim()); if ((custoObj ? custoObj.pdv : (r[C.maquina] || '').trim()) !== filterPdv) return false; } if (filterOpType !== 'all') { const custoObj = findCustoPDV((r[C.maquina] || '').trim()); if ((custoObj ? custoObj.tipo : 'RUA') !== filterOpType) return false; } if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false; if (!rowPassaNucleo(r)) return false; return r[C.data] === todayStr; });
   const yesterdayRows = allRows.filter(r => { if (filterPdv !== 'all') { const custoObj = findCustoPDV((r[C.maquina] || '').trim()); if ((custoObj ? custoObj.pdv : (r[C.maquina] || '').trim()) !== filterPdv) return false; } if (filterOpType !== 'all') { const custoObj = findCustoPDV((r[C.maquina] || '').trim()); if ((custoObj ? custoObj.tipo : 'RUA') !== filterOpType) return false; } if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false; if (!rowPassaNucleo(r)) return false; return r[C.data] === yesterdayStr; });
-  document.getElementById('kpi-today-count').textContent = todayRows.length.toLocaleString('pt-BR');
-  document.getElementById('kpi-yesterday-count').textContent = yesterdayRows.length.toLocaleString('pt-BR');
+  document.getElementById('kpi-today-count').textContent = todayRows.filter(r => !isCredito(r)).length.toLocaleString('pt-BR');
+  document.getElementById('kpi-yesterday-count').textContent = yesterdayRows.filter(r => !isCredito(r)).length.toLocaleString('pt-BR');
   document.getElementById('kpi-today-yesterday-sub').querySelector('span').textContent = `Hoje: ${todayStr}`;
 
   const now = new Date(), filterYear = document.getElementById('filter-year').value, filterMonth = document.getElementById('filter-month').value;
@@ -1920,7 +1945,7 @@ function paintTable(){
       aptHtml = `<td>${(apt && apt !== '–') ? `<span style="background:rgba(245,158,11,0.15);color:#d97706;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;display:inline-block;">${apt}</span>` : '<span style="color:var(--text-muted);font-size:11px;">–</span>'}</td>`;
       torreHtml = `<td>${torreTd}</td>`;
     }
-    return `<tr><td>${fmtDate(r[C.data])} ${r[C.hora]||''}</td><td style="font-weight: 700; color: var(--text);">${getCanonicalPdvName(r)}</td><td>${isMaqWash(r)?'<span class="badge badge-wash">🫧 Lavagem</span>':'<span class="badge badge-dry">💨 Secagem</span>'}</td>${moradorHtml}${aptHtml}<td>${r[C.tipo]&&r[C.tipo].toLowerCase()==='pix'?'<span class="badge badge-pix">PIX</span>':r[C.tipo]&&r[C.tipo].toLowerCase()==='credit'?'<span class="badge badge-credit">Crédito</span>':'<span class="badge badge-debit">Débito</span>'}</td><td>${r[C.bandeira]||(r[C.tipo]==='Pix'?'PIX':'–')}</td><td class="td-mono">${r[C.total]?fmtBRL(toNum(r[C.total])):'–'}</td>${torreHtml}</tr>`;
+    return `<tr><td>${fmtDate(r[C.data])} ${r[C.hora]||''}</td><td style="font-weight: 700; color: var(--text);">${getCanonicalPdvName(r)}</td><td>${isMaqWash(r)?'<span class="badge badge-wash">🫧 Lavagem</span>':'<span class="badge badge-dry">💨 Secagem</span>'}</td>${moradorHtml}${aptHtml}<td>${isCredito(r)?'<span class="badge badge-credito">🎁 Crédito concedido</span>':r[C.tipo]&&r[C.tipo].toLowerCase()==='pix'?'<span class="badge badge-pix">PIX</span>':r[C.tipo]&&r[C.tipo].toLowerCase()==='credit'?'<span class="badge badge-credit">Crédito</span>':'<span class="badge badge-debit">Débito</span>'}</td><td>${r[C.bandeira]||(r[C.tipo]==='Pix'?'PIX':'–')}</td><td class="td-mono">${r[C.total]?fmtBRL(toNum(r[C.total])):'–'}</td>${torreHtml}</tr>`;
   }).join('');
 
   document.getElementById('pg-info').textContent=`Exibindo ${tablePage*TABLE_PS+1}–${Math.min((tablePage+1)*TABLE_PS,total)} de ${total} transações`;
