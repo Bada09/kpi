@@ -1040,7 +1040,7 @@ tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
           <button class="btn-export" onclick="exportExcel()"><i class="fas fa-file-excel"></i> Exportar Excel</button>
           <div class="search-wrapper">
             <i class="fas fa-search"></i>
-            <input type="text" id="table-search" class="search-input" placeholder="Buscar PDV, morador, apto..." oninput="doSearch(this.value)">
+            <input type="text" id="table-search" class="search-input" placeholder="Buscar PDV, nome, apto..." oninput="doSearch(this.value)">
           </div>
         </div>
       </div>
@@ -1060,7 +1060,7 @@ tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
               <th onclick="sortTable(0)">Data e Hora <i class="fas fa-sort"></i></th>
               <th onclick="sortTable(1)">PDV <i class="fas fa-sort"></i></th>
               <th onclick="sortTable(2)">Máquina / Sessão <i class="fas fa-sort"></i></th>
-              <th onclick="sortTable(3)" id="th-morador" style="display:none">Morador <i class="fas fa-sort"></i></th>
+              <th onclick="sortTable(3)" id="th-morador" style="display:none">Nome <i class="fas fa-sort"></i></th>
               <th onclick="sortTable(4)" id="th-apartamento" style="display:none">Apartamento <i class="fas fa-sort"></i></th>
               <th onclick="sortTable(5)">Pagamento <i class="fas fa-sort"></i></th>
               <th onclick="sortTable(6)">Bandeira <i class="fas fa-sort"></i></th>
@@ -2881,7 +2881,7 @@ async function integrarVmpayAPI() {
 }
 
 function exportExcel(){
-  const data = [['Data', 'Hora', 'PDV', 'Máquina', 'Morador / Usuário', 'Apartamento', 'Pagamento', 'Total', 'Tipo', 'Bandeira', 'Autorização', 'Torre'], ...filtered.map(r => { const { name, apt } = parseUserAndApt(r[C.usuario] || '', r[C.nsu] || ''); return [fmtDate(r[C.data]), r[C.hora], getCanonicalPdvName(r), isMaqWash(r) ? 'Lavagem' : 'Secagem', name, apt, r[C.pagamento], r[C.total], r[C.tipo], r[C.bandeira], r[C.auth], r[C.torre] || '']; })];
+  const data = [['Data', 'Hora', 'PDV', 'Máquina', 'Nome', 'Apartamento', 'Pagamento', 'Total', 'Tipo', 'Bandeira', 'Autorização', 'Torre'], ...filtered.map(r => { const { name, apt } = parseUserAndApt(r[C.usuario] || '', r[C.nsu] || ''); return [fmtDate(r[C.data]), r[C.hora], getCanonicalPdvName(r), isMaqWash(r) ? 'Lavagem' : 'Secagem', name, apt, r[C.pagamento], r[C.total], r[C.tipo], r[C.bandeira], r[C.auth], r[C.torre] || '']; })];
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), "Transações"); XLSX.writeFile(wb, "relatorio_geral_vendas_lavai.xlsx");
 }
 

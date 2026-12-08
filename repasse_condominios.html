@@ -6,7 +6,7 @@
 <title>LAVAÍ — Repasse Condomínios (You Go & PUQ Perdizes)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
@@ -16,40 +16,45 @@
 
 <style>
 :root {
-  --bg-body: #0b0f19;
-  --bg-card: rgba(20, 27, 45, 0.75);
-  --bg-card-hover: rgba(26, 36, 61, 0.85);
-  --bg-card-solid: #141b2d;
-  --bg-input: #101626;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-focus: rgba(99, 102, 241, 0.5);
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --text-dim: #64748b;
-  
-  --primary: #6366f1;
-  --primary-glow: rgba(99, 102, 241, 0.35);
-  --secondary: #0ea5e9;
-  --secondary-glow: rgba(14, 165, 233, 0.35);
-  --accent-repasse: #10b981;
-  --accent-repasse-glow: rgba(16, 185, 129, 0.35);
-  --warning: #f59e0b;
-  --danger: #ef4444;
-  --wash-color: #3b82f6;
-  --dry-color: #ec4899;
-  
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.25);
-  --shadow-glow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  --ink: #0E2A47; --aqua: #1AAFD0; --aqua-d: #0E8FAE; --foam: #F2F7FA; --mist: #DCE6EE; --slate: #5B6E82;
+  --mint: #14A67E; --coral: #E0564A; --sun: #E9A23B; --indigo: #4F46E5;
+  --bg-body: #F2F7FA;
+  --bg-card: #ffffff;
+  --bg-card-hover: #ffffff;
+  --bg-card-solid: #ffffff;
+  --bg-input: #ffffff;
+  --border: #DCE6EE;
+  --border-focus: rgba(26, 175, 208, 0.55);
+  --text-main: #14273B;
+  --text-muted: #5B6E82;
+  --text-dim: #8193A6;
+
+  --primary: #0E2A47;
+  --primary-glow: rgba(14, 42, 71, 0.18);
+  --secondary: #1AAFD0;
+  --secondary-glow: rgba(26, 175, 208, 0.25);
+  --accent-repasse: #14A67E;
+  --accent-repasse-glow: rgba(20, 166, 126, 0.25);
+  --warning: #E9A23B;
+  --danger: #E0564A;
+  --wash-color: #1AAFD0;
+  --dry-color: #4F46E5;
+
+  --yougo: #0E2A47;
+  --puq: #1AAFD0;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --shadow-sm: 0 2px 10px -6px rgba(14, 42, 71, 0.12);
+  --shadow-glow: 0 18px 40px -24px rgba(14, 42, 71, 0.45);
 }
 
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 body {
@@ -152,7 +157,7 @@ body {
   box-shadow: 0 6px 18px var(--primary-glow);
 }
 .brand-text h1 {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Sora', sans-serif;
   font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.5px;
@@ -372,7 +377,7 @@ body {
   color: #34d399;
 }
 .kpi-value {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Sora', sans-serif;
   font-size: 28px;
   font-weight: 800;
   letter-spacing: -0.5px;
@@ -445,7 +450,7 @@ body {
 .condo-title {
   font-size: 17px;
   font-weight: 700;
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Sora', sans-serif;
 }
 .condo-loc {
   font-size: 12px;
@@ -474,7 +479,7 @@ body {
   font-size: 16px;
   font-weight: 700;
   color: var(--text-main);
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Sora', sans-serif;
 }
 .condo-repasse-val {
   color: #34d399;
@@ -534,7 +539,7 @@ body {
 .chart-title {
   font-size: 16px;
   font-weight: 700;
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Sora', sans-serif;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -567,7 +572,7 @@ body {
 .table-title {
   font-size: 18px;
   font-weight: 700;
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Sora', sans-serif;
 }
 .table-count-badge {
   background: rgba(99, 102, 241, 0.15);
@@ -678,14 +683,14 @@ body {
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 6px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Sora', sans-serif; font-variant-numeric: tabular-nums;
 }
 .cell-morador {
   font-weight: 600;
   color: #f1f5f9;
 }
 .cell-apto {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Sora', sans-serif; font-variant-numeric: tabular-nums;
   font-weight: 700;
   color: #fbbf24;
   background: rgba(251, 191, 36, 0.1);
@@ -755,6 +760,78 @@ body {
   .filters-row { flex-direction: column; }
   .filter-item { width: 100%; }
 }
+
+/* ══ Estilo LAVAÍ (mesmo visual do dashboard_lavai_tete) ══ */
+body { background: var(--foam); background-image: none; color: var(--text-main); font-family: 'Figtree', system-ui, sans-serif; font-size: 14px; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, .kpi-value, .condo-stat-val, .condo-repasse-val, .chart-title, .table-title { font-family: 'Sora', system-ui, sans-serif; }
+:focus-visible { outline: 2px solid var(--aqua); outline-offset: 2px; }
+
+.loader-overlay { background: var(--foam); backdrop-filter: none; }
+.loader-spinner { border-color: var(--mist); border-top-color: var(--aqua); border-right-color: var(--ink); box-shadow: none; }
+.loader-text { color: var(--slate); }
+
+/* Cabeçalho: faixa azul-marinho igual ao dashboard */
+.header-card { background: var(--ink); border: none; color: #fff; backdrop-filter: none; box-shadow: var(--shadow-glow); position: relative; overflow: hidden; }
+.header-card::before { display: none; }
+.header-card::after { content: ''; position: absolute; right: -120px; top: 50%; width: 420px; height: 420px; transform: translateY(-50%); pointer-events: none;
+  background: radial-gradient(circle, transparent 46%, rgba(26,175,208,.16) 46.5%, rgba(26,175,208,.16) 47.5%, transparent 48%),
+              radial-gradient(circle, transparent 60%, rgba(255,255,255,.07) 60.5%, rgba(255,255,255,.07) 62%, transparent 62.5%),
+              radial-gradient(circle, rgba(26,175,208,.10) 0 30%, transparent 30.5%); }
+.header-card > * { position: relative; z-index: 1; }
+.header-card h1 { color: #fff; }
+.header-card .brand-subtitle, .header-card .brand-subtitle span { color: rgba(255,255,255,.72); }
+.header-card .brand-subtitle strong { color: #fff; }
+.brand-icon { background: var(--aqua); color: #fff; box-shadow: 0 8px 20px -8px rgba(26,175,208,.6); }
+.brand-tag { background: rgba(20,166,126,.18); color: #7FE0C2; border: 1px solid rgba(127,224,194,.35); }
+.badge-fixed-rate { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.16); }
+.btn-nav { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.18); }
+.btn-nav:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.3); }
+.btn-export-excel { background: var(--mint); color: #fff; box-shadow: none; }
+.btn-export-excel:hover { background: #0F8F6B; box-shadow: 0 6px 16px -8px rgba(20,166,126,.6); }
+
+/* Cartões brancos com borda suave */
+.filters-card, .kpi-card, .condo-box, .chart-card, .table-card { background: #fff; border: 1px solid var(--mist); backdrop-filter: none; box-shadow: var(--shadow-sm); }
+.filter-input, .filter-select, .search-input { background: #fff; border: 1px solid var(--mist); color: var(--text-main); }
+.filter-input:focus, .filter-select:focus, .search-input:focus { border-color: var(--aqua); box-shadow: 0 0 0 3px rgba(26,175,208,.15); outline: none; }
+.btn-pill { background: #fff; border: 1px solid var(--mist); color: var(--ink); }
+.btn-pill:hover { background: var(--foam); color: var(--ink); border-color: #B9CCDA; }
+.btn-pill.active { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: none; }
+
+.kpi-card { overflow: hidden; }
+.kpi-card:hover { border-color: #B9CCDA; transform: none; }
+.kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3.5px; background: var(--mist); }
+.kpi-card.highlight-repasse { background: #fff; border: 1px solid var(--mist); box-shadow: var(--shadow-sm); }
+.kpi-card.highlight-repasse::before { background: var(--mint); }
+.kpi-icon-box { background: var(--foam); color: var(--slate); }
+.kpi-card.highlight-repasse .kpi-icon-box { background: rgba(20,166,126,.12); color: var(--mint); }
+.kpi-value { color: var(--ink); letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.kpi-card.highlight-repasse .kpi-value { color: var(--mint); text-shadow: none; }
+
+.condo-box.yougo { border-left: 4px solid var(--yougo); }
+.condo-box.puq { border-left: 4px solid var(--puq); }
+.condo-box.yougo .condo-avatar { background: rgba(14,42,71,.08); color: var(--yougo); }
+.condo-box.puq .condo-avatar { background: rgba(26,175,208,.12); color: var(--aqua-d); }
+.condo-stats-row { background: var(--foam); border: 1px solid var(--mist); }
+.condo-stat-val { color: var(--ink); }
+.condo-repasse-val { color: var(--mint); }
+.progress-bar-wrap { background: var(--foam); }
+
+.table-count-badge { background: var(--foam); color: var(--ink); border: 1px solid var(--mist); }
+.custom-table th { background: var(--foam); color: var(--slate); border-bottom: 1px solid var(--mist); }
+.custom-table td { border-bottom: 1px solid #EDF2F6; color: var(--text-main); }
+.custom-table tr:hover td { background: #F7FBFD; }
+.badge-wash { background: rgba(26,175,208,.12); color: var(--aqua-d); border: 1px solid rgba(26,175,208,.3); }
+.badge-dry { background: rgba(79,70,229,.08); color: var(--indigo); border: 1px solid rgba(79,70,229,.22); }
+.badge-condo.yougo { color: var(--yougo); }
+.badge-condo.puq { color: var(--aqua-d); }
+.badge-repasse-val { background: rgba(20,166,126,.1); color: #0B7F5F; }
+.cell-morador { color: var(--ink); }
+.cell-apto { color: #A86A0B; background: rgba(233,162,59,.14); }
+
+.btn-page { background: #fff; border: 1px solid var(--mist); color: var(--ink); }
+.btn-page:hover:not(:disabled) { background: var(--foam); border-color: #B9CCDA; }
+.btn-page.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
 </style>
 </head>
 <body>
@@ -860,7 +937,7 @@ body {
       </div>
       <div class="kpi-value" id="kpi-repasse-total">R$ 0,00</div>
       <div class="kpi-footer">
-        <i class="fas fa-check-circle" style="color: #34d399;"></i>
+        <i class="fas fa-check-circle" style="color: var(--mint);"></i>
         <span>Calculado a R$ 2,00 por ciclo</span>
       </div>
     </div>
@@ -882,9 +959,9 @@ body {
     <div class="kpi-card">
       <div class="kpi-header">
         <span class="kpi-title">Repasse You Go Vila Mariana</span>
-        <div class="kpi-icon-box" style="color: #818cf8; background: rgba(99, 102, 241, 0.15);"><i class="fas fa-building"></i></div>
+        <div class="kpi-icon-box" style="color: var(--yougo); background: rgba(14, 42, 71, 0.08);"><i class="fas fa-building"></i></div>
       </div>
-      <div class="kpi-value" id="kpi-repasse-yougo" style="color: #818cf8;">R$ 0,00</div>
+      <div class="kpi-value" id="kpi-repasse-yougo" style="color: var(--yougo);">R$ 0,00</div>
       <div class="kpi-footer">
         <span id="kpi-ops-yougo">0 ciclos</span>
       </div>
@@ -894,9 +971,9 @@ body {
     <div class="kpi-card">
       <div class="kpi-header">
         <span class="kpi-title">Repasse PUQ Perdizes</span>
-        <div class="kpi-icon-box" style="color: #38bdf8; background: rgba(14, 165, 233, 0.15);"><i class="fas fa-building-user"></i></div>
+        <div class="kpi-icon-box" style="color: var(--aqua-d); background: rgba(26, 175, 208, 0.12);"><i class="fas fa-building-user"></i></div>
       </div>
-      <div class="kpi-value" id="kpi-repasse-puq" style="color: #38bdf8;">R$ 0,00</div>
+      <div class="kpi-value" id="kpi-repasse-puq" style="color: var(--aqua-d);">R$ 0,00</div>
       <div class="kpi-footer">
         <span id="kpi-ops-puq">0 ciclos</span>
       </div>
@@ -1072,7 +1149,7 @@ body {
       <div class="table-actions">
         <div class="search-input-wrap">
           <i class="fas fa-magnifying-glass"></i>
-          <input type="text" id="search-resident" class="search-input" placeholder="Buscar morador, apto ou data..." oninput="onSearchChange()">
+          <input type="text" id="search-resident" class="search-input" placeholder="Buscar nome, apto ou data..." oninput="onSearchChange()">
         </div>
         <button class="btn-export-excel" onclick="exportAnaliticoExcel()">
           <i class="fas fa-file-excel"></i> Exportar Excel
@@ -1089,7 +1166,7 @@ body {
             <th>Condomínio</th>
             <th>Máquina</th>
             <th>Tipo</th>
-            <th>Nome do Morador</th>
+            <th>Nome</th>
             <th>Apartamento</th>
             <th>Valor Operação</th>
             <th>Repasse</th>
@@ -1826,7 +1903,7 @@ function renderConsolidatedTable(d) {
       <td>R$ 2,00</td>
       <td><span class="badge-repasse-val">${fmtBRL(d.ygRepasse)}</span></td>
       <td>${fmtBRL(d.ygFat)}</td>
-      <td><strong style="color:#a5b4fc">${ygPct}</strong></td>
+      <td><strong style="color:var(--yougo)">${ygPct}</strong></td>
     </tr>
     <tr>
       <td><span class="badge-condo puq"><i class="fas fa-building-user"></i> PUQ Perdizes (31#)</span></td>
@@ -1836,9 +1913,9 @@ function renderConsolidatedTable(d) {
       <td>R$ 2,00</td>
       <td><span class="badge-repasse-val">${fmtBRL(d.puqRepasse)}</span></td>
       <td>${fmtBRL(d.puqFat)}</td>
-      <td><strong style="color:#38bdf8">${puqPct}</strong></td>
+      <td><strong style="color:var(--aqua-d)">${puqPct}</strong></td>
     </tr>
-    <tr style="background: rgba(99, 102, 241, 0.08); font-weight: 700; border-top: 2px solid var(--border);">
+    <tr style="background: var(--foam); font-weight: 700; border-top: 2px solid var(--border);">
       <td>TOTAL GERAL</td>
       <td>${(d.ygWash + d.puqWash).toLocaleString('pt-BR')}</td>
       <td>${(d.ygDry + d.puqDry).toLocaleString('pt-BR')}</td>
@@ -1846,7 +1923,7 @@ function renderConsolidatedTable(d) {
       <td>R$ 2,00</td>
       <td><span class="badge-repasse-val" style="font-size: 14px;">${fmtBRL(d.repasseTotal)}</span></td>
       <td>${fmtBRL(d.faturamentoTotal)}</td>
-      <td><strong style="color:#34d399">${totPct}</strong></td>
+      <td><strong style="color:var(--mint)">${totPct}</strong></td>
     </tr>
   `;
 }
@@ -1907,7 +1984,7 @@ function renderAnalyticTable() {
         <td>${badgeMaq}</td>
         <td><span class="cell-morador">${item.morador}</span></td>
         <td>${aptoDisplay}</td>
-        <td style="font-family: 'JetBrains Mono', monospace;">${fmtBRL(item.valor)}</td>
+        <td style="font-family: 'Sora', sans-serif; font-variant-numeric: tabular-nums;">${fmtBRL(item.valor)}</td>
         <td><span class="badge-repasse-val">${fmtBRL(item.repasse)}</span></td>
         <td><span style="font-size: 11px; color: var(--text-muted);">${item.pagamento}</span></td>
       </tr>
@@ -2020,8 +2097,8 @@ function renderTimelineChart() {
 
   const options = {
     series: [
-      { name: 'You Go (R$)', data: dataYG, color: '#6366f1' },
-      { name: 'PUQ Perdizes (R$)', data: dataPUQ, color: '#0ea5e9' }
+      { name: 'You Go (R$)', data: dataYG, color: '#0E2A47' },
+      { name: 'PUQ Perdizes (R$)', data: dataPUQ, color: '#1AAFD0' }
     ],
     chart: {
       type: 'bar',
@@ -2030,7 +2107,7 @@ function renderTimelineChart() {
       toolbar: { show: false },
       background: 'transparent'
     },
-    theme: { mode: 'dark' },
+    theme: { mode: 'light' },
     plotOptions: {
       bar: {
         horizontal: false,
@@ -2042,26 +2119,26 @@ function renderTimelineChart() {
     stroke: { width: 1, colors: ['transparent'] },
     xaxis: {
       categories,
-      labels: { style: { colors: '#94a3b8', fontSize: '11px' } },
-      axisBorder: { color: 'rgba(255,255,255,0.1)' }
+      labels: { style: { colors: '#5B6E82', fontSize: '11px' } },
+      axisBorder: { color: '#DCE6EE' }
     },
     yaxis: {
       labels: {
-        style: { colors: '#94a3b8' },
+        style: { colors: '#5B6E82' },
         formatter: val => fmtBRL(val)
       }
     },
     legend: {
       position: 'top',
       horizontalAlign: 'right',
-      labels: { colors: '#cbd5e1' }
+      labels: { colors: '#475569' }
     },
     tooltip: {
-      theme: 'dark',
+      theme: 'light',
       y: { formatter: val => fmtBRL(val) }
     },
     grid: {
-      borderColor: 'rgba(255,255,255,0.06)',
+      borderColor: '#E8EDF5', strokeDashArray: 4,
       strokeDashArray: 4
     }
   };
@@ -2082,13 +2159,14 @@ function renderPieChart() {
   const options = {
     series: [ygRepasse, puqRepasse],
     labels: ['You Go Vila Mariana', 'PUQ Perdizes'],
-    colors: ['#6366f1', '#0ea5e9'],
+    colors: ['#0E2A47', '#1AAFD0'],
     chart: {
       type: 'donut',
       height: 320,
-      background: 'transparent'
+      background: 'transparent', fontFamily: 'Figtree, sans-serif'
     },
-    theme: { mode: 'dark' },
+    theme: { mode: 'light' },
+    stroke: { colors: ['#fff'] },
     plotOptions: {
       pie: {
         donut: {
@@ -2098,7 +2176,7 @@ function renderPieChart() {
             total: {
               show: true,
               label: 'Total Repasse',
-              color: '#94a3b8',
+              color: '#5B6E82',
               formatter: () => fmtBRL(totalRepasse)
             }
           }
@@ -2108,10 +2186,10 @@ function renderPieChart() {
     dataLabels: { enabled: true },
     legend: {
       position: 'bottom',
-      labels: { colors: '#cbd5e1' }
+      labels: { colors: '#475569' }
     },
     tooltip: {
-      theme: 'dark',
+      theme: 'light',
       y: { formatter: val => fmtBRL(val) }
     }
   };
@@ -2142,7 +2220,7 @@ function exportAnaliticoExcel() {
         'Condomínio / PDV',
         'Torre / Máquina',
         'Tipo de Máquina',
-        'Nome do Morador',
+        'Nome',
         'Apartamento',
         'Valor da Operação (R$)',
         'Valor Repasse (R$)',
