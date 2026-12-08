@@ -17,275 +17,425 @@
 <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 
 <style>
-/* ── Reset & Tokens ─────────────────────────────── */
+/* ── Reset & Tokens LAVAÍ 2026 ──────────────────── */
 :root{
-  --bg:#f8f9fc; --bg2:#ffffff; --bg3:#f1f4f9; --bg4:#e8edf5;
-  --cyan:#2563eb; --teal:#0ea5e9; --green:#10b981; --amber:#f59e0b;
-  --red:#ef4444; --purple:#8b5cf6;
-  --color-wash:#2563eb; --color-dry:#0ea5e9; --color-revenue:#10b981;
-  --text:#1e293b; --text-muted:#64748b; --border:#e2e8f0;
-  --font-heading:'Inter',system-ui,sans-serif;
-  --font-body:'Inter',system-ui,sans-serif;
-  --font-mono:'JetBrains Mono','Fira Code',monospace;
-  --r:12px;
+  --ink:#0E2A47; --ink-2:#1F3B5A; --aqua:#1AAFD0; --aqua-d:#0E8FAE;
+  --foam:#F2F7FA; --mist:#DCE6EE; --slate:#5B6E82; --mint:#14A67E; --coral:#E0564A; --sun:#E9A23B;
+  --cyan:var(--aqua); --teal:#3B8FD9; --green:var(--mint); --amber:var(--sun); --red:var(--coral);
+  --purple:#8b5cf6;
+  --bg:#F2F7FA; --bg2:#ffffff; --bg3:#F2F7FA; --bg4:#E5EEF5;
+  --text:#14273B; --text-muted:var(--slate); --border:var(--mist);
+  --font-heading:'Sora',system-ui,sans-serif;
+  --font-body:'Figtree',system-ui,sans-serif;
+  --font-mono:'Sora',system-ui,sans-serif;
+  --r:16px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{min-height:100%;background:#f8f9fc}
+html{min-height:100%;background:var(--foam)}
 body{
   min-height:100%;
   background:transparent;
   color:var(--text);
   font-family:var(--font-body);
   font-size:14px;
-  box-shadow:none;
+  -webkit-font-smoothing:antialiased;
 }
 a{color:inherit;text-decoration:none}
 button{cursor:pointer;font-family:var(--font-body)}
 select,input{font-family:var(--font-body)}
+:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
 
 /* ── Loader ─────────────────────────────────────── */
-.loader-overlay{position:fixed;inset:0;background:#f8f9fc;z-index:999;
+.loader-overlay{position:fixed;inset:0;background:var(--foam);z-index:999;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
   transition:opacity .4s}
 .loader-overlay.hidden{opacity:0;pointer-events:none}
-.loader-spinner{width:44px;height:44px;border:3px solid #e2e8f0;border-top-color:var(--cyan);
+.loader-spinner{width:44px;height:44px;border:3px solid var(--mist);border-top-color:var(--aqua);
   border-radius:50%;animation:spin .7s linear infinite}
-.loader-text{font-size:13px;color:#64748b}
+.loader-text{font-size:13px;color:var(--slate)}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ── App Container ──────────────────────────────── */
-.app-container{max-width:1400px;margin:0 auto;padding:20px 24px 40px;position:relative;z-index:1}
+.app-container{max-width:1440px;margin:0 auto;padding:24px 28px 56px;position:relative;z-index:1}
 
-/* ── Header ─────────────────────────────────────── */
-header{background:#fff;border:1px solid var(--border);border-radius:var(--r);
-  padding:20px 24px;margin-bottom:20px;display:flex;align-items:flex-start;
-  justify-content:space-between;gap:20px;flex-wrap:wrap;
-  box-shadow:0 1px 4px rgba(0,0,0,.06)}
+/* ── Header: A Porta da Máquina ─────────────────── */
+header{
+  position:relative;overflow:hidden;border:none;border-radius:22px;padding:24px 28px;margin-bottom:14px;
+  background:var(--ink);color:#fff;box-shadow:0 18px 40px -24px rgba(14,42,71,.55);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;
+}
+header::after{
+  content:'';position:absolute;right:-120px;top:50%;width:420px;height:420px;transform:translateY(-50%);pointer-events:none;
+  background:
+    radial-gradient(circle, transparent 46%, rgba(26,175,208,.16) 46.5%, rgba(26,175,208,.16) 47.5%, transparent 48%),
+    radial-gradient(circle, transparent 60%, rgba(255,255,255,.07) 60.5%, rgba(255,255,255,.07) 62%, transparent 62.5%),
+    radial-gradient(circle, rgba(26,175,208,.10) 0 30%, transparent 30.5%);
+}
+header > *{position:relative;z-index:1}
 .brand-section{display:flex;align-items:center;gap:14px}
-.brand-logo{width:44px;height:44px;background:linear-gradient(135deg,var(--cyan),var(--teal));
-  border-radius:10px;display:flex;align-items:center;justify-content:center;
+.brand-logo{width:48px;height:48px;border-radius:50%;background:var(--aqua);
+  box-shadow:inset 0 0 0 5px rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;
   font-size:20px;color:#fff;flex-shrink:0}
-.brand-info h1{font-size:20px;font-weight:700;color:#1e293b;letter-spacing:-.3px}
-.brand-info p{font-size:12px;color:var(--text-muted);margin-top:3px}
+.brand-info h1{font-family:var(--font-heading);font-size:22px;font-weight:700;color:#fff;letter-spacing:-.4px}
+.brand-info p{font-size:12px;color:rgba(255,255,255,.72);margin-top:3px}
 
-/* ── Filter Bar ─────────────────────────────────── */
-.filter-bar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+/* Badges de Clima & Data no Header */
+.header-context-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ctx-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;
+  font-size:11.5px;font-weight:600;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+  color:#fff;transition:all .16s;
+}
+.ctx-pill.clickable{cursor:pointer}
+.ctx-pill.clickable:hover{background:rgba(26,175,208,.22);border-color:var(--aqua)}
+.ctx-pill i{color:var(--aqua);font-size:12px}
+
+/* ── Filter Bar (Enxuta no Header) ──────────────── */
+.filter-bar{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
 .filter-group{display:flex;flex-direction:column;gap:4px}
-.filter-group label{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:600}
+.filter-group label{font-size:11px;color:rgba(255,255,255,.68);font-weight:600}
 .filter-group select,.filter-group input{
-  background:#fff;border:1px solid var(--border);border-radius:7px;
-  padding:7px 10px;color:var(--text);font-size:12px;outline:none;min-width:130px}
-.filter-group select:focus,.filter-group input:focus{border-color:var(--cyan)}
-.quick-ranges{display:flex;gap:6px;align-items:flex-end}
-.btn-range{background:#fff;border:1px solid var(--border);color:var(--text-muted);
-  padding:7px 14px;border-radius:7px;font-size:12px;font-weight:600;transition:all .15s}
-.btn-range:hover{color:var(--text);border-color:var(--text-muted)}
-.btn-range.active{color:#fff;background:var(--cyan);border-color:var(--cyan)}
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:10px;
+  padding:8px 11px;color:#fff;font-size:12px;outline:none;min-width:125px}
+.filter-group select option{color:var(--text)}
+.filter-group input::placeholder{color:rgba(255,255,255,.45)}
+.filter-group select:focus,.filter-group input:focus{border-color:var(--aqua);background:rgba(255,255,255,.12)}
+.quick-ranges{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn-range{background:transparent;border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.84);
+  padding:7px 13px;border-radius:999px;font-size:12px;font-weight:600;transition:all .15s}
+.btn-range:hover{color:#fff;border-color:rgba(255,255,255,.55)}
+.btn-range.active{color:var(--ink);background:var(--aqua);border-color:var(--aqua)}
+#elapsed-time-badge{
+  display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;
+  color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+  padding:6px 12px;border-radius:999px;margin-left:2px
+}
 
-/* ── Source Filter Buttons ──────────────────────── */
-.source-filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-  padding:10px 20px;background:#fff;border:1px solid var(--border);
-  border-radius:var(--r);margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.source-filter-label{font-size:10px;text-transform:uppercase;letter-spacing:.6px;
-  color:var(--text-muted);font-weight:700;margin-right:4px;white-space:nowrap}
+/* ── Navegação + Seletor Segmentado + Drawer de Filtros Avançados ── */
+.nav-controls-row{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;
+}
+.page-nav{
+  display:flex;gap:4px;background:#fff;border:1px solid var(--mist);
+  border-radius:14px;padding:5px;width:fit-content;
+}
+.page-tab{
+  padding:8px 18px;border-radius:10px;font-size:13px;font-weight:600;
+  border:none;background:transparent;color:var(--slate);cursor:pointer;
+  transition:all .18s;display:flex;align-items:center;gap:8px;
+}
+.page-tab:hover{color:var(--text)}
+.page-tab.active,.page-tab.active.fin,.page-tab.active.trend{background:var(--ink);color:#fff}
+
+.right-controls-cluster{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Controle Segmentado Único (Todos | Rua | GPA | Condomínios) */
+.segmented-control{
+  display:inline-flex;background:#fff;border:1px solid var(--mist);border-radius:999px;padding:3px;gap:2px;
+}
+.seg-btn{
+  border:none;background:transparent;color:var(--slate);font-size:12px;font-weight:600;
+  padding:6px 13px;border-radius:999px;transition:all .16s;display:inline-flex;align-items:center;gap:5px;
+}
+.seg-btn:hover{color:var(--ink)}
+.seg-btn.active{background:var(--ink);color:#fff}
+.seg-btn.active.gpa{background:#DC2626;color:#fff}
+
+/* Botão Filtros Avançados + Drawer */
+.btn-adv-filters{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;
+  font-size:12px;font-weight:600;background:#fff;border:1px solid var(--mist);color:var(--ink);
+  transition:all .16s;
+}
+.btn-adv-filters:hover,.btn-adv-filters.open{border-color:var(--aqua);background:#F7FBFD}
+.adv-badge{
+  background:var(--aqua);color:var(--ink);font-size:10.5px;font-weight:700;
+  padding:1px 7px;border-radius:999px;display:none;
+}
+.adv-badge.visible{display:inline-block}
+
+.adv-drawer{
+  display:none;background:#fff;border:1px solid var(--mist);border-radius:16px;
+  padding:16px 20px;margin-bottom:12px;gap:16px;flex-wrap:wrap;align-items:flex-end;
+}
+.adv-drawer.open{display:flex}
+.adv-group{display:flex;flex-direction:column;gap:4px}
+.adv-group label{font-size:11px;font-weight:600;color:var(--slate)}
+.adv-group select{
+  background:var(--foam);border:1px solid var(--mist);border-radius:10px;
+  padding:7px 11px;font-size:12px;color:var(--text);outline:none;min-width:135px;
+}
+.adv-group select:focus{border-color:var(--aqua)}
+
+/* Source buttons dentro do drawer */
+.source-pills-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .btn-source{display:inline-flex;align-items:center;gap:6px;
-  padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;
-  border:2px solid transparent;transition:all .18s;white-space:nowrap}
-.btn-source:hover{opacity:.82;transform:translateY(-1px)}
-.btn-source.all  {background:var(--bg3);color:var(--text-muted);border-color:var(--border)}
-.btn-source.all.active {background:var(--cyan);color:#fff;border-color:var(--cyan)}
-.btn-source.vendtef {background:rgba(37,99,235,.08);color:var(--cyan);border-color:rgba(37,99,235,.25)}
-.btn-source.vendtef.active{background:var(--cyan);color:#fff;border-color:var(--cyan)}
+  padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;
+  border:1px solid transparent;transition:all .16s;white-space:nowrap}
+.btn-source.all  {background:var(--foam);color:var(--slate);border-color:var(--mist)}
+.btn-source.all.active {background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn-source.vendtef {background:rgba(37,99,235,.08);color:#2563eb;border-color:rgba(37,99,235,.25)}
+.btn-source.vendtef.active{background:#2563eb;color:#fff;border-color:#2563eb}
 .btn-source.vmpay  {background:rgba(139,92,246,.08);color:var(--purple);border-color:rgba(139,92,246,.25)}
 .btn-source.vmpay.active  {background:var(--purple);color:#fff;border-color:var(--purple)}
-.btn-source.sqi    {background:rgba(16,185,129,.08);color:var(--green);border-color:rgba(16,185,129,.25)}
-.btn-source.sqi.active    {background:var(--green);color:#fff;border-color:var(--green)}
+.btn-source.sqi    {background:rgba(20,166,126,.08);color:var(--mint);border-color:rgba(20,166,126,.25)}
+.btn-source.sqi.active    {background:var(--mint);color:#fff;border-color:var(--mint)}
 .btn-source.payblu {background:rgba(236,72,153,.08);color:#ec4899;border-color:rgba(236,72,153,.25)}
 .btn-source.payblu.active {background:#ec4899;color:#fff;border-color:#ec4899}
 .source-count{font-size:10px;background:rgba(255,255,255,.35);padding:1px 6px;border-radius:10px;font-weight:700}
 
-/* ── Section labels ─────────────────────────────── */
-.section-label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted);
-  font-weight:700;margin-bottom:10px;padding-left:2px}
-
-/* ── KPI Grid (Legacy & Base) ───────────────────── */
-.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:14px}
-.kpi-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);
-  padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  position:relative;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
-.kpi-revenue::before{background:linear-gradient(90deg,var(--green),#34d399)}
-.kpi-projection::before{background:linear-gradient(90deg,var(--amber),#fbbf24)}
-.kpi-wash::before{background:linear-gradient(90deg,var(--cyan),var(--teal))}
-.kpi-dry::before{background:linear-gradient(90deg,var(--teal),var(--purple))}
-.kpi-content h3{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:600;margin-bottom:6px}
-.kpi-value{font-size:24px;font-weight:700;font-family:var(--font-mono);color:#1e293b;letter-spacing:-.5px;line-height:1}
-.kpi-subtext{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-top:6px}
-.kpi-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;
-  font-size:18px;flex-shrink:0}
-
-/* Insight cards (gradient) */
-.kpi-insight{border-radius:var(--r);padding:16px 18px;display:flex;align-items:center;
-  justify-content:space-between;gap:10px;border:1px solid rgba(255,255,255,.06)}
-.kpi-insight .kpi-content h3{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.7);font-weight:600;margin-bottom:4px}
-.kpi-insight .kpi-value{font-size:19px;font-weight:700;font-family:var(--font-mono);color:#fff}
-.kpi-insight .kpi-subtext{color:rgba(255,255,255,.6);font-size:11px;margin-top:5px}
-.kpi-insight .kpi-icon{background:rgba(255,255,255,.12);color:#fff;width:38px;height:38px;border-radius:9px;font-size:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
-.ins-busiest-day{background:linear-gradient(135deg,#1e3a8a,#1d4ed8)}
-.ins-quiet-day{background:linear-gradient(135deg,#334155,#475569)}
-.ins-busiest-hr{background:linear-gradient(135deg,#1e3a8a,#0ea5e9)}
-.ins-quiet-hr{background:linear-gradient(135deg,#334155,#475569)}
-.ins-best-dow{background:linear-gradient(135deg,#1e3a8a,#0ea5e9)}
-.ins-worst-dow{background:linear-gradient(135deg,#334155,#475569)}
-
-/* ── Dashboard Grid ─────────────────────────────── */
-.dashboard-grid{display:grid;grid-template-columns:1fr 360px;gap:16px;margin-bottom:16px}
-@media(max-width:1000px){.dashboard-grid{grid-template-columns:1fr}}
-.charts-grid-row{display:grid;grid-template-columns:1fr 400px;gap:16px;margin-bottom:16px}
-@media(max-width:1000px){.charts-grid-row{grid-template-columns:1fr}}
-
-/* ── Card Panel ─────────────────────────────────── */
-.card-panel{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.card-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.card-header h2{font-size:14px;font-weight:700;color:#1e293b;display:flex;align-items:center;gap:8px}
-.card-header h2 i{color:var(--text-muted);font-size:13px}
-
-/* ── PDV Ranking ────────────────────────────────── */
-.pdv-ranking-container {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-height: 230px;
-  overflow-y: auto;
-  padding-right: 6px;
+/* Pílulas de filtros ativos */
+.active-pills-bar{display:none;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.active-pills-bar.has-pills{display:flex}
+.filter-chip{
+  display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--mist);
+  border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:600;color:var(--ink);
 }
-.pdv-ranking-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background: var(--bg3);
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  transition: all 0.2s ease;
+.filter-chip button{border:none;background:none;color:var(--slate);font-size:12px;line-height:1;padding:0 2px}
+.filter-chip button:hover{color:var(--coral)}
+.btn-clear-all-pills{
+  border:none;background:none;color:var(--aqua-d);font-size:11.5px;font-weight:700;padding:4px 8px;
 }
-.pdv-ranking-item:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
-  border-color: rgba(37,99,235,0.2);
-}
-.pdv-ranking-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.pdv-ranking-name {
-  font-weight: 700;
-  font-size: 12px;
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  flex: 1;
-}
-.pdv-ranking-val {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--green);
-}
-.pdv-ranking-sub {
-  display: flex;
-  justify-content: space-between;
-  font-size: 10px;
-  color: var(--text-muted);
-}
-.pdv-ranking-bar-bg {
-  height: 4px;
-  background: var(--bg4);
-  border-radius: 2px;
-  overflow: hidden;
-  margin-top: 2px;
-}
-.pdv-ranking-bar-fill {
-  height: 100%;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--teal), var(--green));
-  transition: width 0.6s ease;
-}
+.btn-clear-all-pills:hover{text-decoration:underline}
 
-/* ── Table ──────────────────────────────────────── */
-.table-panel{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
-.table-header-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
-.search-wrapper{position:relative;display:flex;align-items:center}
-.search-wrapper i{position:absolute;left:10px;color:var(--text-muted);font-size:12px}
-.search-input{background:#f1f4f9;border:1px solid var(--border);border-radius:7px;
-  padding:8px 10px 8px 30px;color:var(--text);font-size:12px;outline:none;width:220px}
-.search-input:focus{border-color:var(--cyan)}
-.table-responsive{overflow-x:auto;max-height:420px;border-radius:8px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse}
-thead th{position:sticky;top:0;background:#f1f4f9;padding:9px 12px;text-align:left;
-  font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px;
-  white-space:nowrap;border-bottom:1px solid var(--border);cursor:pointer;user-select:none}
-thead th:hover{color:var(--text)}
-tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
-tbody tr:hover{background:#f8faff}
-tbody tr:last-child{border-bottom:none}
-tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
-.td-mono{font-family:var(--font-mono);color:var(--teal)}
-.badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:600}
-.badge-debit{background:rgba(37,99,235,.12);color:var(--cyan)}
-.badge-credit{background:rgba(139,92,246,.12);color:var(--purple)}
-.badge-pix{background:rgba(245,158,11,.12);color:var(--amber)}
-.badge-wash{background:rgba(37,99,235,.1);color:var(--cyan)}
-.badge-dry{background:rgba(14,165,233,.1);color:var(--teal)}
-.badge-credito{background:rgba(16,185,129,.12);color:#059669}
-
-/* ── Pagination ─────────────────────────────────── */
-.pagination-container{display:flex;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap;gap:8px}
-.pagination-info{font-size:11px;color:var(--text-muted)}
-.pagination-buttons{display:flex;gap:4px}
-.pg-btn{background:#fff;border:1px solid var(--border);border-radius:5px;color:var(--text-muted);
-  min-width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:12px}
-.pg-btn:hover{color:var(--text)}
-.pg-btn.active{color:#fff;background:var(--cyan);border-color:var(--cyan)}
-.pg-btn:disabled{opacity:.3;cursor:default}
-
-/* ── Export btn ─────────────────────────────────── */
-.btn-export{background:var(--green);color:#fff;border:none;padding:8px 16px;border-radius:7px;
-  font-size:12px;font-weight:700;display:flex;align-items:center;gap:7px}
-.btn-export:hover{opacity:.85}
-
-/* ── ApexCharts overrides ───────────────────────── */
-.apexcharts-tooltip{background:#fff!important;border-color:var(--border)!important;color:var(--text)!important}
-.apexcharts-tooltip-title{background:#f1f4f9!important;border-color:var(--border)!important;color:var(--text)!important}
-.apexcharts-text{fill:#475569!important}
-
-/* ── Scrollbar ──────────────────────────────────── */
-::-webkit-scrollbar{width:5px;height:5px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+/* Rótulos de seção */
+.section-label,.fin-section-title{
+  font-family:var(--font-heading);font-size:15px;font-weight:600;color:var(--text);margin:18px 0 12px;
+}
+.fin-section-title{display:flex;align-items:center;gap:8px}
+.fin-section-title::after{content:'';flex:1;height:1px;background:var(--mist)}
 
 /* ══════════════════════════════════════════════════════
-   BOTÃO TIPO DE OPERAÇÃO E MODAIS
+   GRID EXECUTIVO DE 9 CARDS (5 + 4)
 ══════════════════════════════════════════════════════ */
-.btn-op-type{
-  display:inline-flex;align-items:center;gap:7px;
-  padding:7px 16px;border-radius:7px;font-size:12px;font-weight:700;
-  border:1px solid rgba(99,102,241,.35);
-  background:rgba(99,102,241,.08);color:#6366f1;
-  transition:all .18s;white-space:nowrap;
+.kpi-exec-row-1{display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:14px;margin-bottom:14px}
+.kpi-exec-row-2{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:14px;margin-bottom:16px}
+@media(max-width:1240px){
+  .kpi-exec-row-1{grid-template-columns:repeat(3, minmax(0, 1fr))}
+  .kpi-exec-row-2{grid-template-columns:repeat(2, minmax(0, 1fr))}
 }
-.btn-op-type:hover{background:#6366f1;color:#fff;border-color:#6366f1}
-.btn-gpa{
-  display:inline-flex;align-items:center;gap:7px;
-  padding:7px 16px;border-radius:7px;font-size:12px;font-weight:800;letter-spacing:.3px;
-  border:1px solid rgba(220,38,38,.35);background:rgba(220,38,38,.07);color:#dc2626;
-  transition:all .18s;white-space:nowrap;
+@media(max-width:760px){
+  .kpi-exec-row-1,.kpi-exec-row-2{grid-template-columns:1fr}
 }
-.btn-gpa:hover{background:rgba(220,38,38,.15)}
-.btn-gpa.active{background:#dc2626;color:#fff;border-color:#dc2626;box-shadow:0 2px 8px rgba(220,38,38,.35)}
 
+.exec-card{
+  background:#fff;border:1px solid var(--mist);border-radius:16px;
+  padding:18px 20px 15px;display:flex;flex-direction:column;justify-content:space-between;
+  position:relative;overflow:hidden;box-shadow:0 2px 10px -6px rgba(14,42,71,.12);
+  transition:border-color .18s;
+}
+.exec-card:hover{border-color:#B9CCDA}
+.exec-card[data-drill]{cursor:pointer}
+.exec-card[data-drill]:hover{border-color:var(--aqua)}
+.exec-card[data-drill]:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+.exec-card-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.drill-hint{font-size:11.5px;font-weight:600;color:var(--aqua-d,#0E8FAE);white-space:nowrap;opacity:.75}
+.exec-card[data-drill]:hover .drill-hint{opacity:1}
+.drill-hint i{font-size:9px;margin-left:2px}
+.kpi-insight[data-drill]{cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+.kpi-insight[data-drill]:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(14,42,71,.18)}
+.kpi-insight[data-drill]:focus-visible{outline:2px solid var(--aqua,#1AAFD0);outline-offset:2px}
+.ins-hint{font-size:11px;font-weight:600;color:rgba(255,255,255,.75);margin-top:6px}
+.kpi-insight[data-drill]:hover .ins-hint{color:#fff}
+.ins-hint i{font-size:8px;margin-left:2px}
+.drill-row.estatico{cursor:default}.drill-row.estatico:hover{background:transparent}
+.drill-row.destaque{background:#F2FAFC}
+.drill-modal{max-width:820px}
+.drill-modal .op-tab.active,.drill-modal .op-tab.active.rua{background:var(--ink,#0E2A47);border-color:var(--ink,#0E2A47);color:#fff}
+.drill-modal h2{font-family:var(--font-heading)}
+.drill-resumo{display:flex;gap:10px;flex-wrap:wrap;margin:-6px 0 14px}
+.drill-chip{background:var(--foam,#F2F7FA);border:1px solid var(--mist,#DCE6EE);border-radius:12px;padding:8px 12px;font-size:12px;color:var(--slate,#5B6E82)}
+.drill-chip strong{display:block;font-family:var(--font-heading);font-size:18px;color:var(--ink,#0E2A47)}
+.drill-lista{max-height:430px;overflow-y:auto;border:1px solid var(--mist,#DCE6EE);border-radius:14px}
+.drill-row{display:grid;grid-template-columns:18px minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:12px;align-items:center;
+  padding:11px 14px;border-bottom:1px solid var(--mist,#DCE6EE);cursor:pointer;font-size:12.5px}
+.drill-row:last-child{border-bottom:none}
+.drill-row:hover,.drill-row:focus-visible{background:#F2FAFC;outline:none}
+.drill-row.cab{cursor:default;background:var(--foam,#F2F7FA);font-weight:600;color:var(--slate,#5B6E82);font-size:12px;position:sticky;top:0;z-index:1}
+.drill-row.cab:hover{background:var(--foam,#F2F7FA)}
+.drill-nome{font-weight:600;color:var(--ink,#0E2A47);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drill-num{font-family:var(--font-heading);font-variant-numeric:tabular-nums;text-align:right;color:var(--ink,#0E2A47)}
+.drill-sub{display:block;font-size:11px;color:var(--slate,#5B6E82);font-weight:400}
+.drill-dot{width:10px;height:10px;border-radius:50%;background:#14A67E}
+.drill-dot.warn{background:#E9A23B}.drill-dot.danger{background:#E0564A}.drill-dot.off{background:#B8C6D3}
+.drill-barra{height:6px;background:var(--foam,#F2F7FA);border-radius:3px;overflow:hidden;margin-top:4px}
+.drill-barra span{display:block;height:100%;background:var(--aqua,#1AAFD0);border-radius:3px}
+.drill-barra span.baixo{background:#E9A23B}
+.drill-rodape{font-size:11.5px;color:var(--slate,#5B6E82);margin-top:10px}
+.drill-vazio{padding:26px;text-align:center;color:var(--slate,#5B6E82);font-size:13px}
+@media (max-width:640px){.drill-row{grid-template-columns:14px minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}.drill-row > :nth-child(5){display:none}}
+.insight-item[data-drill]{cursor:pointer;border-radius:8px;padding:3px 6px;margin:-3px -6px;transition:background .15s}
+.insight-item[data-drill]:hover,.insight-item[data-drill]:focus-visible{background:#EAF6FA;outline:none}
+.insight-item[data-drill] .ins-seta{font-size:8px;color:var(--aqua-d,#0E8FAE);opacity:.6}
+.insight-item[data-drill]:hover .ins-seta{opacity:1}
+.exec-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3.5px;background:var(--mist)}
+.exec-card.accent-mint::before{background:linear-gradient(90deg,#14A67E,#34D399)}
+.exec-card.accent-sun::before{background:linear-gradient(90deg,#E9A23B,#FBBF24)}
+.exec-card.accent-ink::before{background:linear-gradient(90deg,#0E2A47,#2563EB)}
+.exec-card.accent-aqua::before{background:linear-gradient(90deg,#1AAFD0,#3B8FD9)}
+.exec-card.accent-slate::before{background:linear-gradient(90deg,#8FA4B8,#CBD5E1)}
+
+.exec-card-top{display:flex;flex-direction:column;gap:8px}
+.exec-card-title{font-size:12.5px;font-weight:600;color:var(--slate);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.exec-main-val{
+  font-family:var(--font-heading);font-size:clamp(22px, 1.8vw, 27px);font-weight:700;
+  color:var(--ink);letter-spacing:-.7px;line-height:1.1;font-variant-numeric:tabular-nums;
+  display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;
+}
+.exec-card.accent-mint .exec-main-val{color:#0B6B53}
+.exec-main-unit{font-size:14px;font-weight:600;color:var(--slate);letter-spacing:0}
+.exec-sub-line{font-size:12px;color:var(--slate);display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.35}
+.exec-delta-up{color:#0B6B53;font-weight:700;display:inline-flex;align-items:center;gap:3px}
+.exec-delta-down{color:#DC2626;font-weight:700;display:inline-flex;align-items:center;gap:3px}
+
+.exec-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;width:fit-content}
+.exec-pill.mint{background:rgba(20,166,126,.12);color:#0B6B53}
+.exec-pill.amber{background:rgba(233,162,59,.15);color:#B45309}
+.exec-pill.red{background:rgba(224,86,74,.14);color:#DC2626}
+.exec-pill.foam{background:var(--foam);color:var(--ink);border:1px solid var(--mist)}
+.exec-pill-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
+
+.exec-prog-wrap{margin-top:8px}
+.exec-prog-labels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--slate);font-weight:600;margin-bottom:4px}
+.exec-prog-track{height:7px;background:var(--foam);border-radius:999px;overflow:hidden;position:relative;border:1px solid #E5EEF5}
+.exec-prog-fill{height:100%;border-radius:999px;transition:width .5s ease}
+.exec-prog-fill.sun{background:linear-gradient(90deg,#14A67E 0%, #E9A23B 100%)}
+.exec-prog-fill.mint{background:linear-gradient(90deg,#14A67E,#1AAFD0)}
+
+.exec-mix-bar{display:flex;height:8px;border-radius:999px;overflow:hidden;gap:2px;margin:8px 0 6px;background:var(--foam)}
+.exec-mix-wash{background:#1AAFD0;height:100%;border-radius:999px 0 0 999px;transition:width .5s ease}
+.exec-mix-dry{background:#4F46E5;height:100%;border-radius:0 999px 999px 0;transition:width .5s ease}
+.exec-mix-stats{display:flex;justify-content:space-between;gap:8px;font-size:11px}
+.exec-mix-stat strong{display:block;font-family:var(--font-heading);font-size:13px;font-weight:700}
+.exec-mix-stat.wash strong{color:#0E8FAE}
+.exec-mix-stat.dry{text-align:right}
+.exec-mix-stat.dry strong{color:#4338CA}
+
+.exec-spark-box{height:38px;margin-top:8px;width:100%}
+.exec-spark-box svg{width:100%;height:100%;display:block;overflow:visible}
+.exec-mini-bars{display:flex;align-items:flex-end;gap:3px;height:36px;margin-top:8px}
+.exec-mini-bar{flex:1;border-radius:3px 3px 0 0;min-height:3px;transition:height .3s}
+
+.exec-card-footer{
+  margin-top:12px;padding-top:9px;border-top:1px solid #EDF2F7;
+  font-size:11px;color:var(--slate);display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.35;
+}
+.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+.status-dot.ok{background:#14A67E}
+.status-dot.warn{background:#E9A23B}
+.status-dot.danger{background:#E0564A}
+
+/* ── Faixa de Insights de 1 Linha (Substitui os 6 blocos escuros) ── */
+.insight-strip{
+  background:#fff;border:1px solid var(--mist);border-radius:14px;
+  padding:11px 18px;margin-bottom:16px;display:flex;align-items:center;
+  justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink);
+}
+.insight-strip-items{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.insight-item{display:inline-flex;align-items:center;gap:7px}
+.insight-item strong{font-family:var(--font-heading);font-weight:600;color:var(--ink)}
+.insight-badge-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* ── Dashboard Grid & Panels ────────────────────── */
+.dashboard-grid{display:grid;grid-template-columns:1fr 390px;gap:16px;margin-bottom:16px}
+@media(max-width:1050px){.dashboard-grid{grid-template-columns:1fr}}
+
+.card-panel,.table-panel{background:#fff;border:1px solid var(--mist);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.table-panel{display:block;margin-bottom:16px}
+.card-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.card-header h2{font-family:var(--font-heading);font-size:15px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+.card-header h2 i{color:var(--slate);font-size:13px}
+
+/* ── Heatmap Dia da Semana x Hora ───────────────── */
+.heatmap-wrapper{overflow-x:auto}
+.heatmap-table{width:100%;border-collapse:separate;border-spacing:3px;min-width:680px}
+.heatmap-table th{
+  font-size:10.5px;font-weight:600;color:var(--slate);text-align:center;padding:4px 2px;
+  background:transparent;border:none;cursor:default;
+}
+.heatmap-table th.hm-dow-col{text-align:left;padding-right:8px;width:44px;color:var(--ink);font-weight:700}
+.hm-cell{
+  height:28px;border-radius:6px;text-align:center;font-family:var(--font-heading);
+  font-size:10.5px;font-weight:600;transition:transform .12s;cursor:default;
+}
+.hm-cell:hover{transform:scale(1.06);outline:1.5px solid var(--ink)}
+.hm-legend{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--slate)}
+.hm-legend-swatch{width:14px;height:14px;border-radius:4px;display:inline-block}
+
+/* ── Ranking Turbinado de PDVs ──────────────────── */
+.rank-tabs{display:inline-flex;background:var(--foam);border:1px solid var(--mist);border-radius:999px;padding:2px;gap:2px}
+.rank-tab-btn{
+  border:none;background:transparent;color:var(--slate);font-size:11px;font-weight:600;
+  padding:4px 10px;border-radius:999px;transition:all .15s;
+}
+.rank-tab-btn.active{background:var(--ink);color:#fff}
+
+.pdv-ranking-container{
+  display:flex;flex-direction:column;gap:8px;max-height:275px;overflow-y:auto;padding-right:4px;
+}
+.pdv-ranking-item{
+  display:flex;flex-direction:column;gap:4px;background:#fff;padding:9px 12px;
+  border-radius:12px;border:1px solid var(--mist);transition:all .16s;cursor:pointer;
+}
+.pdv-ranking-item:hover{border-color:var(--aqua);background:#F7FBFD}
+.pdv-ranking-item.selected-pdv{border-color:var(--ink);background:#EEF6FA}
+.pdv-ranking-header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pdv-ranking-name{font-weight:700;font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.pdv-ranking-val{font-family:var(--font-heading);font-size:12px;font-weight:700;color:#0B6B53;font-variant-numeric:tabular-nums}
+.pdv-ranking-val.neg{color:#DC2626}
+.pdv-ranking-sub{display:flex;justify-content:space-between;font-size:10.5px;color:var(--slate)}
+.pdv-ranking-bar-bg{height:5px;background:var(--foam);border-radius:999px;overflow:hidden;margin-top:2px}
+.pdv-ranking-bar-fill{height:100%;border-radius:999px;background:var(--aqua);transition:width .5s ease}
+
+/* ── Table & Chips Rápidos ──────────────────────── */
+.table-header-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.table-chips-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--mist)}
+.tbl-chip{
+  border:1px solid var(--mist);background:var(--foam);color:var(--slate);
+  font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:999px;transition:all .15s;
+}
+.tbl-chip:hover{color:var(--ink);border-color:#B9CCDA}
+.tbl-chip.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.search-wrapper{position:relative;display:flex;align-items:center}
+.search-wrapper i{position:absolute;left:11px;color:var(--slate);font-size:12px}
+.search-input{background:var(--foam);border:1px solid var(--mist);border-radius:10px;
+  padding:8px 10px 8px 32px;color:var(--text);font-size:12px;outline:none;width:230px}
+.search-input:focus{border-color:var(--aqua)}
+.table-responsive{overflow-x:auto;max-height:440px;border-radius:14px;border:1px solid var(--mist)}
+table{width:100%;border-collapse:collapse}
+thead th{position:sticky;top:0;background:var(--foam);padding:10px 12px;text-align:left;
+  font-size:11.5px;font-weight:700;color:var(--slate);white-space:nowrap;border-bottom:1px solid var(--mist);cursor:pointer;user-select:none}
+thead th:hover{color:var(--ink)}
+tbody tr{border-bottom:1px solid var(--mist);transition:background .1s}
+tbody tr:hover{background:#F7FBFD}
+tbody tr:last-child{border-bottom:none}
+tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
+.td-mono{font-family:var(--font-heading);color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600}
+.badge-debit{background:rgba(37,99,235,.12);color:#2563eb}
+.badge-credit{background:rgba(139,92,246,.12);color:var(--purple)}
+.badge-pix{background:rgba(245,158,11,.12);color:#B45309}
+.badge-wash{background:rgba(26,175,208,.12);color:#0E8FAE}
+.badge-dry{background:rgba(79,70,229,.1);color:#4338CA}
+.badge-credito{background:rgba(20,166,126,.12);color:#0B6B53}
+.badge-combo{background:rgba(14,42,71,.09);color:var(--ink);border:1px solid rgba(14,42,71,.18);margin-left:5px;font-size:10px}
+
+/* ── Pagination Completa ────────────────────────── */
+.pagination-container{display:flex;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap;gap:8px}
+.pagination-info{font-size:12px;color:var(--slate)}
+.pagination-buttons{display:flex;align-items:center;gap:6px}
+.pg-btn{background:#fff;border:1px solid var(--mist);border-radius:8px;color:var(--ink);
+  padding:0 10px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.pg-btn:hover:not(:disabled){border-color:var(--aqua);background:#F7FBFD}
+.pg-btn:disabled{opacity:.38;cursor:default}
+.pg-page-indicator{font-size:12px;font-weight:600;color:var(--ink);padding:0 6px}
+
+.btn-export{background:var(--mint);color:#fff;border:none;padding:8px 15px;border-radius:10px;
+  font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.btn-export:hover{opacity:.88}
+
+/* ── Modais ─────────────────────────────────────── */
 .op-modal-overlay{
   position:fixed;inset:0;background:rgba(15,23,42,.55);
   z-index:900;display:flex;align-items:center;justify-content:center;
@@ -316,44 +466,98 @@ tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
 .op-pdv-badge.rua{background:rgba(37,99,235,.1);color:#2563eb}
 .op-pdv-badge.condo{background:rgba(16,185,129,.1);color:#10b981}
 
-/* ══════════════════════════════════════════════════════
-   NAV TABS — página principal vs resultados vs tendências
-══════════════════════════════════════════════════════ */
-.page-nav{
-  display:flex;gap:4px;background:#fff;border:1px solid var(--border);
-  border-radius:var(--r);padding:6px;margin-bottom:16px;
-  box-shadow:0 1px 3px rgba(0,0,0,.05);width:fit-content;
-}
-.page-tab{
-  padding:8px 20px;border-radius:8px;font-size:13px;font-weight:700;
-  border:none;background:transparent;color:var(--text-muted);cursor:pointer;
-  transition:all .18s;display:flex;align-items:center;gap:8px;
-}
-.page-tab:hover{color:var(--text)}
-.page-tab.active{background:var(--cyan);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.3)}
-.page-tab.active.fin{background:linear-gradient(135deg,#0f172a,#1e3a8a)}
-.page-tab.active.trend{background:linear-gradient(135deg,#7c3aed,#a855f7)}
-
-#page-resultados{display:none}
-#page-resultados.active{display:block}
+/* ── Páginas Secundárias & Simulador Financeiro ─── */
+#page-resultados,#page-tendencias{display:none}
+#page-resultados.active,#page-tendencias.active{display:block}
 #page-dashboard.hidden{display:none}
-#page-tendencias{display:none}
-#page-tendencias.active{display:block}
 
-/* ══════════════════════════════════════════════════════
-   PÁGINA TENDÊNCIAS
-══════════════════════════════════════════════════════ */
+.fin-sim-card{
+  background:#fff;border:1px solid var(--mist);border-radius:16px;padding:18px 22px;margin-bottom:18px;
+  display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:20px;align-items:center;
+}
+@media(max-width:960px){.fin-sim-card{grid-template-columns:1fr}}
+.sim-slider-box{display:flex;flex-direction:column;gap:6px}
+.sim-slider-head{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--ink)}
+.sim-slider-val{font-family:var(--font-heading);color:var(--aqua-d);font-weight:700}
+.sim-slider-box input[type=range]{width:100%;accent-color:var(--aqua);cursor:pointer}
+.sim-output-grid{
+  display:grid;grid-template-columns:repeat(3, 1fr);gap:10px;background:var(--foam);
+  padding:12px 14px;border-radius:12px;border:1px solid var(--mist);
+}
+.sim-out-item{display:flex;flex-direction:column;gap:2px}
+.sim-out-lbl{font-size:10.5px;color:var(--slate);font-weight:600}
+.sim-out-val{font-family:var(--font-heading);font-size:15px;font-weight:700;color:var(--ink)}
+.sim-out-diff{font-size:11px;font-weight:700}
+
+.fin-kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:20px}
+.fin-kpi{background:#fff;border:1px solid var(--mist);border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden}
+.fin-kpi::before{content:'';position:absolute;top:14px;bottom:14px;left:0;width:4px;border-radius:0 4px 4px 0}
+.fin-kpi.revenue::before{background:#10b981}
+.fin-kpi.cost::before{background:#ef4444}
+.fin-kpi.margin::before{background:#2563eb}
+.fin-kpi.ebitda::before{background:#8b5cf6}
+.fin-kpi.break::before{background:#f59e0b}
+.fin-kpi-label{font-size:12px;color:var(--slate);font-weight:600;margin-bottom:8px}
+.fin-kpi-value{font-size:22px;font-weight:700;font-family:var(--font-heading);color:var(--ink);letter-spacing:-.5px;line-height:1}
+.fin-kpi-sub{font-size:11px;color:var(--slate);margin-top:5px;display:flex;align-items:center;gap:5px}
+.fin-delta-pos{color:#0B6B53;font-weight:700}
+.fin-delta-neg{color:#DC2626;font-weight:700}
+.fin-delta-warn{color:#B45309;font-weight:700}
+
+.fin-pdv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;margin-bottom:20px}
+.fin-pdv-card{background:#fff;border:1px solid var(--mist);border-radius:var(--r);overflow:hidden}
+.fin-pdv-card:hover{border-color:#B9CCDA}
+.fin-pdv-header{padding:14px 18px 12px;border-bottom:1px solid var(--mist);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fin-pdv-header-left{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.fin-pdv-name{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fin-pdv-type-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700}
+.fin-pdv-type-badge.rua{background:rgba(37,99,235,.1);color:#2563eb}
+.fin-pdv-type-badge.condo{background:rgba(16,185,129,.1);color:#10b981}
+.fin-result-badge{padding:5px 12px;border-radius:8px;font-size:12px;font-weight:700;font-family:var(--font-heading);white-space:nowrap}
+.fin-result-badge.lucro{background:rgba(16,185,129,.12);color:#059669}
+.fin-result-badge.prejuizo{background:rgba(239,68,68,.12);color:#dc2626}
+.fin-pdv-body{padding:14px 18px}
+.fin-cost-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #f1f4f9;font-size:12px}
+.fin-cost-label{color:var(--slate);display:flex;align-items:center;gap:6px}
+.fin-cost-value{font-family:var(--font-heading);font-weight:600;color:var(--ink)}
+.fin-cost-value.cmv{color:#f97316}
+.fin-cost-value.opex{color:#8b5cf6}
+.fin-cost-subtotal{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:12px;font-weight:700;border-top:2px solid var(--mist);margin-top:4px}
+.fin-margin-bar{height:6px;background:var(--foam);border-radius:3px;margin:10px 0 4px;overflow:hidden}
+.fin-margin-bar-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.fin-margin-bar-fill.good{background:linear-gradient(90deg,#10b981,#34d399)}
+.fin-margin-bar-fill.warn{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.fin-margin-bar-fill.bad{background:linear-gradient(90deg,#ef4444,#f97316)}
+.fin-margin-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--slate)}
+.fin-alert{margin-top:10px;padding:8px 12px;border-radius:8px;font-size:11px;font-weight:600;display:flex;align-items:flex-start;gap:7px;line-height:1.5}
+.fin-alert.danger{background:rgba(239,68,68,.08);color:#dc2626;border:1px solid rgba(239,68,68,.2)}
+.fin-alert.warn{background:rgba(245,158,11,.08);color:#b45309;border:1px solid rgba(245,158,11,.2)}
+.fin-alert.ok{background:rgba(16,185,129,.08);color:#059669;border:1px solid rgba(16,185,129,.2)}
+
+.fin-table-wrapper{width:100%;max-width:100%;overflow-x:auto;border-radius:10px;border:1px solid var(--mist)}
+.fin-table{width:100%;border-collapse:collapse;font-size:12px}
+.fin-table thead th{background:var(--foam);padding:10px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--slate);border-bottom:1px solid var(--mist);white-space:nowrap;position:sticky;top:0}
+.fin-table tbody td{padding:10px 14px;border-bottom:1px solid var(--mist);color:var(--text);white-space:nowrap}
+.fin-table .mono{font-family:var(--font-heading)}
+.fin-table .pos{color:#059669;font-weight:700}
+.fin-table .neg{color:#dc2626;font-weight:700}
+.fin-table .warn-txt{color:#d97706;font-weight:700}
+.fin-table tfoot td{background:var(--foam);padding:10px 14px;font-weight:800;border-top:2px solid var(--mist);font-size:12px}
+.fin-view-toggle{display:flex;gap:4px;background:var(--foam);border-radius:8px;padding:3px}
+.fin-view-btn{padding:6px 14px;border-radius:6px;font-size:11px;font-weight:700;border:none;background:transparent;color:var(--slate);cursor:pointer}
+.fin-view-btn.active{background:#fff;color:var(--ink)}
+
+/* ── Tendências ─────────────────────────────────── */
 .trend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px;margin-bottom:24px}
-.trend-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
-.trend-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
-.trend-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
-.trend-card.up::before{background:linear-gradient(90deg,#10b981,#34d399)}
-.trend-card.stable::before{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
-.trend-card.down::before{background:linear-gradient(90deg,#ef4444,#f87171)}
-.trend-card.new::before{background:linear-gradient(90deg,#8b5cf6,#a78bfa)}
-.trend-card.closed::before{background:linear-gradient(90deg,#6b7280,#9ca3af)}
+.trend-card{background:#fff;border:1px solid var(--mist);border-radius:var(--r);padding:20px;position:relative;overflow:hidden}
+.trend-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.trend-card.up::before{background:#10b981}
+.trend-card.stable::before{background:#f59e0b}
+.trend-card.down::before{background:#ef4444}
+.trend-card.new::before{background:#8b5cf6}
+.trend-card.closed::before{background:#6b7280}
 .trend-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
-.trend-pdv-name{font-size:15px;font-weight:800;color:var(--text);line-height:1.2}
+.trend-pdv-name{font-size:15px;font-weight:700;color:var(--ink);line-height:1.2}
 .trend-badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;text-transform:uppercase;letter-spacing:.5px}
 .trend-badge.up{background:rgba(16,185,129,.12);color:#059669}
 .trend-badge.stable{background:rgba(245,158,11,.12);color:#d97706}
@@ -361,15 +565,14 @@ tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
 .trend-badge.new{background:rgba(139,92,246,.12);color:#7c3aed}
 .trend-badge.closed{background:rgba(107,114,128,.12);color:#6b7280}
 .trend-metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
-.trend-metric{text-align:center;padding:8px 4px;background:var(--bg);border-radius:8px}
-.trend-metric-label{font-size:9px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);margin-bottom:2px;font-weight:600}
-.trend-metric-value{font-size:14px;font-weight:800;color:var(--text);font-family:'JetBrains Mono',monospace}
+.trend-metric{text-align:center;padding:8px 4px;background:var(--foam);border-radius:8px}
+.trend-metric-label{font-size:11px;color:var(--slate);margin-bottom:2px;font-weight:600}
+.trend-metric-value{font-size:14px;font-weight:700;color:var(--ink);font-family:var(--font-heading)}
 .trend-sparkline{height:40px;margin:10px 0;display:flex;align-items:flex-end;gap:2px}
-.trend-spark-bar{flex:1;border-radius:3px 3px 0 0;min-width:4px;transition:height .3s;position:relative}
-.trend-spark-bar:hover{opacity:.8}
+.trend-spark-bar{flex:1;border-radius:3px 3px 0 0;min-width:4px;position:relative}
 .trend-spark-bar:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;font-size:9px;padding:2px 6px;border-radius:4px;white-space:nowrap;z-index:10;pointer-events:none}
-.trend-action{background:var(--bg);border-radius:10px;padding:12px 14px;border-left:3px solid var(--cyan)}
-.trend-action-title{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--text-muted);font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:5px}
+.trend-action{background:var(--foam);border-radius:10px;padding:12px 14px;border-left:3px solid var(--aqua)}
+.trend-action-title{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--slate);font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:5px}
 .trend-action-text{font-size:12px;color:var(--text);line-height:1.5;font-weight:500}
 .trend-action.up{border-left-color:#10b981}
 .trend-action.stable{border-left-color:#f59e0b}
@@ -377,395 +580,18 @@ tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
 .trend-action.new{border-left-color:#8b5cf6}
 .trend-action.closed{border-left-color:#6b7280}
 .trend-summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:20px}
-.trend-summary-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center}
-.trend-summary-card .val{font-size:22px;font-weight:800;font-family:'JetBrains Mono',monospace}
-.trend-summary-card .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);margin-top:4px;font-weight:600}
-.trend-yoy{font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.trend-summary-card{background:#fff;border:1px solid var(--mist);border-radius:var(--r);padding:14px;text-align:center}
+.trend-summary-card .val{font-size:22px;font-weight:700;font-family:var(--font-heading)}
+.trend-summary-card .lbl{font-size:11px;color:var(--slate);margin-top:4px;font-weight:600}
+.trend-yoy{font-size:12px;font-weight:700;font-family:var(--font-heading)}
 
-/* ══════════════════════════════════════════════════════
-   PÁGINA FINANCEIRO ESTILOS
-══════════════════════════════════════════════════════ */
-.fin-section-title{
-  font-size:11px;text-transform:uppercase;letter-spacing:.9px;
-  color:var(--text-muted);font-weight:700;margin-bottom:12px;padding-left:2px;
-  display:flex;align-items:center;gap:8px;
-}
-.fin-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
-.fin-kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:20px}
-.fin-kpi{
-  background:#fff;border:1px solid var(--border);border-radius:var(--r);
-  padding:16px 18px;position:relative;overflow:hidden;
-  box-shadow:0 1px 4px rgba(0,0,0,.06);
-}
-.fin-kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
-.fin-kpi.revenue::before{background:linear-gradient(90deg,#10b981,#34d399)}
-.fin-kpi.cost::before{background:linear-gradient(90deg,#ef4444,#f97316)}
-.fin-kpi.margin::before{background:linear-gradient(90deg,#2563eb,#0ea5e9)}
-.fin-kpi.ebitda::before{background:linear-gradient(90deg,#8b5cf6,#a78bfa)}
-.fin-kpi.break::before{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
-.fin-kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:.6px;
-  color:var(--text-muted);font-weight:700;margin-bottom:8px}
-.fin-kpi-value{font-size:22px;font-weight:800;font-family:var(--font-mono);
-  color:#1e293b;letter-spacing:-.5px;line-height:1}
-.fin-kpi-sub{font-size:11px;color:var(--text-muted);margin-top:5px;display:flex;align-items:center;gap:5px}
-.fin-delta-pos{color:#10b981;font-weight:700}
-.fin-delta-neg{color:#ef4444;font-weight:700}
-.fin-delta-warn{color:#f59e0b;font-weight:700}
-.fin-pdv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;margin-bottom:20px}
-.fin-pdv-card{
-  background:#fff;border:1px solid var(--border);border-radius:var(--r);
-  overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06);
-  transition:box-shadow .18s;
-}
-.fin-pdv-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.1)}
-.fin-pdv-header{
-  padding:14px 18px 12px;border-bottom:1px solid var(--border);
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-}
-.fin-pdv-header-left{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
-.fin-pdv-name{font-size:13px;font-weight:800;color:#1e293b;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fin-pdv-type-badge{display:inline-flex;align-items:center;gap:4px;
-  padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700}
-.fin-pdv-type-badge.rua{background:rgba(37,99,235,.1);color:#2563eb}
-.fin-pdv-type-badge.condo{background:rgba(16,185,129,.1);color:#10b981}
-.fin-result-badge{
-  padding:5px 12px;border-radius:8px;font-size:12px;font-weight:800;
-  font-family:var(--font-mono);white-space:nowrap;
-}
-.fin-result-badge.lucro{background:rgba(16,185,129,.12);color:#059669}
-.fin-result-badge.prejuizo{background:rgba(239,68,68,.12);color:#dc2626}
-.fin-result-badge.break-even{background:rgba(245,158,11,.12);color:#d97706}
-.fin-pdv-body{padding:14px 18px}
-.fin-cost-row{display:flex;justify-content:space-between;align-items:center;
-  padding:5px 0;border-bottom:1px solid #f1f4f9;font-size:12px}
-.fin-cost-label{color:var(--text-muted);display:flex;align-items:center;gap:6px}
-.fin-cost-value{font-family:var(--font-mono);font-weight:600;color:#1e293b}
-.fin-cost-value.cmv{color:#f97316}
-.fin-cost-value.opex{color:#8b5cf6}
-.fin-cost-subtotal{display:flex;justify-content:space-between;align-items:center;
-  padding:7px 0;font-size:12px;font-weight:700;border-top:2px solid var(--border);margin-top:4px}
-.fin-margin-bar{height:6px;background:var(--bg4);border-radius:3px;margin:10px 0 4px;overflow:hidden}
-.fin-margin-bar-fill{height:100%;border-radius:3px;transition:width .6s ease}
-.fin-margin-bar-fill.good{background:linear-gradient(90deg,#10b981,#34d399)}
-.fin-margin-bar-fill.warn{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
-.fin-margin-bar-fill.bad{background:linear-gradient(90deg,#ef4444,#f97316)}
-.fin-margin-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted)}
-.fin-alert{
-  margin-top:10px;padding:8px 12px;border-radius:8px;
-  font-size:11px;font-weight:600;display:flex;align-items:flex-start;gap:7px;line-height:1.5;
-}
-.fin-alert.danger{background:rgba(239,68,68,.08);color:#dc2626;border:1px solid rgba(239,68,68,.2)}
-.fin-alert.warn{background:rgba(245,158,11,.08);color:#b45309;border:1px solid rgba(245,158,11,.2)}
-.fin-alert.ok{background:rgba(16,185,129,.08);color:#059669;border:1px solid rgba(16,185,129,.2)}
-
-.fin-table-wrapper{width:100%;max-width:100%;overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
-.fin-table{width:100%;border-collapse:collapse;font-size:12px}
-.fin-table thead th{
-  background:#f1f4f9;padding:10px 14px;text-align:left;
-  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
-  color:var(--text-muted);border-bottom:1px solid var(--border);white-space:nowrap;
-  position:sticky;top:0;
-}
-.fin-table tbody td{padding:10px 14px;border-bottom:1px solid var(--border);
-  color:var(--text);white-space:nowrap}
-.fin-table .mono{font-family:var(--font-mono)}
-.fin-table .pos{color:#059669;font-weight:700}
-.fin-table .neg{color:#dc2626;font-weight:700}
-.fin-table .warn-txt{color:#d97706;font-weight:700}
-.fin-table tfoot td{
-  background:#f8faff;padding:10px 14px;font-weight:800;
-  border-top:2px solid var(--border);font-size:12px;
-}
-.fin-view-toggle{display:flex;gap:4px;background:var(--bg3);border-radius:8px;padding:3px}
-.fin-view-btn{padding:6px 14px;border-radius:6px;font-size:11px;font-weight:700;
-  border:none;background:transparent;color:var(--text-muted);cursor:pointer;transition:all .15s}
-.fin-view-btn.active{background:#fff;color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.1)}
-
-/* ══════════════════════════════════════════════════════
-   TEMA LAVAÍ 2026 — camada visual + NOVOS CARDS EXECUTIVOS
-   Tinta #0E2A47 · Água #1AAFD0 · Espuma #F2F7FA · Névoa #DCE6EE
-══════════════════════════════════════════════════════ */
-:root{
-  --ink:#0E2A47; --ink-2:#1F3B5A; --aqua:#1AAFD0; --aqua-d:#0E8FAE;
-  --foam:#F2F7FA; --mist:#DCE6EE; --slate:#5B6E82; --mint:#14A67E; --coral:#E0564A; --sun:#E9A23B;
-  --cyan:var(--aqua); --teal:#3B8FD9; --green:var(--mint); --amber:var(--sun); --red:var(--coral);
-  --text:#14273B; --text-muted:var(--slate); --border:var(--mist);
-  --font-heading:'Sora',system-ui,sans-serif; --font-body:'Figtree',system-ui,sans-serif; --font-mono:'Sora',system-ui,sans-serif;
-  --r:16px;
-}
-html{background:var(--foam)}
-body{font-family:var(--font-body);font-size:14px;color:var(--text);-webkit-font-smoothing:antialiased}
-.app-container{max-width:1440px;padding:24px 28px 56px}
-:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
-
-/* Cabeçalho: a porta da máquina */
-header{
-  position:relative;overflow:hidden;border:none;border-radius:22px;padding:26px 30px;margin-bottom:18px;
-  background:var(--ink);color:#fff;box-shadow:0 18px 40px -24px rgba(14,42,71,.55);
-}
-header::after{
-  content:'';position:absolute;right:-120px;top:50%;width:420px;height:420px;transform:translateY(-50%);pointer-events:none;
-  background:
-    radial-gradient(circle, transparent 46%, rgba(26,175,208,.16) 46.5%, rgba(26,175,208,.16) 47.5%, transparent 48%),
-    radial-gradient(circle, transparent 60%, rgba(255,255,255,.07) 60.5%, rgba(255,255,255,.07) 62%, transparent 62.5%),
-    radial-gradient(circle, rgba(26,175,208,.10) 0 30%, transparent 30.5%);
-}
-header > *{position:relative;z-index:1}
-.brand-logo{width:48px;height:48px;border-radius:50%;background:var(--aqua);box-shadow:inset 0 0 0 5px rgba(255,255,255,.22)}
-.brand-info h1{font-family:var(--font-heading);font-size:22px;font-weight:700;color:#fff;letter-spacing:-.4px}
-.brand-info p{color:rgba(255,255,255,.66)}
-.filter-group label{color:rgba(255,255,255,.62);text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:600}
-.filter-group select,.filter-group input{
-  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 11px}
-.filter-group select option{color:var(--text)}
-.filter-group input::placeholder{color:rgba(255,255,255,.45)}
-.filter-group select:focus,.filter-group input:focus{border-color:var(--aqua);background:rgba(255,255,255,.12)}
-.btn-range{background:transparent;border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.82);border-radius:999px;padding:7px 14px}
-.btn-range:hover{color:#fff;border-color:rgba(255,255,255,.5)}
-.btn-range.active{background:var(--aqua);border-color:var(--aqua);color:var(--ink)}
-#elapsed-time-badge{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.18)!important;color:#fff!important}
-
-/* Badges de Clima & Data no Header */
-.header-context-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
-.ctx-pill{
-  display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;
-  font-size:11.5px;font-weight:600;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
-  color:#fff;transition:all .16s;
-}
-.ctx-pill.clickable{cursor:pointer}
-.ctx-pill.clickable:hover{background:rgba(26,175,208,.22);border-color:var(--aqua)}
-.ctx-pill i{color:var(--aqua);font-size:12px}
-
-/* Navegação e filtros */
-.page-nav{border:1px solid var(--mist);border-radius:14px;box-shadow:none;padding:5px}
-.page-tab{border-radius:10px;font-weight:600;color:var(--slate)}
-.page-tab.active,.page-tab.active.fin,.page-tab.active.trend{background:var(--ink);color:#fff;box-shadow:none}
-.source-filter-bar{border-radius:14px;box-shadow:none;border-color:var(--mist)}
-.source-filter-label{text-transform:none;letter-spacing:0;font-size:12px}
-.btn-source{border-width:1px;font-weight:600}
-.btn-source:hover{transform:none}
-.btn-op-type,.btn-gpa{border-radius:999px}
-
-/* Rótulos de seção */
-.section-label,.fin-section-title{text-transform:none;letter-spacing:-.1px;font-family:var(--font-heading);
-  font-size:15px;font-weight:600;color:var(--text);margin:20px 0 12px}
-.fin-section-title::after{background:var(--mist)}
-
-/* ══════════════════════════════════════════════════════
-   NOVO GRID EXECUTIVO DE 9 CARDS (5 + 4)
-══════════════════════════════════════════════════════ */
-.kpi-exec-row-1{
-  display:grid;
-  grid-template-columns:repeat(5, minmax(0, 1fr));
-  gap:14px;
-  margin-bottom:14px;
-}
-.kpi-exec-row-2{
-  display:grid;
-  grid-template-columns:repeat(4, minmax(0, 1fr));
-  gap:14px;
-  margin-bottom:18px;
-}
-@media(max-width:1240px){
-  .kpi-exec-row-1{grid-template-columns:repeat(3, minmax(0, 1fr))}
-  .kpi-exec-row-2{grid-template-columns:repeat(2, minmax(0, 1fr))}
-}
-@media(max-width:760px){
-  .kpi-exec-row-1,.kpi-exec-row-2{grid-template-columns:1fr}
-}
-
-.exec-card{
-  background:#fff;
-  border:1px solid var(--mist);
-  border-radius:16px;
-  padding:18px 20px 15px;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  position:relative;
-  overflow:hidden;
-  box-shadow:0 2px 10px -6px rgba(14,42,71,.12);
-  transition:border-color .18s, transform .18s;
-}
-.exec-card:hover{border-color:#B9CCDA}
-.exec-card[data-drill]{cursor:pointer}
-.exec-card[data-drill]:hover{border-color:var(--aqua)}
-.exec-card[data-drill]:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
-.exec-card-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.drill-hint{font-size:11.5px;font-weight:600;color:var(--aqua-d,#0E8FAE);white-space:nowrap;opacity:.75}
-.exec-card[data-drill]:hover .drill-hint{opacity:1}
-.drill-hint i{font-size:9px;margin-left:2px}
-.kpi-insight[data-drill]{cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
-.kpi-insight[data-drill]:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(14,42,71,.18)}
-.kpi-insight[data-drill]:focus-visible{outline:2px solid var(--aqua,#1AAFD0);outline-offset:2px}
-.ins-hint{font-size:11px;font-weight:600;color:rgba(255,255,255,.75);margin-top:6px}
-.kpi-insight[data-drill]:hover .ins-hint{color:#fff}
-.ins-hint i{font-size:8px;margin-left:2px}
-.drill-row.estatico{cursor:default}.drill-row.estatico:hover{background:transparent}
-.drill-row.destaque{background:#F2FAFC}
-.drill-modal{max-width:820px}
-.drill-modal .op-tab.active{background:var(--ink,#0E2A47);border-color:var(--ink,#0E2A47);color:#fff}
-.drill-modal h2{font-family:var(--font-heading)}
-.drill-resumo{display:flex;gap:10px;flex-wrap:wrap;margin:-6px 0 14px}
-.drill-chip{background:var(--foam,#F2F7FA);border:1px solid var(--mist,#DCE6EE);border-radius:12px;padding:8px 12px;font-size:12px;color:var(--slate,#5B6E82)}
-.drill-chip strong{display:block;font-family:var(--font-heading);font-size:18px;color:var(--ink,#0E2A47)}
-.drill-lista{max-height:430px;overflow-y:auto;border:1px solid var(--mist,#DCE6EE);border-radius:14px}
-.drill-row{display:grid;grid-template-columns:18px minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:12px;align-items:center;
-  padding:11px 14px;border-bottom:1px solid var(--mist,#DCE6EE);cursor:pointer;font-size:12.5px}
-.drill-row:last-child{border-bottom:none}
-.drill-row:hover,.drill-row:focus-visible{background:#F2FAFC;outline:none}
-.drill-row.cab{cursor:default;background:var(--foam,#F2F7FA);font-weight:600;color:var(--slate,#5B6E82);font-size:12px;position:sticky;top:0;z-index:1}
-.drill-row.cab:hover{background:var(--foam,#F2F7FA)}
-.drill-nome{font-weight:600;color:var(--ink,#0E2A47);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.drill-num{font-family:var(--font-heading);font-variant-numeric:tabular-nums;text-align:right;color:var(--ink,#0E2A47)}
-.drill-sub{display:block;font-size:11px;color:var(--slate,#5B6E82);font-weight:400}
-.drill-dot{width:10px;height:10px;border-radius:50%;background:#14A67E}
-.drill-dot.warn{background:#E9A23B}.drill-dot.danger{background:#E0564A}.drill-dot.off{background:#B8C6D3}
-.drill-barra{height:6px;background:var(--foam,#F2F7FA);border-radius:3px;overflow:hidden;margin-top:4px}
-.drill-barra span{display:block;height:100%;background:var(--aqua,#1AAFD0);border-radius:3px}
-.drill-barra span.baixo{background:#E9A23B}
-.drill-rodape{font-size:11.5px;color:var(--slate,#5B6E82);margin-top:10px}
-.drill-vazio{padding:26px;text-align:center;color:var(--slate,#5B6E82);font-size:13px}
-@media (max-width:640px){.drill-row{grid-template-columns:14px minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}.drill-row > :nth-child(5){display:none}}
-.exec-card::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:3.5px;background:var(--mist);
-}
-.exec-card.accent-mint::before{background:linear-gradient(90deg,#14A67E,#34D399)}
-.exec-card.accent-sun::before{background:linear-gradient(90deg,#E9A23B,#FBBF24)}
-.exec-card.accent-ink::before{background:linear-gradient(90deg,#0E2A47,#2563EB)}
-.exec-card.accent-aqua::before{background:linear-gradient(90deg,#1AAFD0,#3B8FD9)}
-.exec-card.accent-slate::before{background:linear-gradient(90deg,#8FA4B8,#CBD5E1)}
-
-.exec-card-top{display:flex;flex-direction:column;gap:8px}
-.exec-card-title{
-  font-size:12.5px;
-  font-weight:600;
-  color:var(--slate);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:6px;
-}
-.exec-main-val{
-  font-family:var(--font-heading);
-  font-size:clamp(22px, 1.8vw, 27px);
-  font-weight:700;
-  color:var(--ink);
-  letter-spacing:-.7px;
-  line-height:1.1;
-  font-variant-numeric:tabular-nums;
-  display:flex;
-  align-items:baseline;
-  gap:5px;
-  flex-wrap:wrap;
-}
-.exec-card.accent-mint .exec-main-val{color:#0B6B53}
-.exec-main-unit{
-  font-size:14px;
-  font-weight:600;
-  color:var(--slate);
-  letter-spacing:0;
-}
-.exec-sub-line{
-  font-size:12px;
-  color:var(--slate);
-  display:flex;
-  align-items:center;
-  gap:6px;
-  flex-wrap:wrap;
-  line-height:1.35;
-}
-.exec-delta-up{color:#0B6B53;font-weight:700;display:inline-flex;align-items:center;gap:3px}
-.exec-delta-down{color:#DC2626;font-weight:700;display:inline-flex;align-items:center;gap:3px}
-
-/* Pills internos dos cards */
-.exec-pill{
-  display:inline-flex;align-items:center;gap:5px;
-  padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;width:fit-content;
-}
-.exec-pill.mint{background:rgba(20,166,126,.12);color:#0B6B53}
-.exec-pill.amber{background:rgba(233,162,59,.15);color:#B45309}
-.exec-pill.red{background:rgba(224,86,74,.14);color:#DC2626}
-.exec-pill.foam{background:var(--foam);color:var(--ink);border:1px solid var(--mist)}
-.exec-pill-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
-
-/* Barras de progresso e mix */
-.exec-prog-wrap{margin-top:8px}
-.exec-prog-labels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--slate);font-weight:600;margin-bottom:4px}
-.exec-prog-track{height:7px;background:var(--foam);border-radius:999px;overflow:hidden;position:relative;border:1px solid #E5EEF5}
-.exec-prog-fill{height:100%;border-radius:999px;transition:width .5s ease}
-.exec-prog-fill.sun{background:linear-gradient(90deg,#14A67E 0%, #E9A23B 100%)}
-.exec-prog-fill.mint{background:linear-gradient(90deg,#14A67E,#1AAFD0)}
-
-/* Barra dividida Lavagem vs Secagem */
-.exec-mix-bar{display:flex;height:8px;border-radius:999px;overflow:hidden;gap:2px;margin:8px 0 6px;background:var(--foam)}
-.exec-mix-wash{background:#1AAFD0;height:100%;border-radius:999px 0 0 999px;transition:width .5s ease}
-.exec-mix-dry{background:#4F46E5;height:100%;border-radius:0 999px 999px 0;transition:width .5s ease}
-.exec-mix-stats{display:flex;justify-content:space-between;gap:8px;font-size:11px}
-.exec-mix-stat strong{display:block;font-family:var(--font-heading);font-size:13px;font-weight:700}
-.exec-mix-stat.wash strong{color:#0E8FAE}
-.exec-mix-stat.dry{text-align:right}
-.exec-mix-stat.dry strong{color:#4338CA}
-
-/* Mini Sparkline & Mini Bars */
-.exec-spark-box{height:38px;margin-top:8px;width:100%}
-.exec-spark-box svg{width:100%;height:100%;display:block;overflow:visible}
-.exec-mini-bars{display:flex;align-items:flex-end;gap:3px;height:36px;margin-top:8px}
-.exec-mini-bar{flex:1;border-radius:3px 3px 0 0;min-height:3px;transition:height .3s}
-
-/* Rodapé padronizado dos cards */
-.exec-card-footer{
-  margin-top:12px;
-  padding-top:9px;
-  border-top:1px solid #EDF2F7;
-  font-size:11px;
-  color:var(--slate);
-  display:flex;
-  align-items:center;
-  gap:6px;
-  flex-wrap:wrap;
-  line-height:1.35;
-}
-.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
-.status-dot.ok{background:#14A67E}
-.status-dot.warn{background:#E9A23B}
-.status-dot.danger{background:#E0564A}
-
-/* Inteligência operacional: melhor em tinta, pior em grafite */
-.kpi-insight{border:none;border-radius:var(--r);padding:18px 20px}
-.ins-busiest-day,.ins-busiest-hr,.ins-best-dow{background:var(--ink)}
-.ins-quiet-day,.ins-quiet-hr,.ins-worst-dow{background:#33475C}
-.kpi-insight .kpi-content h3{text-transform:none;letter-spacing:0;font-size:12.5px;color:rgba(255,255,255,.7)}
-.kpi-insight .kpi-value{font-family:var(--font-heading);font-variant-numeric:tabular-nums;letter-spacing:-.4px}
-.ins-busiest-day .kpi-icon,.ins-busiest-hr .kpi-icon,.ins-best-dow .kpi-icon{background:var(--aqua)!important;color:var(--ink)!important}
-.ins-quiet-day .kpi-icon,.ins-quiet-hr .kpi-icon,.ins-worst-dow .kpi-icon{background:rgba(255,255,255,.1)!important;color:#fff!important}
-
-/* Painéis e tabelas */
-.card-panel,.table-panel{border:1px solid var(--mist);border-radius:20px;box-shadow:none;padding:22px}
-.card-header h2{font-family:var(--font-heading);font-size:15px;font-weight:600;color:var(--ink)}
-.pdv-ranking-item{background:#fff;border-color:var(--mist);border-radius:12px}
-.pdv-ranking-item:hover{transform:none;box-shadow:none;border-color:var(--aqua)}
-.pdv-ranking-val{font-family:var(--font-heading);color:#0B6B53;font-variant-numeric:tabular-nums}
-.pdv-ranking-bar-bg{background:var(--foam);height:5px}
-.pdv-ranking-bar-fill{background:var(--aqua)}
-.table-responsive{border-color:var(--mist);border-radius:14px}
-thead th{background:var(--foam);text-transform:none;letter-spacing:0;font-size:12px;color:var(--slate)}
-tbody tr:hover{background:#F7FBFD}
-.td-mono{font-family:var(--font-heading);color:var(--ink);font-variant-numeric:tabular-nums}
-.badge{border-radius:999px;font-weight:600}
-.search-input{background:var(--foam);border-color:var(--mist);border-radius:10px}
-.pg-btn{border-radius:8px}
-.pg-btn.active{background:var(--ink);border-color:var(--ink)}
-.btn-export{border-radius:10px;font-weight:600}
-
-/* Resultados financeiros e tendências */
-.fin-kpi,.fin-pdv-card,.trend-card,.trend-summary-card{border:1px solid var(--mist);border-radius:var(--r);box-shadow:none}
-.fin-kpi::before{top:14px;bottom:14px;left:0;right:auto;width:4px;height:auto;border-radius:0 4px 4px 0}
-.fin-kpi-label,.trend-metric-label{text-transform:none;letter-spacing:0;font-size:12px}
-.fin-kpi-value,.trend-summary-card .val,.trend-metric-value{font-family:var(--font-heading);font-variant-numeric:tabular-nums}
-.fin-pdv-card:hover,.trend-card:hover{transform:none;box-shadow:none;border-color:#B9CCDA}
-.trend-card::before{height:3px}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+.apexcharts-tooltip{background:#fff!important;border-color:var(--mist)!important;color:var(--text)!important}
+.apexcharts-tooltip-title{background:var(--foam)!important;border-color:var(--mist)!important;color:var(--text)!important}
+.apexcharts-text{fill:#5B6E82!important;font-family:'Figtree',system-ui,sans-serif!important}
+.apexcharts-legend-text{font-family:'Figtree',system-ui,sans-serif!important;color:#14273B!important}
 
 @media (max-width:760px){
   .app-container{padding:14px 12px 40px}
@@ -774,11 +600,6 @@ tbody tr:hover{background:#F7FBFD}
   .page-nav{max-width:100%;overflow-x:auto;flex-wrap:nowrap}
   .page-tab{white-space:nowrap;flex-shrink:0}
 }
-
-.card-header > span{text-transform:none!important;letter-spacing:0!important}
-#average-cycles-badge{background:var(--foam)!important;color:var(--ink)!important;font-family:var(--font-heading)}
-.apexcharts-text{fill:#5B6E82!important;font-family:'Figtree',system-ui,sans-serif!important}
-.apexcharts-legend-text{font-family:'Figtree',system-ui,sans-serif!important;color:#14273B!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -791,14 +612,13 @@ tbody tr:hover{background:#F7FBFD}
 
 <div class="app-container">
 
-  <!-- HEADER -->
+  <!-- HEADER ENXUTO COM BADGES CONTEXTUAIS -->
   <header>
     <div class="brand-section">
       <div class="brand-logo"><i class="fas fa-soap"></i></div>
       <div class="brand-info">
         <h1>Dashboard LAVAí</h1>
-        <p style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">Todas as Unidades • Dashboard Consolidado <span id="last-update" style="opacity:0.85;font-size:11px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);padding:2px 8px;border-radius:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px"><i class="fas fa-clock" style="font-size:10px"></i> Atualizando...</span></p>
-        <!-- Badges contextuais (Clima & Dia da Semana) movidos dos cards para o cabeçalho -->
+        <p style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">Todas as Unidades • Dashboard Consolidado <span id="last-update" style="opacity:0.9;font-size:11px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);padding:2px 8px;border-radius:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px"><i class="fas fa-clock" style="font-size:10px"></i> Atualizando...</span></p>
         <div class="header-context-badges">
           <span class="ctx-pill clickable" id="kpi-weather-card" onclick="abrirModalClima()" title="Clique para ver gráfico de temperatura e chuva">
             <span id="kpi-weather-icon-box" style="display:inline-flex"><i class="fas fa-cloud-sun"></i></span>
@@ -808,48 +628,17 @@ tbody tr:hover{background:#F7FBFD}
           <span class="ctx-pill">
             <i class="fas fa-calendar-day"></i>
             <strong id="kpi-weekday-val">Hoje</strong>
-            <span id="kpi-weekday-sub" style="opacity:.8"><span>• carregando...</span></span>
+            <span id="kpi-weekday-sub" style="opacity:.82"><span>• carregando...</span></span>
           </span>
         </div>
       </div>
     </div>
+
     <div class="filter-bar">
       <div class="filter-group">
-        <label>Ano</label>
-        <select id="filter-year">
-          <option value="all">Todos</option>
-        </select>
-      </div>
-      <div class="filter-group">
-        <label>Mês</label>
-        <select id="filter-month">
-          <option value="all">Todos</option>
-          <option value="1">Janeiro</option>
-          <option value="2">Fevereiro</option>
-          <option value="3">Março</option>
-          <option value="4">Abril</option>
-          <option value="5">Maio</option>
-          <option value="6">Junho</option>
-          <option value="7">Julho</option>
-          <option value="8">Agosto</option>
-          <option value="9">Setembro</option>
-          <option value="10">Outubro</option>
-          <option value="11">Novembro</option>
-          <option value="12">Dezembro</option>
-        </select>
-      </div>
-      <div class="filter-group">
-        <label>Núcleo</label>
-        <select id="filter-nucleo">
-          <option value="all">Todos</option>
-          <option value="GPA">GPA</option>
-          <option value="OUTROS">Outros</option>
-        </select>
-      </div>
-      <div class="filter-group">
         <label>PDV</label>
-        <select id="filter-pdv">
-          <option value="all">Todos</option>
+        <select id="filter-pdv" style="min-width:175px">
+          <option value="all">Todos os PDVs</option>
         </select>
       </div>
       <div class="filter-group">
@@ -860,21 +649,21 @@ tbody tr:hover{background:#F7FBFD}
         <label>Até</label>
         <input type="text" id="date-end" placeholder="dd/mm/aaaa">
       </div>
-      <div class="quick-ranges" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <div class="quick-ranges">
         <button class="btn-range active" id="btn-range-all" onclick="setRange('all')">Ver Tudo</button>
         <button class="btn-range" id="btn-range-hoje" onclick="setRange('hoje')">Hoje</button>
         <button class="btn-range" id="btn-range-ontem" onclick="setRange('ontem')">Ontem</button>
-        <button class="btn-range" id="btn-range-15" onclick="setRange(15)">Últimos 15d</button>
-        <button class="btn-range" id="btn-range-7" onclick="setRange(7)">Últimos 7d</button>
-        <span id="elapsed-time-badge" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#2563eb;background:rgba(37,99,235,0.08);border:1px solid rgba(37,99,235,0.2);padding:5px 12px;border-radius:20px;margin-left:6px">
-          <i class="fas fa-dollar-sign"></i> última venda há: <span id="time-last-sale">...</span>
+        <button class="btn-range" id="btn-range-15" onclick="setRange(15)">15d</button>
+        <button class="btn-range" id="btn-range-7" onclick="setRange(7)">7d</button>
+        <span id="elapsed-time-badge">
+          <i class="fas fa-dollar-sign" style="color:var(--aqua)"></i> última venda há: <span id="time-last-sale">...</span>
         </span>
       </div>
     </div>
   </header>
 
-  <!-- PAGE NAVIGATION -->
-  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:4px">
+  <!-- NAVEGAÇÃO + CONTROLE SEGMENTADO ÚNICO + BOTÃO FILTROS AVANÇADOS -->
+  <div class="nav-controls-row">
     <div class="page-nav">
       <button class="page-tab active" id="tab-dashboard" onclick="switchPage('dashboard')">
         <i class="fas fa-chart-bar"></i> Painel Operacional
@@ -885,33 +674,80 @@ tbody tr:hover{background:#F7FBFD}
       <button class="page-tab trend" id="tab-tendencias" onclick="switchPage('tendencias')">
         <i class="fas fa-chart-line"></i> Tendências e Ações
       </button>
-      <a href="repasse_condominios.html" class="page-tab" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,0.12);color:#059669;border:1px solid rgba(16,185,129,0.3);font-weight:700">
+      <a href="repasse_condominios.html" class="page-tab" style="background:rgba(20,166,126,0.1);color:#0B6B53;border:1px solid rgba(20,166,126,0.28)">
         <i class="fas fa-hand-holding-dollar"></i> Repasse Condomínios
       </a>
     </div>
-    <div style="display:flex;gap:8px;align-items:center">
-    <button class="btn-gpa" id="btn-gpa" onclick="toggleGPA()" title="Mostrar só as vendas dos PDVs com 'Extra' no nome">
-      <i class="fas fa-store"></i> GPA <span id="btn-gpa-label" style="font-weight:600;font-size:11px;opacity:.85">(Extra)</span>
-    </button>
-    <button class="btn-op-type" id="btn-op-type-filter" onclick="openOpModal()">
-      <i class="fas fa-building"></i> Tipo de Operação <i class="fas fa-chevron-down" style="font-size:10px"></i>
-    </button>
+
+    <div class="right-controls-cluster">
+      <!-- Seletor Segmentado Unificado -->
+      <div class="segmented-control" id="segment-control">
+        <button class="seg-btn active" data-seg="ALL" onclick="setSegment('ALL')">Todos</button>
+        <button class="seg-btn" data-seg="RUA" onclick="setSegment('RUA')">🏪 Rua / Varejo</button>
+        <button class="seg-btn gpa" data-seg="GPA" onclick="setSegment('GPA')">GPA (Extra)</button>
+        <button class="seg-btn" data-seg="CONDO" onclick="setSegment('CONDO')">🏢 Condomínios</button>
+      </div>
+
+      <button class="btn-adv-filters" id="btn-adv-filters" onclick="toggleAdvDrawer()">
+        <i class="fas fa-sliders"></i> Filtros Avançados
+        <span class="adv-badge" id="adv-badge-cnt">0</span>
+      </button>
     </div>
   </div>
 
+  <!-- DRAWER DE FILTROS AVANÇADOS (ANO, MÊS, NÚCLEO, FONTES) -->
+  <div class="adv-drawer" id="adv-drawer">
+    <div class="adv-group">
+      <label>Ano</label>
+      <select id="filter-year"><option value="all">Todos os anos</option></select>
+    </div>
+    <div class="adv-group">
+      <label>Mês</label>
+      <select id="filter-month">
+        <option value="all">Todos os meses</option>
+        <option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option>
+        <option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option>
+        <option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option>
+        <option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
+      </select>
+    </div>
+    <div class="adv-group">
+      <label>Núcleo</label>
+      <select id="filter-nucleo">
+        <option value="all">Todos</option>
+        <option value="GPA">GPA (Extra)</option>
+        <option value="OUTROS">Outros</option>
+      </select>
+    </div>
+    <div class="adv-group" style="flex:1;min-width:280px">
+      <label>Fonte de Pagamento</label>
+      <div class="source-pills-wrap">
+        <button class="btn-source all active" id="btn-fonte-all" onclick="setFonte('all')">Todas <span class="source-count" id="cnt-all"></span></button>
+        <button class="btn-source vendtef" id="btn-fonte-vendtef" onclick="setFonte('vendtef')">VendTEF <span class="source-count" id="cnt-vendtef"></span></button>
+        <button class="btn-source vmpay" id="btn-fonte-vmpay" onclick="setFonte('vmpay')">VMPay <span class="source-count" id="cnt-vmpay"></span></button>
+        <button class="btn-source sqi" id="btn-fonte-sqi" onclick="setFonte('sqi')">SQInsights <span class="source-count" id="cnt-sqi"></span></button>
+        <button class="btn-source payblu" id="btn-fonte-payblu" onclick="setFonte('payblu')">PayBlu <span class="source-count" id="cnt-payblu"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PÍLULAS REMOVÍVEIS DE FILTROS ATIVOS -->
+  <div class="active-pills-bar" id="active-pills-bar"></div>
+
   <!-- MODAL: CLIMA SÃO PAULO -->
-  <div class="op-modal-overlay" id="weather-modal-overlay" onclick="closeWeatherModal(event)" style="z-index: 1000;">
-    <div class="op-modal" style="max-width: 700px; width: 90%;">
+  <div class="op-modal-overlay" id="weather-modal-overlay" onclick="closeWeatherModal(event)" style="z-index:1000;">
+    <div class="op-modal" style="max-width:700px;width:90%;">
       <div class="op-modal-header">
-        <h2 id="weather-modal-title"><i class="fas fa-cloud-sun-rain" style="color:var(--cyan)"></i> Clima em São Paulo</h2>
+        <h2 id="weather-modal-title"><i class="fas fa-cloud-sun-rain" style="color:var(--aqua)"></i> Clima em São Paulo</h2>
         <button class="op-modal-close" onclick="closeWeatherModal()">✕</button>
       </div>
       <div class="op-modal-body" style="padding-bottom:15px;">
-        <div id="weather-monthly-chart" style="width: 100%; min-height: 320px;"></div>
+        <div id="weather-monthly-chart" style="width:100%;min-height:320px;"></div>
       </div>
     </div>
   </div>
 
+  <!-- MODAL: TIPO DE OPERAÇÃO -->
   <!-- MODAL: TIPO DE OPERAÇÃO -->
   <!-- MODAL: DETALHE DOS CARDS (lista de PDVs) -->
   <div class="op-modal-overlay" id="drill-modal-overlay" onclick="fecharDetalhe(event)">
@@ -926,6 +762,7 @@ tbody tr:hover{background:#F7FBFD}
       <div class="drill-rodape" id="drill-rodape-fixo">Clique num PDV para filtrar o painel por ele.</div>
     </div>
   </div>
+
 
   <div class="op-modal-overlay" id="op-modal-overlay" onclick="closeOpModal(event)">
     <div class="op-modal">
@@ -942,35 +779,14 @@ tbody tr:hover{background:#F7FBFD}
     </div>
   </div>
 
-  <!-- SOURCE FILTER BAR -->
-  <div class="source-filter-bar">
-    <span class="source-filter-label"><i class="fas fa-filter"></i> Fonte:</span>
-    <button class="btn-source all active" id="btn-fonte-all" onclick="setFonte('all')">
-      <i class="fas fa-globe"></i> Todas as Fontes <span class="source-count" id="cnt-all"></span>
-    </button>
-    <button class="btn-source vendtef" id="btn-fonte-vendtef" onclick="setFonte('vendtef')">
-      <i class="fas fa-terminal"></i> VendTEF <span class="source-count" id="cnt-vendtef"></span>
-    </button>
-    <button class="btn-source vmpay" id="btn-fonte-vmpay" onclick="setFonte('vmpay')">
-      <i class="fas fa-mobile-screen"></i> VMPay <span class="source-count" id="cnt-vmpay"></span>
-    </button>
-    <button class="btn-source sqi" id="btn-fonte-sqi" onclick="setFonte('sqi')">
-      <i class="fas fa-coins"></i> SQInsights <span class="source-count" id="cnt-sqi"></span>
-    </button>
-    <button class="btn-source payblu" id="btn-fonte-payblu" onclick="setFonte('payblu')">
-      <i class="fas fa-credit-card"></i> PayBlu <span class="source-count" id="cnt-payblu"></span>
-    </button>
-  </div>
-
   <!-- ══════════════════════════════════════════════════
-       KPI MAIN — NOVO LAYOUT CONSOLIDADO (5 + 4 CARDS)
+       KPI MAIN — 9 CARDS EXECUTIVOS (5 + 4)
   ══════════════════════════════════════════════════ -->
   <div class="section-label">Visão Geral Operacional e Financeira</div>
 
-  <!-- LINHA 1: 5 CARDS (FINANCEIRO, METAS & RITMO) -->
+  <!-- LINHA 1: 5 CARDS -->
   <div class="kpi-exec-row-1" id="kpi-main">
-
-    <!-- CARD 1: Valor Total Faturado -->
+    <!-- 1. Valor Total Faturado -->
     <div class="exec-card accent-mint" data-drill="faturamento" role="button" tabindex="0" onclick="abrirDetalhe('faturamento')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('faturamento')}">
       <div class="exec-card-top">
         <div class="exec-card-title"><span>Valor Total Faturado</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
@@ -985,7 +801,7 @@ tbody tr:hover{background:#F7FBFD}
       </div>
     </div>
 
-    <!-- CARD 2: Projeção de Faturamento -->
+    <!-- 2. Projeção de Faturamento -->
     <div class="exec-card accent-sun" data-drill="projecao" role="button" tabindex="0" onclick="abrirDetalhe('projecao')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('projecao')}">
       <div class="exec-card-top">
         <div class="exec-card-title"><span>Projeção de Faturamento</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
@@ -1003,7 +819,7 @@ tbody tr:hover{background:#F7FBFD}
       </div>
     </div>
 
-    <!-- CARD 3: Vendas no Período -->
+    <!-- 3. Vendas no Período -->
     <div class="exec-card accent-ink" data-drill="vendas" role="button" tabindex="0" onclick="abrirDetalhe('vendas')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('vendas')}">
       <div class="exec-card-top">
         <div class="exec-card-title"><span id="kpi-today-title">Vendas no Período</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
@@ -1029,7 +845,7 @@ tbody tr:hover{background:#F7FBFD}
       </div>
     </div>
 
-    <!-- CARD 4: Ciclos Hoje (vs. Mesmo Dia da Semana) -->
+    <!-- 4. Ciclos Hoje (vs. Mesmo Dia da Semana) -->
     <div class="exec-card accent-aqua" data-drill="hoje" role="button" tabindex="0" onclick="abrirDetalhe('hoje')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('hoje')}">
       <div class="exec-card-top">
         <div class="exec-card-title"><span id="kpi-today-yesterday-title">Ciclos Hoje</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
@@ -1045,12 +861,10 @@ tbody tr:hover{background:#F7FBFD}
         </div>
         <div class="exec-mini-bars" id="mini-bars-today-box"></div>
       </div>
-      <div class="exec-card-footer" id="kpi-today-yesterday-sub" style="display:none">
-        <span>Hoje</span>
-      </div>
+      <div class="exec-card-footer" id="kpi-today-yesterday-sub" style="display:none"><span>Hoje</span></div>
     </div>
 
-    <!-- CARD 5: Ticket Médio & RevPAM -->
+    <!-- 5. Ticket Médio & RevPAM -->
     <div class="exec-card accent-slate" data-drill="ticket" role="button" tabindex="0" onclick="abrirDetalhe('ticket')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('ticket')}">
       <div class="exec-card-top">
         <div class="exec-card-title"><span>Ticket Médio &amp; RevPAM</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
@@ -1066,14 +880,12 @@ tbody tr:hover{background:#F7FBFD}
         <span>Ciclos por máquina/dia: <strong id="kpi-ticket-cycles-ref" style="color:var(--ink)">0,0</strong></span>
       </div>
     </div>
+  </div>
 
-  </div><!-- /kpi-exec-row-1 -->
-
-  <!-- LINHA 2: 4 CARDS (PARQUE, MIX DE CICLOS, GIRO & SAÚDE DA REDE) -->
+  <!-- LINHA 2: 4 CARDS -->
   <div class="kpi-exec-row-2">
-
-    <!-- CARD 6: Parque Instalado (Base Ativa) -->
-    <div class="exec-card accent-slate" data-drill="parque" role="button" tabindex="0" title="Ver PDVs, torres e máquinas" onclick="abrirDetalhe('parque')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('parque')}">
+    <!-- 6. Parque Instalado -->
+    <div class="exec-card accent-slate" data-drill="parque" role="button" tabindex="0" onclick="abrirDetalhe('parque')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('parque')}">
       <div class="exec-card-top">
         <div class="exec-card-title"><span>Parque Instalado (Base Ativa)</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
         <div class="exec-main-val">
@@ -1084,17 +896,15 @@ tbody tr:hover{background:#F7FBFD}
           <span class="exec-pill foam"><strong id="kpi-pdvs-val">0</strong> PDVs ativos</span>
           <span class="exec-pill foam"><strong id="kpi-torres-val">0</strong> Torres</span>
         </div>
-        <div class="exec-sub-line" style="margin-top:2px">
-          <span>Lavadoras + Secadoras (2 máq/torre)</span>
-        </div>
+        <div class="exec-sub-line" style="margin-top:2px"><span>Lavadoras + Secadoras (2 máq/torre)</span></div>
       </div>
       <div class="exec-card-footer" id="kpi-park-footer">
         <span class="status-dot ok"></span><span>Base ativa no período</span>
       </div>
     </div>
 
-    <!-- CARD 7: Mix de Ciclos (Lavagem vs Secagem) -->
-    <div class="exec-card accent-aqua" data-drill="mix" role="button" tabindex="0" title="Ver lavagens e secagens por PDV" onclick="abrirDetalhe('mix')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('mix')}">
+    <!-- 7. Mix de Ciclos -->
+    <div class="exec-card accent-aqua" data-drill="mix" role="button" tabindex="0" onclick="abrirDetalhe('mix')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('mix')}">
       <div class="exec-card-top">
         <div class="exec-card-title"><span>Mix de Ciclos (Lavagem vs Secagem)</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
         <div class="exec-main-val">
@@ -1121,8 +931,8 @@ tbody tr:hover{background:#F7FBFD}
       </div>
     </div>
 
-    <!-- CARD 8: Giro & Eficiência -->
-    <div class="exec-card accent-slate" data-drill="giro" role="button" tabindex="0" title="Ver ciclos por máquina/dia de cada PDV" onclick="abrirDetalhe('giro')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('giro')}">
+    <!-- 8. Giro & Eficiência -->
+    <div class="exec-card accent-slate" data-drill="giro" role="button" tabindex="0" onclick="abrirDetalhe('giro')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('giro')}">
       <div class="exec-card-top">
         <div class="exec-card-title"><span>Giro &amp; Eficiência</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
         <div class="exec-main-val">
@@ -1136,149 +946,193 @@ tbody tr:hover{background:#F7FBFD}
       </div>
     </div>
 
-    <!-- CARD 9: Saúde da Rede -->
-    <div class="exec-card accent-mint" id="card-network-health" data-drill="saude" role="button" tabindex="0" title="Ver status de cada PDV" onclick="abrirDetalhe('saude')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('saude')}">
+    <!-- 9. Saúde da Rede -->
+    <div class="exec-card accent-mint" id="card-network-health" data-drill="saude" role="button" tabindex="0" onclick="abrirDetalhe('saude')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('saude')}">
       <div class="exec-card-top">
         <div class="exec-card-title"><span>Saúde da Rede</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
         <div class="exec-main-val">
           <span id="kpi-health-active">0</span>
           <span class="exec-main-unit" id="kpi-health-total">/ 0 PDVs Ativos</span>
         </div>
-        <div>
-          <span class="exec-pill mint" id="kpi-health-badge">100% Operacional</span>
-        </div>
+        <div><span class="exec-pill mint" id="kpi-health-badge">100% Operacional</span></div>
       </div>
       <div class="exec-card-footer" id="kpi-health-footer">
         <span class="status-dot ok"></span><span>Verificando giro nas últimas 24h...</span>
       </div>
     </div>
-
-  </div><!-- /kpi-exec-row-2 -->
+  </div>
 
   <!-- DASHBOARD PAGE CONTENT -->
   <div id="page-dashboard">
 
-  <!-- KPI INSIGHTS -->
-  <div class="section-label" style="margin-top:8px">Inteligência Operacional</div>
-  <div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
-    <div class="kpi-insight ins-busiest-day" data-drill="dias" role="button" tabindex="0" onclick="abrirDetalhe('dias','desc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('dias','desc')}">
-      <div class="kpi-content"><h3>Dia de Maior Movimento</h3><div class="kpi-value" id="kpi-busiest-day-val" style="font-size:15px">--/--</div>
-        <div class="kpi-subtext" id="kpi-busiest-day-sub">Carregando...</div><div class="ins-hint">Ver detalhe <i class="fas fa-chevron-right"></i></div></div>
-      <div class="kpi-icon"><i class="fas fa-fire"></i></div>
+    <!-- FAIXA DE INSIGHTS OPERACIONAIS (1 LINHA LIMPA) -->
+    <div class="insight-strip" id="insight-strip">
+      <div class="insight-strip-items">
+        <span class="insight-item" data-drill="semana" role="button" tabindex="0" onclick="abrirDetalhe('semana','desc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('semana','desc')}" title="Ver detalhe">
+          <span class="insight-badge-dot" style="background:#14A67E"></span>
+          <span>Dia campeão: <strong id="strip-best-dow">--</strong></span> <i class="fas fa-chevron-right ins-seta"></i>
+        </span>
+        <span class="insight-item" data-drill="horas" role="button" tabindex="0" onclick="abrirDetalhe('horas','desc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('horas','desc')}" title="Ver detalhe">
+          <span class="insight-badge-dot" style="background:#1AAFD0"></span>
+          <span>Horário de pico: <strong id="strip-peak-hour">--</strong></span> <i class="fas fa-chevron-right ins-seta"></i>
+        </span>
+        <span class="insight-item" data-drill="horas" role="button" tabindex="0" onclick="abrirDetalhe('horas','asc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('horas','asc')}" title="Ver detalhe">
+          <span class="insight-badge-dot" style="background:#E9A23B"></span>
+          <span>Janela ociosa (promo): <strong id="strip-quiet-slot">--</strong></span> <i class="fas fa-chevron-right ins-seta"></i>
+        </span>
+        <span class="insight-item" data-drill="dias" role="button" tabindex="0" onclick="abrirDetalhe('dias','desc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('dias','desc')}" title="Ver detalhe">
+          <span class="insight-badge-dot" style="background:#0E2A47"></span>
+          <span>Recorde no período: <strong id="strip-best-day">--</strong></span> <i class="fas fa-chevron-right ins-seta"></i>
+        </span>
+      </div>
     </div>
-    <div class="kpi-insight ins-quiet-day" data-drill="dias" role="button" tabindex="0" onclick="abrirDetalhe('dias','asc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('dias','asc')}">
-      <div class="kpi-content"><h3>Dia de Menor Movimento</h3><div class="kpi-value" id="kpi-quietest-day-val" style="font-size:15px">--/--</div>
-        <div class="kpi-subtext" id="kpi-quietest-day-sub">Carregando...</div><div class="ins-hint">Ver detalhe <i class="fas fa-chevron-right"></i></div></div>
-      <div class="kpi-icon"><i class="fas fa-snowflake"></i></div>
-    </div>
-    <div class="kpi-insight ins-busiest-hr" data-drill="horas" role="button" tabindex="0" onclick="abrirDetalhe('horas','desc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('horas','desc')}">
-      <div class="kpi-content"><h3>Horário de Maior Uso</h3><div class="kpi-value" id="kpi-busiest-hour-val">--:--</div>
-        <div class="kpi-subtext" id="kpi-busiest-hour-sub">Carregando...</div><div class="ins-hint">Ver detalhe <i class="fas fa-chevron-right"></i></div></div>
-      <div class="kpi-icon"><i class="fas fa-bolt"></i></div>
-    </div>
-    <div class="kpi-insight ins-quiet-hr" data-drill="horas" role="button" tabindex="0" onclick="abrirDetalhe('horas','asc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('horas','asc')}">
-      <div class="kpi-content"><h3>Horário de Menor Uso</h3><div class="kpi-value" id="kpi-quietest-hour-val">--:--</div>
-        <div class="kpi-subtext" id="kpi-quietest-hour-sub">Carregando...</div><div class="ins-hint">Ver detalhe <i class="fas fa-chevron-right"></i></div></div>
-      <div class="kpi-icon"><i class="fas fa-moon"></i></div>
-    </div>
-    <div class="kpi-insight ins-best-dow" data-drill="semana" role="button" tabindex="0" onclick="abrirDetalhe('semana','desc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('semana','desc')}">
-      <div class="kpi-content"><h3>Melhor Dia da Semana</h3><div class="kpi-value" id="kpi-best-dow-val">--</div>
-        <div class="kpi-subtext" id="kpi-best-dow-sub">Carregando...</div><div class="ins-hint">Ver detalhe <i class="fas fa-chevron-right"></i></div></div>
-      <div class="kpi-icon"><i class="fas fa-crown"></i></div>
-    </div>
-    <div class="kpi-insight ins-worst-dow" data-drill="semana" role="button" tabindex="0" onclick="abrirDetalhe('semana','asc')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('semana','asc')}">
-      <div class="kpi-content"><h3>Pior Dia da Semana</h3><div class="kpi-value" id="kpi-worst-dow-val">--</div>
-        <div class="kpi-subtext" id="kpi-worst-dow-sub">Carregando...</div><div class="ins-hint">Ver detalhe <i class="fas fa-chevron-right"></i></div></div>
-      <div class="kpi-icon"><i class="fas fa-triangle-exclamation"></i></div>
-    </div>
-  </div>
 
-  <!-- CHARTS ROW 1 -->
-  <div class="dashboard-grid" style="margin-top:16px">
-    <div class="card-panel">
-      <div class="card-header">
-        <h2><i class="fas fa-chart-area"></i> Ciclos por Dia (Lavagem + Secagem)</h2>
-        <span id="average-cycles-badge" style="background:rgba(37,99,235,.1);color:var(--teal);font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px">Média: 0,0 ciclos/dia</span>
+    <!-- GRÁFICOS LINHA 1: CICLOS POR DIA (MÉDIA MÓVEL 7D + CHUVA) + RANKING TURBINADO -->
+    <div class="dashboard-grid">
+      <div class="card-panel">
+        <div class="card-header">
+          <h2><i class="fas fa-chart-area"></i> Ciclos por Dia, Média Móvel 7d &amp; Chuva</h2>
+          <span id="average-cycles-badge" style="background:var(--foam);color:var(--ink);font-family:var(--font-heading);font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px">Média: 0,0 ciclos/dia</span>
+        </div>
+        <div id="chart-cycles-daily"></div>
       </div>
-      <div id="chart-cycles-daily"></div>
-    </div>
-    <div class="card-panel">
-      <div class="card-header">
-        <h2><i class="fas fa-trophy" style="color: var(--amber);"></i> Faturamento por PDV</h2>
-        <span style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase">Ranking de Vendas</span>
-      </div>
-      <div class="pdv-ranking-container" id="pdv-revenue-list">
-        <!-- Ranking list dynamic generation -->
-      </div>
-    </div>
-  </div>
 
-  <!-- CHARTS ROW 2 -->
-  <div style="margin-bottom:16px">
-    <div class="card-panel">
-      <div class="card-header">
-        <h2><i class="fas fa-clock"></i> Horários de Pico (Peak Times)</h2>
-        <span style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase">Distribuição por Hora</span>
+      <div class="card-panel">
+        <div class="card-header">
+          <h2><i class="fas fa-trophy" style="color:var(--sun);"></i> Ranking de PDVs</h2>
+          <div class="rank-tabs" id="rank-mode-tabs">
+            <button class="rank-tab-btn active" data-mode="revenue" onclick="setRankMode('revenue')">Faturamento</button>
+            <button class="rank-tab-btn" data-mode="efficiency" onclick="setRankMode('efficiency')">Ciclos/Máq</button>
+            <button class="rank-tab-btn" data-mode="delta" onclick="setRankMode('delta')">Variação %</button>
+          </div>
+        </div>
+        <div class="pdv-ranking-container" id="pdv-revenue-list"></div>
       </div>
-      <div id="chart-peak-times"></div>
     </div>
-  </div>
 
-  <!-- TABLE -->
-  <div class="table-panel">
-    <div class="table-header-bar">
-      <div class="card-header" style="margin-bottom:0;padding:0">
-        <h2 style="color:#1e293b"><i class="fas fa-list-check"></i> Histórico de Ciclos e Transações</h2>
+    <!-- MAPA DE CALOR (HEATMAP): DIA DA SEMANA × HORA -->
+    <div style="margin-bottom:16px">
+      <div class="card-panel">
+        <div class="card-header">
+          <h2><i class="fas fa-fire"></i> Mapa de Calor de Ocupação (Dia da Semana × Hora)</h2>
+          <div class="hm-legend">
+            <span>Menos uso</span>
+            <span class="hm-legend-swatch" style="background:#F2F7FA;border:1px solid #DCE6EE"></span>
+            <span class="hm-legend-swatch" style="background:#CBEBF3"></span>
+            <span class="hm-legend-swatch" style="background:#63CCE3"></span>
+            <span class="hm-legend-swatch" style="background:#1AAFD0"></span>
+            <span class="hm-legend-swatch" style="background:#0E2A47"></span>
+            <span>Pico</span>
+          </div>
+        </div>
+        <div class="heatmap-wrapper" id="heatmap-container"></div>
       </div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <button id="btn-sync-api" class="btn-export" style="background-color: var(--cyan);"><i class="fas fa-rotate"></i> Atualizar VMPay</button>
-        <button class="btn-export" onclick="exportExcel()"><i class="fas fa-file-excel"></i> Exportar Excel</button>
-        <div class="search-wrapper">
-          <i class="fas fa-search"></i>
-          <input type="text" id="table-search" class="search-input" placeholder="Buscar transação..." oninput="doSearch(this.value)">
+    </div>
+
+    <!-- TABELA DE TRANSAÇÕES COM CHIPS RÁPIDOS, SESSÕES COMBO E PAGINAÇÃO COMPLETA -->
+    <div class="table-panel">
+      <div class="table-header-bar">
+        <div class="card-header" style="margin-bottom:0;padding:0">
+          <h2><i class="fas fa-list-check"></i> Histórico de Ciclos e Transações</h2>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button id="btn-sync-api" class="btn-export" style="background-color: var(--aqua);color:var(--ink)"><i class="fas fa-rotate"></i> Atualizar VMPay</button>
+          <button class="btn-export" onclick="exportExcel()"><i class="fas fa-file-excel"></i> Exportar Excel</button>
+          <div class="search-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" id="table-search" class="search-input" placeholder="Buscar PDV, morador, apto..." oninput="doSearch(this.value)">
+          </div>
         </div>
       </div>
+
+      <div class="table-chips-row" id="table-quick-chips">
+        <button class="tbl-chip active" data-chip="all" onclick="setTableChip('all')">Todas</button>
+        <button class="tbl-chip" data-chip="combo" onclick="setTableChip('combo')">🔗 Sessões Combo (Lav+Sec)</button>
+        <button class="tbl-chip" data-chip="credito" onclick="setTableChip('credito')">🎁 Créditos Grátis / R$ 0</button>
+        <button class="tbl-chip" data-chip="pix" onclick="setTableChip('pix')">PIX</button>
+        <button class="tbl-chip" data-chip="cartao" onclick="setTableChip('cartao')">Cartão (Déb/Créd)</button>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortTable(0)">Data e Hora <i class="fas fa-sort"></i></th>
+              <th onclick="sortTable(1)">PDV <i class="fas fa-sort"></i></th>
+              <th onclick="sortTable(2)">Máquina / Sessão <i class="fas fa-sort"></i></th>
+              <th onclick="sortTable(3)" id="th-morador" style="display:none">Morador <i class="fas fa-sort"></i></th>
+              <th onclick="sortTable(4)" id="th-apartamento" style="display:none">Apartamento <i class="fas fa-sort"></i></th>
+              <th onclick="sortTable(5)">Pagamento <i class="fas fa-sort"></i></th>
+              <th onclick="sortTable(6)">Bandeira <i class="fas fa-sort"></i></th>
+              <th onclick="sortTable(7)">Valor <i class="fas fa-sort"></i></th>
+              <th onclick="sortTable(8)" id="th-torre" style="display:none">Torre <i class="fas fa-sort"></i></th>
+            </tr>
+          </thead>
+          <tbody id="tbody-transactions"></tbody>
+        </table>
+      </div>
+      <div class="pagination-container">
+        <div class="pagination-info" id="pg-info">0 transações</div>
+        <div class="pagination-buttons" id="pg-btns"></div>
+      </div>
     </div>
-    <div class="table-responsive">
-      <table>
-        <thead>
-          <tr>
-            <th onclick="sortTable(0)">Data e Hora <i class="fas fa-sort"></i></th>
-            <th onclick="sortTable(1)">PDV <i class="fas fa-sort"></i></th>
-            <th onclick="sortTable(2)">Máquina <i class="fas fa-sort"></i></th>
-            <th onclick="sortTable(3)" id="th-morador" style="display:none">Morador <i class="fas fa-sort"></i></th>
-            <th onclick="sortTable(4)" id="th-apartamento" style="display:none">Apartamento <i class="fas fa-sort"></i></th>
-            <th onclick="sortTable(5)">Pagamento <i class="fas fa-sort"></i></th>
-            <th onclick="sortTable(6)">Bandeira <i class="fas fa-sort"></i></th>
-            <th onclick="sortTable(7)">Valor <i class="fas fa-sort"></i></th>
-            <th onclick="sortTable(8)" id="th-torre" style="display:none">Torre <i class="fas fa-sort"></i></th>
-          </tr>
-        </thead>
-        <tbody id="tbody-transactions"></tbody>
-      </table>
-    </div>
-    <div class="pagination-container">
-      <div class="pagination-info" id="pg-info">0 transações</div>
-      <div class="pagination-buttons" id="pg-btns"></div>
-    </div>
-  </div>
 
   </div><!-- /page-dashboard -->
 
   <!-- ══════════════════════════════════════════════
-       PÁGINA: RESULTADOS FINANCEIROS
+       PÁGINA: RESULTADOS FINANCEIROS (+ SIMULADOR)
   ══════════════════════════════════════════════ -->
   <div id="page-resultados">
     <div class="fin-section-title" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
-      <span><i class="fas fa-chart-pie" style="color:var(--cyan)"></i> Consolidado Financeiro</span>
+      <span><i class="fas fa-chart-pie" style="color:var(--aqua)"></i> Consolidado Financeiro</span>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <button class="btn-export" onclick="openReportModal()" style="background:linear-gradient(135deg,#059669,#10b981);font-size:12px;padding:7px 14px;display:flex;align-items:center;gap:6px"><i class="fas fa-file-excel"></i> Relatório Excel por PDV</button>
+        <button class="btn-export" onclick="openReportModal()" style="background:linear-gradient(135deg,#059669,#10b981);font-size:12px;padding:7px 14px"><i class="fas fa-file-excel"></i> Relatório Excel por PDV</button>
         <div class="fin-view-toggle" style="margin:0">
           <button class="fin-view-btn active" id="finview-cards" onclick="setFinView('cards')"><i class="fas fa-th-large"></i> Cards</button>
           <button class="fin-view-btn" id="finview-table" onclick="setFinView('table')"><i class="fas fa-table"></i> Tabela</button>
         </div>
       </div>
     </div>
+
+    <!-- SIMULADOR DE BREAK-EVEN / REAJUSTE EM TEMPO REAL -->
+    <div class="fin-sim-card">
+      <div class="sim-slider-box">
+        <div class="sim-slider-head">
+          <span><i class="fas fa-tag" style="color:var(--aqua-d)"></i> Simular Reajuste no Ticket Médio</span>
+          <span class="sim-slider-val" id="sim-ticket-label">+R$ 0,00 / ciclo</span>
+        </div>
+        <input type="range" id="sim-ticket-slider" min="-2" max="5" step="0.5" value="0" oninput="updateFinSimulator()">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--slate)"><span>-R$ 2,00</span><span>Atual</span><span>+R$ 5,00</span></div>
+      </div>
+
+      <div class="sim-slider-box">
+        <div class="sim-slider-head">
+          <span><i class="fas fa-rotate" style="color:var(--mint)"></i> Simular Ganho de Giro</span>
+          <span class="sim-slider-val" id="sim-giro-label">+0,0 ciclos/máq/dia</span>
+        </div>
+        <input type="range" id="sim-giro-slider" min="0" max="1.5" step="0.1" value="0" oninput="updateFinSimulator()">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--slate)"><span>Atual</span><span>+0,7</span><span>+1,5 ciclos/máq/dia</span></div>
+      </div>
+
+      <div class="sim-output-grid">
+        <div class="sim-out-item">
+          <span class="sim-out-lbl">Receita Simulada</span>
+          <span class="sim-out-val" id="sim-out-receita">R$ 0,00</span>
+          <span class="sim-out-diff" id="sim-diff-receita">+R$ 0,00</span>
+        </div>
+        <div class="sim-out-item">
+          <span class="sim-out-lbl">Resultado Líquido Simulado</span>
+          <span class="sim-out-val" id="sim-out-resultado">R$ 0,00</span>
+          <span class="sim-out-diff" id="sim-diff-resultado">+R$ 0,00</span>
+        </div>
+        <div class="sim-out-item">
+          <span class="sim-out-lbl">EBITDA Simulado</span>
+          <span class="sim-out-val" id="sim-out-ebitda">0,0%</span>
+          <span class="sim-out-diff" id="sim-diff-ebitda">+0,0 p.p.</span>
+        </div>
+      </div>
+    </div>
+
     <div class="fin-kpi-grid" id="fin-kpi-grid">
       <div class="fin-kpi revenue">
         <div class="fin-kpi-label">Receita Total</div>
@@ -1305,25 +1159,23 @@ tbody tr:hover{background:#F7FBFD}
         <div class="fin-kpi-value" id="fin-kpi-resultado">R$ 0,00</div>
         <div class="fin-kpi-sub" id="fin-kpi-resultado-sub">Lucro ou Prejuízo consolidado</div>
       </div>
-      <div class="fin-kpi margin" style="--before-bg:linear-gradient(90deg,#0ea5e9,#38bdf8)">
+      <div class="fin-kpi margin">
         <div class="fin-kpi-label">EBITDA</div>
         <div class="fin-kpi-value" id="fin-kpi-margem-liq">0,0%</div>
         <div class="fin-kpi-sub" id="fin-kpi-margem-liq-sub">Após todos os custos</div>
       </div>
-      <div class="fin-kpi cycles" style="--before-bg:linear-gradient(90deg,#8b5cf6,#a78bfa)">
+      <div class="fin-kpi ebitda">
         <div class="fin-kpi-label">Média de Ciclos/Máquina/Dia</div>
         <div class="fin-kpi-value" id="fin-kpi-media-ciclos">0,0</div>
         <div class="fin-kpi-sub" id="fin-kpi-media-ciclos-sub">Total: 0 ciclos no período</div>
       </div>
     </div>
 
-    <!-- PDV Cards view -->
     <div id="fin-view-cards">
       <div class="fin-section-title"><i class="fas fa-store" style="color:#2563eb"></i> Resultado por PDV</div>
       <div class="fin-pdv-grid" id="fin-pdv-grid"></div>
     </div>
 
-    <!-- Tabela consolidada view -->
     <div id="fin-view-table" style="display:none">
       <div class="fin-section-title" style="display:flex; justify-content:space-between; align-items:center;flex-wrap:wrap;gap:8px">
         <span><i class="fas fa-table" style="color:#2563eb"></i> Tabela Consolidada por PDV</span>
@@ -1336,22 +1188,9 @@ tbody tr:hover{background:#F7FBFD}
         <table class="fin-table" id="fin-summary-table">
           <thead>
             <tr>
-              <th>PDV</th>
-              <th>Tipo</th>
-              <th>Ciclos Lav.</th>
-              <th>Ciclos Sec.</th>
-              <th>Receita</th>
-              <th>CMV Produto</th>
-              <th>CMV Água</th>
-              <th>CMV Energia</th>
-              <th>Total CMV</th>
-              <th>OPEX</th>
-              <th>Margem Bruta</th>
-              <th>Resultado Líq.</th>
-              <th>EBITDA</th>
-              <th>Ciclos BE</th>
-              <th>Diferença BE</th>
-              <th>Status</th>
+              <th>PDV</th><th>Tipo</th><th>Ciclos Lav.</th><th>Ciclos Sec.</th><th>Receita</th>
+              <th>CMV Produto</th><th>CMV Água</th><th>CMV Energia</th><th>Total CMV</th><th>OPEX</th>
+              <th>Margem Bruta</th><th>Resultado Líq.</th><th>EBITDA</th><th>Ciclos BE</th><th>Diferença BE</th><th>Status</th>
             </tr>
           </thead>
           <tbody id="fin-table-body"></tbody>
@@ -1372,9 +1211,7 @@ tbody tr:hover{background:#F7FBFD}
     <div class="trend-grid" id="trend-grid"></div>
   </div><!-- /page-tendencias -->
 
-  <!-- ══════════════════════════════════════════════
-       MODAL: RELATÓRIO FINANCEIRO POR PDV
-  ══════════════════════════════════════════════ -->
+  <!-- MODAL: RELATÓRIO FINANCEIRO POR PDV -->
   <div id="report-modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);z-index:9000;overflow-y:auto;padding:20px" onclick="closeReportModal(event)">
     <div style="max-width:1100px;margin:0 auto;background:#0f172a;border-radius:20px;border:1px solid rgba(255,255,255,.1);box-shadow:0 32px 80px rgba(0,0,0,.6);overflow:hidden" onclick="event.stopPropagation()">
       <div style="background:linear-gradient(135deg,#059669 0%,#0ea5e9 100%);padding:24px 28px;display:flex;justify-content:space-between;align-items:center">
@@ -1383,7 +1220,7 @@ tbody tr:hover{background:#F7FBFD}
           <div id="report-modal-subtitle" style="font-size:13px;color:rgba(255,255,255,.8);margin-top:4px">Carregando...</div>
         </div>
         <div style="display:flex;gap:10px;align-items:center">
-          <button onclick="exportRelatorioExcel()" style="background:#fff;color:#059669;border:none;border-radius:10px;padding:10px 20px;font-weight:800;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .2s"><i class="fas fa-download"></i> Baixar Excel Dinâmico</button>
+          <button onclick="exportRelatorioExcel()" style="background:#fff;color:#059669;border:none;border-radius:10px;padding:10px 20px;font-weight:800;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px"><i class="fas fa-download"></i> Baixar Excel Dinâmico</button>
           <button onclick="closeReportModal()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;width:40px;height:40px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center"><i class="fas fa-times"></i></button>
         </div>
       </div>
@@ -1411,7 +1248,7 @@ tbody tr:hover{background:#F7FBFD}
           <table id="report-pdv-table" style="width:100%;border-collapse:collapse;font-size:12px">
             <thead>
               <tr style="background:rgba(255,255,255,.05)">
-                <th style="padding:10px 12px;text-align:left;color:#94a3b8;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08);white-space:nowrap">PDV</th>
+                <th style="padding:10px 12px;text-align:left;color:#94a3b8;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08)">PDV</th>
                 <th style="padding:10px 8px;text-align:center;color:#94a3b8;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08)">Tipo</th>
                 <th style="padding:10px 8px;text-align:right;color:#94a3b8;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08)">Lav.</th>
                 <th style="padding:10px 8px;text-align:right;color:#94a3b8;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08)">Sec.</th>
@@ -1629,6 +1466,7 @@ const MATRICULA_PDV_MAP = {
   '707317086': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 2', maquina: 'Secadora' },
   '707317126': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 3', maquina: 'Lavadora' },
   '707317098': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 3', maquina: 'Secadora' },
+  // Terminal novo desde 22/10/2026 — substituiu o 359479550 (You Go 2 Lavadora)
   '707321962': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 2', maquina: 'Lavadora' },
 };
 
@@ -1652,15 +1490,25 @@ const PDV_MERGE_MAP = [
   { pattern: /^3#\s*extra\s*rio\s*branco$/i, canonical: '3# Extra Rio Branco' },
 ];
 
+// ── Remapeamentos Temporais de PDV ───────────────────────────────
+// Cada regra define: quais PDVs de origem, em qual período (ano/mês),
+// devem ser contabilizados como outro PDV (pdvDestino).
+// Isso permite corrigir atribuições sem alterar os dados brutos.
 const PDV_TEMPORAL_REMAP = [
   {
+    // Ago/2026: vendas de 33# Camila Paraisópolis → 41# Imigrantes 2
     pdvOrigem:   /33#\s*Camila\s*Parais[oó]polis/i,
-    anoInicio: 2026, mesInicio: 8,
+    anoInicio: 2026, mesInicio: 8,   // mês 1-12
     anoFim:    2026, mesFim:    8,
     pdvDestino:  '41# Imigrantes 2',
   },
 ];
 
+/**
+ * Aplica as regras de PDV_TEMPORAL_REMAP sobre o array de linhas,
+ * substituindo r[C.maquina] (e r[0] quando for a coluna cliente/PDV)
+ * quando a data da linha cai dentro do período configurado.
+ */
 function applyTemporalPdvRemap(rows) {
   if (!PDV_TEMPORAL_REMAP.length) return rows;
   return rows.map(r => {
@@ -1674,7 +1522,7 @@ function applyTemporalPdvRemap(rows) {
       const maqAtual = (r[C.maquina] || '').trim();
       const cliAtual = (r[0]         || '').trim();
       if (regra.pdvOrigem.test(maqAtual)) {
-        r = r.slice();
+        r = r.slice(); // evita mutar a referência original
         r[C.maquina] = regra.pdvDestino;
       } else if (regra.pdvOrigem.test(cliAtual)) {
         r = r.slice();
@@ -1898,6 +1746,7 @@ function getYesterdayStr() {
   const d = new Date(); d.setDate(d.getDate() - 1);
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 }
+// Venda de R$ 0,00 = crédito concedido (ciclo grátis): conta como ciclo, não como venda
 function isCredito(r){
   const t = (r[C.tipo] || '').toLowerCase();
   return toNum(r[C.total]) === 0 || t.includes('crédito concedido') || t.includes('credito concedido') || t === 'grátis' || t === 'gratis';
@@ -1939,7 +1788,7 @@ async function loadData(){
   document.getElementById('loader').classList.add('hidden');
 }
 
-// ── Filtro GPA (PDVs com "Extra" no nome) ─────────────
+// ── Segmento Unificado & Drawer de Filtros ────────────
 function nucleoAtual(){ const el = document.getElementById('filter-nucleo'); return el ? el.value : 'all'; }
 function pdvPassaNucleo(pdvName){
   const n = nucleoAtual(); if (n === 'all') return true;
@@ -1947,15 +1796,89 @@ function pdvPassaNucleo(pdvName){
   return n === 'GPA' ? isGpa : !isGpa;
 }
 function rowPassaNucleo(r){ return pdvPassaNucleo(getCanonicalPdvName(r)); }
-function syncBotaoGPA(){
-  const b = document.getElementById('btn-gpa'); if (!b) return;
-  b.classList.toggle('active', nucleoAtual() === 'GPA');
+
+function setSegment(seg) {
+  const nucSel = document.getElementById('filter-nucleo');
+  const pdvSel = document.getElementById('filter-pdv');
+  if (pdvSel) pdvSel.value = 'all';
+
+  if (seg === 'ALL') { filterOpType = 'all'; nucSel.value = 'all'; }
+  else if (seg === 'RUA') { filterOpType = 'RUA'; nucSel.value = 'all'; }
+  else if (seg === 'GPA') { filterOpType = 'all'; nucSel.value = 'GPA'; }
+  else if (seg === 'CONDO') { filterOpType = 'CONDO'; nucSel.value = 'all'; }
+  syncSegmentButtons();
+  applyFilter();
 }
-function toggleGPA(){
-  const sel = document.getElementById('filter-nucleo');
-  sel.value = sel.value === 'GPA' ? 'all' : 'GPA';
-  const pdvSel = document.getElementById('filter-pdv'); if (pdvSel) pdvSel.value = 'all';
-  syncBotaoGPA(); applyFilter();
+
+function syncSegmentButtons() {
+  const nuc = nucleoAtual();
+  let activeSeg = 'ALL';
+  if (nuc === 'GPA') activeSeg = 'GPA';
+  else if (filterOpType === 'RUA') activeSeg = 'RUA';
+  else if (filterOpType === 'CONDO') activeSeg = 'CONDO';
+
+  document.querySelectorAll('#segment-control .seg-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.seg === activeSeg);
+  });
+}
+
+function toggleAdvDrawer() {
+  const dr = document.getElementById('adv-drawer');
+  const btn = document.getElementById('btn-adv-filters');
+  dr.classList.toggle('open');
+  btn.classList.toggle('open', dr.classList.contains('open'));
+}
+
+function renderActiveFilterPills() {
+  const pills = [];
+  const fy = document.getElementById('filter-year').value;
+  const fm = document.getElementById('filter-month').value;
+  const fn = document.getElementById('filter-nucleo').value;
+  const fp = document.getElementById('filter-pdv').value;
+  const ds = document.getElementById('date-start').value;
+  const de = document.getElementById('date-end').value;
+  const meses = ['','Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+  let advCount = 0;
+  if (fy !== 'all') { pills.push({ label: `Ano: ${fy}`, clear: () => { document.getElementById('filter-year').value = 'all'; applyFilter(); } }); advCount++; }
+  if (fm !== 'all') { pills.push({ label: `Mês: ${meses[parseInt(fm,10)]}`, clear: () => { document.getElementById('filter-month').value = 'all'; applyFilter(); } }); advCount++; }
+  if (fn !== 'all') { pills.push({ label: `Núcleo: ${fn}`, clear: () => { document.getElementById('filter-nucleo').value = 'all'; syncSegmentButtons(); applyFilter(); } }); advCount++; }
+  if (filterOpType !== 'all') { pills.push({ label: `Operação: ${filterOpType === 'RUA' ? 'Rua / Varejo' : 'Condomínio'}`, clear: () => { filterOpType = 'all'; syncSegmentButtons(); applyFilter(); } }); }
+  if (filterFonte !== 'all') { pills.push({ label: `Fonte: ${filterFonte.toUpperCase()}`, clear: () => setFonte('all') }); advCount++; }
+  if (fp !== 'all') { pills.push({ label: `PDV: ${fp}`, clear: () => { document.getElementById('filter-pdv').value = 'all'; applyFilter(); } }); }
+  if (ds || de) { pills.push({ label: `Datas: ${ds || '...'} até ${de || '...'}`, clear: () => setRange('all') }); }
+
+  const cntBadge = document.getElementById('adv-badge-cnt');
+  cntBadge.textContent = advCount;
+  cntBadge.classList.toggle('visible', advCount > 0);
+
+  const bar = document.getElementById('active-pills-bar');
+  if (pills.length === 0) {
+    bar.classList.remove('has-pills');
+    bar.innerHTML = '';
+    return;
+  }
+  bar.classList.add('has-pills');
+  window._pillClearFns = pills.map(p => p.clear);
+  bar.innerHTML = pills.map((p, i) => `
+    <span class="filter-chip">${p.label} <button onclick="window._pillClearFns[${i}]()" title="Remover filtro">✕</button></span>
+  `).join('') + `<button class="btn-clear-all-pills" onclick="resetAllFilters()">Limpar todos</button>`;
+}
+
+function resetAllFilters() {
+  clearDateInputs();
+  document.getElementById('filter-year').value = 'all';
+  document.getElementById('filter-month').value = 'all';
+  document.getElementById('filter-nucleo').value = 'all';
+  document.getElementById('filter-pdv').value = 'all';
+  filterOpType = 'all';
+  filterFonte = 'all';
+  document.querySelectorAll('.btn-source').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-fonte-all').classList.add('active');
+  document.querySelectorAll('.btn-range').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-range-all').classList.add('active');
+  syncSegmentButtons();
+  applyFilter();
 }
 
 function buildFilters(){
@@ -2046,8 +1969,51 @@ function setRange(r){
   applyFilter();
 }
 
+let comboRowSet = new WeakSet();
+let rankMode = 'revenue';
+let tableChipMode = 'all';
+
+function getRowTimestampMs(r) {
+  const d = parseDate(r[C.data]);
+  if (!d) return 0;
+  const hp = (r[C.hora] || '00:00:00').split(':');
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate(), +hp[0]||0, +hp[1]||0, +hp[2]||0).getTime();
+}
+
+function detectComboSessions() {
+  comboRowSet = new WeakSet();
+  const byPdv = {};
+  filtered.forEach(r => {
+    const pdv = getCanonicalPdvName(r);
+    if (!byPdv[pdv]) byPdv[pdv] = [];
+    byPdv[pdv].push({ r, ts: getRowTimestampMs(r), isWash: isMaqWash(r), isDry: isMaqDry(r), user: (r[C.usuario] || r[20] || '').trim().toLowerCase() });
+  });
+
+  Object.values(byPdv).forEach(list => {
+    list.sort((a, b) => a.ts - b.ts);
+    for (let i = 0; i < list.length; i++) {
+      if (!list[i].isWash || !list[i].ts) continue;
+      for (let j = i + 1; j < list.length; j++) {
+        const diffMin = (list[j].ts - list[i].ts) / 60000;
+        if (diffMin > 95) break;
+        if (diffMin >= 25 && list[j].isDry && !comboRowSet.has(list[j].r)) {
+          const sameUser = list[i].user && list[j].user && list[i].user === list[j].user;
+          const noUserInfo = !list[i].user && !list[j].user && diffMin >= 30 && diffMin <= 65;
+          if (sameUser || noUserInfo) {
+            comboRowSet.add(list[i].r);
+            comboRowSet.add(list[j].r);
+            break;
+          }
+        }
+      }
+    }
+  });
+}
+
 function applyFilter(){
   updatePdvFilter();
+  syncSegmentButtons();
+  renderActiveFilterPills();
   const filterYear = document.getElementById('filter-year').value, filterMonth = document.getElementById('filter-month').value, filterPdv = document.getElementById('filter-pdv').value;
   filtered = allRows.filter(r => {
     const d = parseDate(r[C.data]); if (!d) return false;
@@ -2060,12 +2026,13 @@ function applyFilter(){
     if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false;
     return true;
   });
+  detectComboSessions();
   renderAll();
   if (typeof getWeatherPeriod === 'function') { const period = getWeatherPeriod(); if (period.start !== lastWeatherStart || period.end !== lastWeatherEnd) fetchWeatherData(); }
 }
 
 function renderAll(){
-  renderKPIs(); renderInsights(); renderChartCycles(); renderChartPeak(); renderChartPayment(); renderPdvList(); renderTable(); updateElapsedTimes();
+  renderKPIs(); renderInsights(); renderChartCycles(); renderHeatmap(); renderPdvList(); renderTable(); updateElapsedTimes();
   if (typeof renderFinanceiro === 'function') renderFinanceiro();
   if (currentPage === 'tendencias') renderTrends();
 }
@@ -2074,11 +2041,8 @@ function updateElapsedTimes() {
   if (!allRows || allRows.length === 0) { document.getElementById('time-last-sale').textContent = '–'; return; }
   let lastSaleMs = 0;
   allRows.forEach(r => {
-    const dt = parseDate(r[C.data]);
-    if (dt) {
-      const hrStr = r[C.hora] || '00:00'; const parts = hrStr.split(':');
-      if (parts.length >= 2) { dt.setHours(+parts[0], +parts[1], parts[2] ? +parts[2] : 0); const ms = dt.getTime(); const totalVal = toNum(r[C.total]); if (totalVal > 0 && ms > lastSaleMs) lastSaleMs = ms; }
-    }
+    const ms = getRowTimestampMs(r);
+    if (ms && toNum(r[C.total]) > 0 && ms > lastSaleMs) lastSaleMs = ms;
   });
   const fmtElapsed = (ms) => {
     if (ms === 0) return '–';
@@ -2104,11 +2068,10 @@ function getFilteredDaysCount() {
     }
   }
   const dates = filtered.map(r => parseDate(r[C.data])).filter(d => d !== null); if (dates.length === 0) return 1;
-  if (!d1) d1 = new Date(Math.min(...dates)); if (!d2) d2 = new Date(Math.max(...dates));
+  if (!d1) d1 = new Date(dates.reduce((a, d) => d < a ? d : a, dates[0])); if (!d2) d2 = new Date(dates.reduce((a, d) => d > a ? d : a, dates[0]));
   return Math.max(1, Math.ceil((new Date(d2.getFullYear(), d2.getMonth(), d2.getDate()) - new Date(d1.getFullYear(), d1.getMonth(), d1.getDate())) / (1000 * 60 * 60 * 24)) + 1);
 }
 
-/* Helper SVG Sparkline suave */
 function buildSparklineSVG(values, strokeColor, fillId) {
   if (!values || values.length < 2) {
     return `<svg viewBox="0 0 180 38" preserveAspectRatio="none"><line x1="0" y1="22" x2="180" y2="22" stroke="#DCE6EE" stroke-width="2" stroke-dasharray="4 3"/></svg>`;
@@ -2149,7 +2112,6 @@ function renderKPIs(){
     const cycles = getRowCycles(r);
     if (isMaqWash(r)) washCycles += cycles;
     else if (isMaqDry(r)) dryCycles += cycles;
-
     const dt = parseDate(r[C.data]);
     if (dt) {
       const key = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
@@ -2162,17 +2124,15 @@ function renderKPIs(){
   const sortedDailyKeys = Object.keys(dailyMap).sort();
   const revSeries = sortedDailyKeys.slice(-14).map(k => dailyMap[k].rev);
 
-  // Card 1: Valor Total Faturado
   document.getElementById('kpi-revenue-val').textContent = fmtBRL(total);
   document.getElementById('spark-revenue-box').innerHTML = buildSparklineSVG(revSeries, '#14A67E', 'gradRevSpark');
 
-  // Comparativo de faturamento com o período anterior equivalente
   const numDays = getFilteredDaysCount() || 1;
   const filterPdv = document.getElementById('filter-pdv').value;
   const datesInFiltered = filtered.map(r => parseDate(r[C.data])).filter(Boolean);
   let prevDeltaHtml = `<span class="exec-delta-up"><i class="fas fa-arrow-trend-up"></i> Receita acumulada no período</span>`;
   if (datesInFiltered.length > 0 && numDays <= 90) {
-    const minD = new Date(Math.min(...datesInFiltered));
+    const minD = new Date(datesInFiltered.reduce((a, d) => d < a ? d : a, datesInFiltered[0]));
     const prevEnd = new Date(minD.getFullYear(), minD.getMonth(), minD.getDate() - 1, 23, 59, 59);
     const prevStart = new Date(prevEnd.getFullYear(), prevEnd.getMonth(), prevEnd.getDate() - (numDays - 1), 0, 0, 0);
     const prevTotal = allRows.reduce((s, r) => {
@@ -2193,7 +2153,6 @@ function renderKPIs(){
   }
   document.getElementById('kpi-revenue-delta').innerHTML = prevDeltaHtml;
 
-  // Card 6 & Card 7: Base Ativa + Mix de Ciclos
   const pdvsAtivos = new Set(); let totalTorres = 0;
   filtered.forEach(r => {
     const pdv = normalizePdvName((r[C.maquina] || '').trim());
@@ -2221,7 +2180,6 @@ function renderKPIs(){
   document.getElementById('mix-bar-dry').style.width = `${dryPct.toFixed(1)}%`;
   document.getElementById('kpi-dry-conversion-pill').textContent = `Taxa de Secagem: ${fmtN(dryConversion, 1)}%`;
 
-  // Header Badge: Dia da Semana
   const daysOfWeek = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
   let weekdayText = "", weekdaySub = "";
   if (dtFrom && dtTo) {
@@ -2230,8 +2188,7 @@ function renderKPIs(){
       weekdayText = daysOfWeek[dtFrom.getDay()];
       weekdaySub = `• ${dtFrom.getDate().toString().padStart(2, '0')}/${(dtFrom.getMonth()+1).toString().padStart(2, '0')}/${dtFrom.getFullYear()}`;
     } else {
-      weekdayText = "Período";
-      weekdaySub = `• ${diffDays + 1} dias`;
+      weekdayText = "Período"; weekdaySub = `• ${diffDays + 1} dias`;
     }
   } else {
     const today = new Date();
@@ -2241,7 +2198,6 @@ function renderKPIs(){
   document.getElementById('kpi-weekday-val').textContent = weekdayText;
   document.getElementById('kpi-weekday-sub').querySelector('span').textContent = weekdaySub;
 
-  // Card 3: Vendas no Período + Barra de Progresso + Ritmo
   let dailyGoal = (filterPdv !== 'all' || filterOpType !== 'all') ? totalMaquinas * 2.56 : 200;
   const periodGoal = Math.round(dailyGoal * numDays);
   const periodSales = filtered.filter(r => !isCredito(r)).length;
@@ -2276,7 +2232,6 @@ function renderKPIs(){
         : `<span class="exec-delta-down">Ritmo ${paceDiff}% abaixo</span><span>da meta do período</span>`)
     : `<span>Acompanhamento de volume</span>`;
 
-  // Card 4: Ciclos Hoje vs. Ontem e vs. Média do Mesmo Dia da Semana
   const todayStr = getTodayStr(), yesterdayStr = getYesterdayStr();
   const matchActiveFilters = (r) => {
     if (filterPdv !== 'all') {
@@ -2304,7 +2259,6 @@ function renderKPIs(){
   document.getElementById('kpi-today-count').textContent = todayCount.toLocaleString('pt-BR');
   document.getElementById('kpi-yesterday-count').textContent = yesterdayCount.toLocaleString('pt-BR');
 
-  // Média das últimas 4 ocorrências do mesmo dia da semana (até o horário atual para comparação justa)
   const curMinutes = now.getHours() * 60 + now.getMinutes();
   const sameDowTotals = {};
   allRows.forEach(r => {
@@ -2315,9 +2269,7 @@ function renderKPIs(){
     if (diffDaysAgo >= 7 && diffDaysAgo <= 35) {
       const hp = (r[C.hora] || '00:00').split(':');
       const rMins = (parseInt(hp[0] || '0', 10) * 60) + parseInt(hp[1] || '0', 10);
-      if (rMins <= curMinutes) {
-        sameDowTotals[r[C.data]] = (sameDowTotals[r[C.data]] || 0) + 1;
-      }
+      if (rMins <= curMinutes) sameDowTotals[r[C.data]] = (sameDowTotals[r[C.data]] || 0) + 1;
     }
   });
   const dowSamples = Object.values(sameDowTotals);
@@ -2331,7 +2283,6 @@ function renderKPIs(){
     document.getElementById('kpi-wow-compare').innerHTML = `<span>Sem histórico recente de ${dowShort}</span>`;
   }
 
-  // Mini barras dos últimos 12 dias na base do card 4
   const last12Days = [];
   for (let i = 11; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
@@ -2345,13 +2296,11 @@ function renderKPIs(){
     return `<div class="exec-mini-bar" style="height:${hPct}%;background:${color}"></div>`;
   }).join('');
 
-  // Card 5: Ticket Médio & RevPAM
   const ticketMedio = totalCycles > 0 ? total / totalCycles : 0;
   const revpam = (totalMaquinas > 0 && numDays > 0) ? (total / totalMaquinas) / numDays : 0;
   document.getElementById('kpi-ticket-val').textContent = fmtBRL(ticketMedio);
   document.getElementById('kpi-revpam-val').textContent = `${fmtBRL(revpam)} / máq / dia`;
 
-  // Card 2: Projeção de Faturamento + Barra de Progresso
   const filterYear = document.getElementById('filter-year').value, filterMonth = document.getElementById('filter-month').value;
   let isPastPeriod = false;
   if (filterYear !== 'all' && parseInt(filterYear, 10) < now.getFullYear()) isPastPeriod = true;
@@ -2383,7 +2332,7 @@ function renderKPIs(){
     document.getElementById('proj-prog-fill').style.width = `${pctRealizadoProj}%`;
   }
 
-  // Card 9: Saúde da Rede (PDVs com giro nas últimas 24h vs PDVs ativos esperados)
+  // Saúde da Rede
   const expectedPdvs = CUSTOS_PDV.filter(c => {
     const nm = c.pdv.toLowerCase();
     if (PDVS_ENCERRADOS_MANUAL.has(nm)) return false;
@@ -2396,13 +2345,8 @@ function renderKPIs(){
   const cutoff24h = now.getTime() - (24 * 3600 * 1000);
   const pdvsWithRecentSale = new Set();
   allRows.forEach(r => {
-    const dt = parseDate(r[C.data]);
-    if (!dt) return;
-    const hp = (r[C.hora] || '00:00').split(':');
-    dt.setHours(parseInt(hp[0] || '0', 10), parseInt(hp[1] || '0', 10), 0);
-    if (dt.getTime() >= cutoff24h) {
-      pdvsWithRecentSale.add(getCanonicalPdvName(r));
-    }
+    const ms = getRowTimestampMs(r);
+    if (ms >= cutoff24h) pdvsWithRecentSale.add(getCanonicalPdvName(r));
   });
 
   const totalExpectedCount = expectedPdvs.length || pdvsAtivos.size;
@@ -2435,79 +2379,296 @@ function renderKPIs(){
 
   document.getElementById('kpi-park-footer').innerHTML = `<span class="status-dot ok"></span><span>${pdvsAtivos.size} PDVs com movimento • Stack médio ${pdvsAtivos.size > 0 ? fmtN(totalTorres / pdvsAtivos.size, 1) : '0,0'}</span>`;
 
-  // Sparkline de eficiência diária para o Card 8
   const effSeries = sortedDailyKeys.slice(-14).map(k => totalMaquinas > 0 ? dailyMap[k].cycles / totalMaquinas : 0);
   document.getElementById('spark-efficiency-box').innerHTML = buildSparklineSVG(effSeries, '#0E2A47', 'gradEffSpark');
 }
 
 function renderInsights(){
-  const byDay={}; filtered.forEach(r=>{ const d=r[C.data]; if(!d) return; if(!byDay[d]) byDay[d]={total:0,count:0,date:parseDate(d)}; byDay[d].total+=toNum(r[C.total]); byDay[d].count++; });
-  const dayArr=Object.entries(byDay); if(!dayArr.length) return; dayArr.sort((a,b)=>b[1].total-a[1].total);
+  const byDay={};
+  const matrix = Array.from({length: 7}, () => Array(24).fill(0));
+  const byHour = Array(24).fill(0);
+
+  filtered.forEach(r=>{
+    const d=r[C.data]; if(!d) return;
+    const dt = parseDate(d); if(!dt) return;
+    const cycles = getRowCycles(r);
+    if(!byDay[d]) byDay[d]={total:0,count:0,date:dt};
+    byDay[d].total += toNum(r[C.total]);
+    byDay[d].count += cycles;
+
+    const h=r[C.hora];
+    if(h){
+      const hr=parseInt(h.split(':')[0], 10);
+      if(!isNaN(hr) && hr >= 0 && hr < 24) {
+        byHour[hr] += cycles;
+        matrix[dt.getDay()][hr] += cycles;
+      }
+    }
+  });
+
+  const dayArr=Object.entries(byDay);
+  if(!dayArr.length) {
+    document.getElementById('strip-best-dow').textContent = '--';
+    document.getElementById('strip-peak-hour').textContent = '--';
+    document.getElementById('strip-quiet-slot').textContent = '--';
+    document.getElementById('strip-best-day').textContent = '--';
+    return;
+  }
+
+  dayArr.sort((a,b)=>b[1].total-a[1].total);
   const busiest=dayArr[0];
-  const now = new Date();
-  const isToday = (d) => d && (d instanceof Date) && !isNaN(d.getTime()) &&
-    d.getDate() === now.getDate() &&
-    d.getMonth() === now.getMonth() &&
-    d.getFullYear() === now.getFullYear();
-  const quietestCandidates = dayArr.filter(([_, item]) => !isToday(item.date));
-  const quietest = quietestCandidates.length > 0 ? quietestCandidates[quietestCandidates.length - 1] : null;
-  const bDate=busiest[1].date, qDate=quietest ? quietest[1].date : null, WEEKDAYS_PT = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
-  document.getElementById('kpi-busiest-day-val').textContent=bDate?`${String(bDate.getDate()).padStart(2,'0')}/${String(bDate.getMonth()+1).padStart(2,'0')} - ${WEEKDAYS_PT[bDate.getDay()]}`:'--';
-  document.getElementById('kpi-busiest-day-sub').textContent=`${fmtBRL(busiest[1].total)} · ${busiest[1].count} transações`;
-  document.getElementById('kpi-quietest-day-val').textContent=qDate?`${String(qDate.getDate()).padStart(2,'0')}/${String(qDate.getMonth()+1).padStart(2,'0')} - ${WEEKDAYS_PT[qDate.getDay()]}`:'--';
-  document.getElementById('kpi-quietest-day-sub').textContent=quietest?`${fmtBRL(quietest[1].total)} · ${quietest[1].count} transações`:'--';
+  const bDate=busiest[1].date;
+  const WEEKDAYS_FULL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
-  const byHour=Array(24).fill(0); filtered.forEach(r=>{ const h=r[C.hora]; if(h){ const hr=parseInt(h.split(':')[0]); if(!isNaN(hr)) byHour[hr]++; }});
-  const maxHr=Math.max(...byHour), minHr=Math.min(...byHour.filter(v=>v>0)), bHr=byHour.indexOf(maxHr), qHr=byHour.findIndex(v=>v===minHr);
-  document.getElementById('kpi-busiest-hour-val').textContent=`${String(bHr).padStart(2,'0')}h`; document.getElementById('kpi-busiest-hour-sub').textContent=`${maxHr} transações neste horário`;
-  document.getElementById('kpi-quietest-hour-val').textContent=`${String(qHr).padStart(2,'0')}h`; document.getElementById('kpi-quietest-hour-sub').textContent=`${minHr} transações neste horário`;
+  const dowTotal=Array(7).fill(0), dowCount=Array(7).fill(0);
+  Object.values(byDay).forEach(d=>{ const dow=d.date.getDay(); dowTotal[dow]+=d.total; dowCount[dow]++; });
+  const dowAvg=dowTotal.map((t,i)=>dowCount[i]?t/dowCount[i]:0);
+  const bestDow=dowAvg.indexOf(Math.max(...dowAvg));
 
-  const dowTotal=Array(7).fill(0), dowCount=Array(7).fill(0); Object.values(byDay).forEach(d=>{ const dow=d.date.getDay(); dowTotal[dow]+=d.total; dowCount[dow]++; });
-  const dowAvg=dowTotal.map((t,i)=>dowCount[i]?t/dowCount[i]:0), bestDow=dowAvg.indexOf(Math.max(...dowAvg)), worstDow=dowAvg.indexOf(Math.min(...dowAvg.filter(v=>v>0)));
-  document.getElementById('kpi-best-dow-val').textContent=DOW[bestDow]; document.getElementById('kpi-best-dow-sub').textContent=`Média ${fmtBRL(dowAvg[bestDow])}`;
-  document.getElementById('kpi-worst-dow-val').textContent=DOW[worstDow]; document.getElementById('kpi-worst-dow-sub').textContent=`Média ${fmtBRL(dowAvg[worstDow])}`;
+  const maxHr=Math.max(...byHour);
+  const bHr=byHour.indexOf(maxHr);
+
+  let quietDow = 2, quietHr = 15, quietVal = Infinity;
+  for (let d = 0; d < 7; d++) {
+    for (let h = 8; h <= 21; h++) {
+      if (matrix[d][h] < quietVal) { quietVal = matrix[d][h]; quietDow = d; quietHr = h; }
+    }
+  }
+
+  document.getElementById('strip-best-dow').textContent = `${WEEKDAYS_FULL[bestDow]} (média ${fmtBRL(dowAvg[bestDow])})`;
+  document.getElementById('strip-peak-hour').textContent = `${String(bHr).padStart(2,'0')}h (${maxHr} ciclos)`;
+  document.getElementById('strip-quiet-slot').textContent = `${WEEKDAYS_FULL[quietDow]} às ${String(quietHr).padStart(2,'0')}h (${quietVal} ciclos)`;
+  document.getElementById('strip-best-day').textContent = bDate ? `${String(bDate.getDate()).padStart(2,'0')}/${String(bDate.getMonth()+1).padStart(2,'0')} (${fmtBRL(busiest[1].total)})` : '--';
+}
+
+function renderHeatmap() {
+  const container = document.getElementById('heatmap-container');
+  if (!container) return;
+
+  const dowOrder = [1, 2, 3, 4, 5, 6, 0];
+  const dowNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  const hours = Array.from({length: 19}, (_, i) => i + 5);
+
+  const matrix = Array.from({length: 7}, () => Array(24).fill(0));
+  let maxVal = 0;
+  filtered.forEach(r => {
+    const dt = parseDate(r[C.data]);
+    if (!dt) return;
+    const hp = (r[C.hora] || '').split(':');
+    const hr = parseInt(hp[0], 10);
+    if (!isNaN(hr) && hr >= 0 && hr < 24) {
+      const c = getRowCycles(r);
+      matrix[dt.getDay()][hr] += c;
+      if (matrix[dt.getDay()][hr] > maxVal) maxVal = matrix[dt.getDay()][hr];
+    }
+  });
+
+  const getCellStyle = (val) => {
+    if (val === 0 || maxVal === 0) return 'background:#F2F7FA;color:#94A3B8;';
+    const ratio = val / maxVal;
+    if (ratio < 0.25) return 'background:#CBEBF3;color:#0E2A47;';
+    if (ratio < 0.50) return 'background:#63CCE3;color:#0E2A47;';
+    if (ratio < 0.78) return 'background:#1AAFD0;color:#fff;';
+    return 'background:#0E2A47;color:#fff;';
+  };
+
+  let html = `<table class="heatmap-table"><thead><tr><th class="hm-dow-col">Dia</th>`;
+  hours.forEach(h => { html += `<th>${String(h).padStart(2,'0')}h</th>`; });
+  html += `</tr></thead><tbody>`;
+
+  dowOrder.forEach(dIdx => {
+    html += `<tr><th class="hm-dow-col">${dowNames[dIdx]}</th>`;
+    hours.forEach(h => {
+      const v = matrix[dIdx][h];
+      html += `<td><div class="hm-cell" style="${getCellStyle(v)};line-height:28px" title="${dowNames[dIdx]} ${String(h).padStart(2,'0')}h: ${v} ciclos">${v > 0 ? v : ''}</div></td>`;
+    });
+    html += `</tr>`;
+  });
+  html += `</tbody></table>`;
+  container.innerHTML = html;
 }
 
 function renderChartCycles(){
-  const byDay={}; filtered.forEach(r=>{ const d=r[C.data]; if(!d) return; if(!byDay[d]) byDay[d]={wash:0,dry:0}; const cycles = getRowCycles(r); if(isMaqWash(r)) byDay[d].wash += cycles; else byDay[d].dry += cycles; });
-  const days=Object.keys(byDay).sort((a,b)=>parseDate(a)-parseDate(b)), washData=days.map(d=>byDay[d].wash), dryData=days.map(d=>byDay[d].dry), labels=days.map(d=>{const p=parseDate(d);return p?`${String(p.getDate()).padStart(2,'0')}/${String(p.getMonth()+1).padStart(2,'0')}`:d;});
-  document.getElementById('average-cycles-badge').textContent=`Média: ${((washData.reduce((s,v)=>s+v,0)+dryData.reduce((s,v)=>s+v,0))/getFilteredDaysCount()).toFixed(1)} ciclos/dia`;
+  const byDay={};
+  filtered.forEach(r=>{
+    const d=r[C.data]; if(!d) return;
+    if(!byDay[d]) byDay[d]={wash:0,dry:0};
+    const cycles = getRowCycles(r);
+    if(isMaqWash(r)) byDay[d].wash += cycles; else byDay[d].dry += cycles;
+  });
 
-  const opts={ series:[{name:'Lavagem',data:washData},{name:'Secagem',data:dryData}], chart:{type:'bar',stacked:true,height:260,toolbar:{show:false},background:'transparent'}, colors:['#1AAFD0','#0E2A47'], xaxis:{categories:labels,labels:{style:{colors:'#64748b',fontSize:'11px'},rotate:-45}}, yaxis:{labels:{style:{colors:'#64748b',fontSize:'11px'}}}, grid:{borderColor:'#e8edf5',strokeDashArray:4}, legend:{labels:{colors:'#475569'},fontSize:'12px'}, plotOptions:{bar:{borderRadius:3,columnWidth:'65%'}}, dataLabels:{enabled:false} };
-  if(chartCycles) chartCycles.updateOptions(opts); else{ chartCycles=new ApexCharts(document.getElementById('chart-cycles-daily'),opts); chartCycles.render(); }
+  const rainMap = {};
+  if (weatherData && weatherData.daily && weatherData.daily.time) {
+    weatherData.daily.time.forEach((isoDate, idx) => {
+      rainMap[isoDate] = weatherData.daily.rain_sum ? (weatherData.daily.rain_sum[idx] || 0) : 0;
+    });
+  }
+
+  const days = Object.keys(byDay).sort((a,b)=>parseDate(a)-parseDate(b));
+  const washData = days.map(d=>byDay[d].wash);
+  const dryData = days.map(d=>byDay[d].dry);
+  const totalsData = days.map((_, i) => washData[i] + dryData[i]);
+
+  const movingAvg7 = totalsData.map((_, idx) => {
+    const start = Math.max(0, idx - 6);
+    const slice = totalsData.slice(start, idx + 1);
+    const avg = slice.reduce((a, b) => a + b, 0) / slice.length;
+    return parseFloat(avg.toFixed(1));
+  });
+
+  const labels = days.map(d => {
+    const p = parseDate(d);
+    if (!p) return d;
+    const iso = `${p.getFullYear()}-${String(p.getMonth()+1).padStart(2,'0')}-${String(p.getDate()).padStart(2,'0')}`;
+    const rain = rainMap[iso] || 0;
+    const base = `${String(p.getDate()).padStart(2,'0')}/${String(p.getMonth()+1).padStart(2,'0')}`;
+    return rain >= 2 ? `${base} 🌧️` : base;
+  });
+
+  document.getElementById('average-cycles-badge').textContent = `Média: ${((washData.reduce((s,v)=>s+v,0)+dryData.reduce((s,v)=>s+v,0))/getFilteredDaysCount()).toFixed(1)} ciclos/dia`;
+
+  const opts = {
+    series: [
+      { name: 'Lavagem', type: 'column', data: washData },
+      { name: 'Secagem', type: 'column', data: dryData },
+      { name: 'Média Móvel 7d', type: 'line', data: movingAvg7 }
+    ],
+    chart: { type: 'line', stacked: true, height: 275, toolbar: { show: false }, background: 'transparent' },
+    colors: ['#1AAFD0', '#0E2A47', '#E9A23B'],
+    stroke: { width: [0, 0, 3], curve: 'smooth' },
+    xaxis: { categories: labels, labels: { style: { colors: '#64748b', fontSize: '11px' }, rotate: -45 } },
+    yaxis: { labels: { style: { colors: '#64748b', fontSize: '11px' } } },
+    grid: { borderColor: '#e8edf5', strokeDashArray: 4 },
+    legend: { labels: { colors: '#475569' }, fontSize: '12px' },
+    plotOptions: { bar: { borderRadius: 3, columnWidth: '62%' } },
+    dataLabels: { enabled: false },
+    tooltip: {
+      shared: true,
+      intersect: false,
+      y: {
+        formatter: function (val, { seriesIndex }) {
+          if (seriesIndex === 2) return `${val} ciclos/dia (MM7)`;
+          return `${val} ciclos`;
+        }
+      }
+    }
+  };
+  if (chartCycles) { chartCycles.destroy(); }
+  chartCycles = new ApexCharts(document.getElementById('chart-cycles-daily'), opts);
+  chartCycles.render();
 }
 
-function renderChartPeak(){
-  const byHour=Array(24).fill(0); filtered.forEach(r=>{ const h=r[C.hora]; if(h){ const hr=parseInt(h.split(':')[0]); if(!isNaN(hr)) byHour[hr]++; }});
-  const opts={ series:[{name:'Transações',data:byHour}], chart:{type:'bar',height:240,toolbar:{show:false},background:'transparent'}, colors:['#9FD9E8'], xaxis:{categories:Array.from({length:24},(_,i)=>`${String(i).padStart(2,'0')}h`),labels:{style:{colors:'#64748b',fontSize:'10px'}}}, grid:{borderColor:'#e8edf5',strokeDashArray:4}, plotOptions:{bar:{borderRadius:3,columnWidth:'70%',colors:{ranges:[{from:Math.max(...byHour),to:Math.max(...byHour),color:'#0E2A47'}]}}}, dataLabels:{enabled:false} };
-  if(chartPeak) chartPeak.updateOptions(opts); else{ chartPeak=new ApexCharts(document.getElementById('chart-peak-times'),opts); chartPeak.render(); }
+function setRankMode(mode) {
+  rankMode = mode;
+  document.querySelectorAll('#rank-mode-tabs .rank-tab-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+  renderPdvList();
 }
 
-function renderChartPayment(){
-  const byTipo={}; filtered.forEach(r=>{ const t=r[C.tipo]||'Outro'; byTipo[t]=(byTipo[t]||0)+1; });
-  const labels=Object.keys(byTipo), COLORS_TIPO={Debit:'#2563eb',Credit:'#8b5cf6',Pix:'#f59e0b',Outro:'#64748b'}, colors=labels.map(l=>COLORS_TIPO[l]||'#64748b');
-  const opts={ series:Object.values(byTipo),labels, chart:{type:'donut',height:200,background:'transparent',toolbar:{show:false}}, colors, legend:{show:false}, dataLabels:{enabled:false}, plotOptions:{pie:{donut:{size:'65%',labels:{show:true,total:{show:true,label:'Total',formatter:()=>filtered.length.toLocaleString('pt-BR')}}}}} };
-  const chartEl = document.getElementById('chart-payment-methods');
-  if (chartEl) { if(chartPayment) chartPayment.updateOptions(opts); else{ chartPayment=new ApexCharts(chartEl,opts); chartPayment.render(); } }
+function togglePdvFromRanking(pdvName) {
+  const selPdv = document.getElementById('filter-pdv');
+  if (!selPdv) return;
+  if (selPdv.value === pdvName) {
+    selPdv.value = 'all';
+  } else {
+    if (!Array.from(selPdv.options).find(o => o.value === pdvName)) {
+      const opt = document.createElement('option');
+      opt.value = pdvName; opt.textContent = pdvName;
+      selPdv.appendChild(opt);
+    }
+    selPdv.value = pdvName;
+  }
+  applyFilter();
 }
 
 function renderPdvList(){
   const pdvs = {};
+  const numDays = getFilteredDaysCount() || 1;
+  const activePdvFilter = document.getElementById('filter-pdv').value;
+
   filtered.forEach(r => {
-    let maquina = (r[C.maquina] || '').trim(); const cycles = getRowCycles(r);
-    if (/^\d+$/.test(maquina) && !(maquina.length === 4 && maquina.startsWith('0'))) maquina = (r[0] || 'Desconhecido').trim();
-    if (!maquina) maquina = 'Desconhecido';
-    if (!pdvs[maquina]) pdvs[maquina] = { name: maquina, revenue: 0, wash: 0, dry: 0, totalCycles: 0 };
+    const maquina = getCanonicalPdvName(r);
+    const cycles = getRowCycles(r);
+    if (!pdvs[maquina]) {
+      const custo = findCustoPDV(maquina);
+      const maqs = custo ? custo.stack * 2 : 2;
+      pdvs[maquina] = { name: maquina, revenue: 0, wash: 0, dry: 0, totalCycles: 0, maquinas: maqs, prevRev: 0 };
+    }
     pdvs[maquina].revenue += toNum(r[C.total]);
-    if (isMaqWash(r)) { pdvs[maquina].wash += cycles; pdvs[maquina].totalCycles += cycles; } 
+    if (isMaqWash(r)) { pdvs[maquina].wash += cycles; pdvs[maquina].totalCycles += cycles; }
     else if (isMaqDry(r)) { pdvs[maquina].dry += cycles; pdvs[maquina].totalCycles += cycles; }
   });
-  const ranked = Object.values(pdvs).sort((a, b) => b.revenue - a.revenue), maxRevenue = ranked.length > 0 ? ranked[0].revenue : 1, container = document.getElementById('pdv-revenue-list');
+
+  const datesInFiltered = filtered.map(r => parseDate(r[C.data])).filter(Boolean);
+  if (datesInFiltered.length > 0 && numDays <= 90) {
+    const minD = new Date(datesInFiltered.reduce((a, d) => d < a ? d : a, datesInFiltered[0]));
+    const prevEnd = new Date(minD.getFullYear(), minD.getMonth(), minD.getDate() - 1, 23, 59, 59);
+    const prevStart = new Date(prevEnd.getFullYear(), prevEnd.getMonth(), prevEnd.getDate() - (numDays - 1), 0, 0, 0);
+    allRows.forEach(r => {
+      const d = parseDate(r[C.data]);
+      if (!d || d < prevStart || d > prevEnd) return;
+      if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return;
+      const nome = getCanonicalPdvName(r);
+      if (pdvs[nome]) pdvs[nome].prevRev += toNum(r[C.total]);
+    });
+  }
+
+  const list = Object.values(pdvs).map(item => {
+    item.eff = (item.totalCycles / item.maquinas) / numDays;
+    item.deltaPct = item.prevRev > 0 ? ((item.revenue - item.prevRev) / item.prevRev) * 100 : null;
+    return item;
+  });
+
+  if (rankMode === 'revenue') list.sort((a, b) => b.revenue - a.revenue);
+  else if (rankMode === 'efficiency') list.sort((a, b) => b.eff - a.eff);
+  else if (rankMode === 'delta') list.sort((a, b) => (b.deltaPct ?? -999) - (a.deltaPct ?? -999));
+
+  const container = document.getElementById('pdv-revenue-list');
   if (!container) return;
-  if (ranked.length === 0) { container.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 20px;">Nenhum dado encontrado</div>'; return; }
-  container.innerHTML = ranked.map((item, index) => {
-    const pct = maxRevenue > 0 ? (item.revenue / maxRevenue) * 100 : 0;
-    return `<div class="pdv-ranking-item"><div class="pdv-ranking-header"><span class="pdv-ranking-name">#${index + 1} ${item.name}</span><span class="pdv-ranking-val">${fmtBRL(item.revenue)}</span></div><div class="pdv-ranking-sub"><span>${item.totalCycles} ciclos (${item.wash} lav / ${item.dry} sec)</span><span>${fmtN(pct, 0)}% do top</span></div><div class="pdv-ranking-bar-bg"><div class="pdv-ranking-bar-fill" style="width: ${pct}%"></div></div></div>`;
+  if (list.length === 0) {
+    container.innerHTML = '<div style="text-align: center; color: var(--slate); font-size: 12px; padding: 20px;">Nenhum dado encontrado</div>';
+    return;
+  }
+
+  const maxMetric = rankMode === 'revenue'
+    ? Math.max(...list.map(x => x.revenue), 1)
+    : rankMode === 'efficiency'
+      ? Math.max(...list.map(x => x.eff), 1)
+      : Math.max(...list.map(x => Math.abs(x.deltaPct || 0)), 1);
+
+  container.innerHTML = list.map((item, index) => {
+    let metricDisplay = '', barPct = 0, valClass = 'pdv-ranking-val';
+    if (rankMode === 'revenue') {
+      metricDisplay = fmtBRL(item.revenue);
+      barPct = (item.revenue / maxMetric) * 100;
+    } else if (rankMode === 'efficiency') {
+      metricDisplay = `${fmtN(item.eff, 1)} cic/máq/d`;
+      barPct = (item.eff / maxMetric) * 100;
+    } else {
+      if (item.deltaPct === null) { metricDisplay = 'Novo / s/ base'; barPct = 0; }
+      else {
+        metricDisplay = `${item.deltaPct >= 0 ? '+' : ''}${fmtN(item.deltaPct, 1)}%`;
+        barPct = Math.min(100, (Math.abs(item.deltaPct) / maxMetric) * 100);
+        if (item.deltaPct < 0) valClass += ' neg';
+      }
+    }
+    const isSel = activePdvFilter === item.name;
+    const safeName = item.name.replace(/'/g, "\\'");
+    return `
+      <div class="pdv-ranking-item ${isSel ? 'selected-pdv' : ''}" onclick="togglePdvFromRanking('${safeName}')" title="Clique para filtrar este PDV">
+        <div class="pdv-ranking-header">
+          <span class="pdv-ranking-name">#${index + 1} ${item.name}</span>
+          <span class="${valClass}">${metricDisplay}</span>
+        </div>
+        <div class="pdv-ranking-sub">
+          <span>${item.totalCycles} ciclos (${item.wash} lav / ${item.dry} sec)</span>
+          <span>${isSel ? '✓ Filtrado (clique p/ limpar)' : `${fmtN(item.eff, 1)}/máq/dia`}</span>
+        </div>
+        <div class="pdv-ranking-bar-bg">
+          <div class="pdv-ranking-bar-fill" style="width:${barPct.toFixed(1)}%;background:${rankMode === 'delta' && (item.deltaPct||0) < 0 ? '#E0564A' : 'var(--aqua)'}"></div>
+        </div>
+      </div>`;
   }).join('');
 }
 
@@ -2516,8 +2677,26 @@ function getCanonicalPdvName(r) {
   return custoObj ? custoObj.pdv : (maqNorm || 'Desconhecido');
 }
 
+function setTableChip(mode) {
+  tableChipMode = mode;
+  document.querySelectorAll('#table-quick-chips .tbl-chip').forEach(b => {
+    b.classList.toggle('active', b.dataset.chip === mode);
+  });
+  renderTable();
+}
+
 function renderTable(){
-  tableRows=[...filtered];
+  tableRows = filtered.filter(r => {
+    if (tableChipMode === 'combo') return comboRowSet.has(r);
+    if (tableChipMode === 'credito') return isCredito(r);
+    if (tableChipMode === 'pix') return (r[C.tipo] || '').toLowerCase() === 'pix';
+    if (tableChipMode === 'cartao') {
+      const t = (r[C.tipo] || '').toLowerCase();
+      return t === 'debit' || t === 'credit' || t.includes('déb') || t.includes('créd');
+    }
+    return true;
+  });
+
   if(tableSearch){
     const q=tableSearch.toLowerCase();
     tableRows=tableRows.filter(r=>{
@@ -2543,27 +2722,35 @@ function renderTable(){
 function paintTable(){
   const total=tableRows.length, pages=Math.ceil(total/TABLE_PS)||1;
   if(tablePage>=pages) tablePage=pages-1;
+  if(tablePage<0) tablePage=0;
   const pageRows=tableRows.slice(tablePage*TABLE_PS,(tablePage+1)*TABLE_PS), hasYouGo = filtered.some(r => getCanonicalPdvName(r).toLowerCase().includes('you go')), colDisplay = hasYouGo ? '' : 'none';
   document.getElementById('th-morador').style.display = colDisplay; document.getElementById('th-apartamento').style.display = colDisplay; document.getElementById('th-torre').style.display = colDisplay;
 
   document.getElementById('tbody-transactions').innerHTML=pageRows.map(r=>{
-    const torre = r[C.torre] || '', torreTd = torre ? `<span style="font-size:11px;font-weight:700;color:#8b5cf6;background:rgba(139,92,246,.1);padding:2px 8px;border-radius:8px;display:inline-block;">${torre}</span>` : '<span style="color:var(--text-muted);font-size:11px;">–</span>';
+    const torre = r[C.torre] || '', torreTd = torre ? `<span style="font-size:11px;font-weight:700;color:#8b5cf6;background:rgba(139,92,246,.1);padding:2px 8px;border-radius:8px;display:inline-block;">${torre}</span>` : '<span style="color:var(--slate);font-size:11px;">–</span>';
     let moradorHtml = '', aptHtml = '', torreHtml = '';
     if (hasYouGo) {
       const { name, apt } = parseUserAndApt(r[C.usuario]||'', r[C.nsu]||'');
-      moradorHtml = `<td>${(name && name !== '–') ? `<span style="font-weight:600;color:var(--text);font-size:12px;">${name}</span>` : '<span style="color:var(--text-muted);font-size:11px;">–</span>'}</td>`;
-      aptHtml = `<td>${(apt && apt !== '–') ? `<span style="background:rgba(245,158,11,0.15);color:#d97706;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;display:inline-block;">${apt}</span>` : '<span style="color:var(--text-muted);font-size:11px;">–</span>'}</td>`;
+      moradorHtml = `<td>${(name && name !== '–') ? `<span style="font-weight:600;color:var(--ink);font-size:12px;">${name}</span>` : '<span style="color:var(--slate);font-size:11px;">–</span>'}</td>`;
+      aptHtml = `<td>${(apt && apt !== '–') ? `<span style="background:rgba(245,158,11,0.15);color:#d97706;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;display:inline-block;">${apt}</span>` : '<span style="color:var(--slate);font-size:11px;">–</span>'}</td>`;
       torreHtml = `<td>${torreTd}</td>`;
     }
-    return `<tr><td>${fmtDate(r[C.data])} ${r[C.hora]||''}</td><td style="font-weight: 700; color: var(--text);">${getCanonicalPdvName(r)}</td><td>${isMaqWash(r)?'<span class="badge badge-wash">🫧 Lavagem</span>':'<span class="badge badge-dry">💨 Secagem</span>'}</td>${moradorHtml}${aptHtml}<td>${isCredito(r)?'<span class="badge badge-credito">🎁 Crédito concedido</span>':r[C.tipo]&&r[C.tipo].toLowerCase()==='pix'?'<span class="badge badge-pix">PIX</span>':r[C.tipo]&&r[C.tipo].toLowerCase()==='credit'?'<span class="badge badge-credit">Crédito</span>':'<span class="badge badge-debit">Débito</span>'}</td><td>${r[C.bandeira]||(r[C.tipo]==='Pix'?'PIX':'–')}</td><td class="td-mono">${r[C.total]?fmtBRL(toNum(r[C.total])):'–'}</td>${torreHtml}</tr>`;
+    const comboBadge = comboRowSet.has(r) ? `<span class="badge badge-combo">🔗 Combo Lav+Sec</span>` : '';
+    const maqBadge = isMaqWash(r) ? '<span class="badge badge-wash">🫧 Lavagem</span>' : '<span class="badge badge-dry">💨 Secagem</span>';
+    return `<tr><td>${fmtDate(r[C.data])} ${r[C.hora]||''}</td><td style="font-weight:700;color:var(--ink);">${getCanonicalPdvName(r)}</td><td>${maqBadge}${comboBadge}</td>${moradorHtml}${aptHtml}<td>${isCredito(r)?'<span class="badge badge-credito">🎁 Crédito concedido</span>':r[C.tipo]&&r[C.tipo].toLowerCase()==='pix'?'<span class="badge badge-pix">PIX</span>':r[C.tipo]&&r[C.tipo].toLowerCase()==='credit'?'<span class="badge badge-credit">Crédito</span>':'<span class="badge badge-debit">Débito</span>'}</td><td>${r[C.bandeira]||(r[C.tipo]==='Pix'?'PIX':'–')}</td><td class="td-mono">${r[C.total]?fmtBRL(toNum(r[C.total])):'–'}</td>${torreHtml}</tr>`;
   }).join('');
 
-  document.getElementById('pg-info').textContent=`Exibindo ${tablePage*TABLE_PS+1}–${Math.min((tablePage+1)*TABLE_PS,total)} de ${total} transações`;
-  let pgHtml=`<button class="pg-btn" onclick="goPage(${tablePage-1})" ${tablePage===0?'disabled':''}>‹</button>`;
-  for(let i=0;i<Math.min(pages,7);i++) pgHtml+=`<button class="pg-btn ${i===tablePage?'active':''}" onclick="goPage(${i})">${i+1}</button>`;
-  if(pages>7) pgHtml+=`<button class="pg-btn" disabled>…</button>`;
-  pgHtml+=`<button class="pg-btn" onclick="goPage(${tablePage+1})" ${tablePage>=pages-1?'disabled':''}>›</button>`;
-  document.getElementById('pg-btns').innerHTML=pgHtml;
+  document.getElementById('pg-info').textContent = total === 0
+    ? 'Nenhuma transação encontrada'
+    : `Exibindo ${tablePage*TABLE_PS+1}–${Math.min((tablePage+1)*TABLE_PS,total)} de ${total.toLocaleString('pt-BR')} transações`;
+
+  document.getElementById('pg-btns').innerHTML = `
+    <button class="pg-btn" onclick="goPage(0)" ${tablePage===0?'disabled':''} title="Primeira página">«</button>
+    <button class="pg-btn" onclick="goPage(${tablePage-1})" ${tablePage===0?'disabled':''}>‹ Anterior</button>
+    <span class="pg-page-indicator">Página ${tablePage+1} de ${pages}</span>
+    <button class="pg-btn" onclick="goPage(${tablePage+1})" ${tablePage>=pages-1?'disabled':''}>Próxima ›</button>
+    <button class="pg-btn" onclick="goPage(${pages-1})" ${tablePage>=pages-1?'disabled':''} title="Última página">»</button>
+  `;
 }
 
 function goPage(p){ const pages=Math.ceil(tableRows.length/TABLE_PS)||1; if(p>=0&&p<pages) { tablePage=p; paintTable(); } }
@@ -2652,6 +2839,7 @@ function updateLastUpdateBadge(rows = null, geradoEm = null) {
     }
   }
 
+  // Prioriza a maior data entre o status gerado e as transações reais encontradas
   let finalDt = statusDt;
   if (!finalDt || (maxTxDt && maxTxDt > finalDt)) {
     finalDt = maxTxDt;
@@ -2702,14 +2890,22 @@ function initFlatpickr() {
   fpStart = flatpickr("#date-start", cfg); fpEnd = flatpickr("#date-end", cfg); fpStart.clear(false); fpEnd.clear(false); document.getElementById('date-start').value = ''; document.getElementById('date-end').value = '';
 }
 
+
 document.addEventListener('DOMContentLoaded', () => {
   initFlatpickr();
   document.getElementById('btn-sync-api').addEventListener('click', syncVmpayAPI);
   document.getElementById('filter-year').onchange = () => { clearDateInputs(); applyFilter(); };
   document.getElementById('filter-month').onchange = () => { clearDateInputs(); applyFilter(); };
-  document.getElementById('filter-nucleo').onchange = () => { syncBotaoGPA(); applyFilter(); };
+  document.getElementById('filter-nucleo').onchange = () => { syncSegmentButtons(); applyFilter(); };
   document.getElementById('filter-pdv').onchange = () => applyFilter();
-  document.getElementById('date-start').onchange = document.getElementById('date-end').onchange = function() { document.querySelectorAll('.btn-range').forEach(b=>b.classList.remove('active')); dtFrom = parseInputDate(document.getElementById('date-start').value, false); dtTo = parseInputDate(document.getElementById('date-end').value, true); document.getElementById('filter-year').value='all'; document.getElementById('filter-month').value='all'; applyFilter(); };
+  document.getElementById('date-start').onchange = document.getElementById('date-end').onchange = function() {
+    document.querySelectorAll('.btn-range').forEach(b=>b.classList.remove('active'));
+    dtFrom = parseInputDate(document.getElementById('date-start').value, false);
+    dtTo = parseInputDate(document.getElementById('date-end').value, true);
+    document.getElementById('filter-year').value='all';
+    document.getElementById('filter-month').value='all';
+    applyFilter();
+  };
   document.getElementById('loader').classList.remove('hidden');
   loadData(); setInterval(loadData, 15*60*1000);
 });
@@ -2805,8 +3001,7 @@ function filterOpTab(btn, tipo) {
   document.querySelectorAll('.op-tab').forEach(b => b.classList.remove('active','rua','condo'));
   btn.classList.add('active'); if (tipo === 'RUA') btn.classList.add('rua'); else if (tipo === 'CONDO') btn.classList.add('condo'); else btn.classList.add('rua');
   opModalTipoAtivo = tipo; filterOpType = tipo === 'TODOS' ? 'all' : tipo;
-  const btnTrigger = document.getElementById('btn-op-type-filter');
-  if (btnTrigger) btnTrigger.innerHTML = tipo === 'TODOS' ? `<i class="fas fa-building"></i> Tipo de Operação <i class="fas fa-chevron-down" style="font-size:10px"></i>` : tipo === 'RUA' ? `<i class="fas fa-store"></i> Op: Rua <i class="fas fa-chevron-down" style="font-size:10px"></i>` : `<i class="fas fa-building"></i> Op: Condo <i class="fas fa-chevron-down" style="font-size:10px"></i>`;
+  syncSegmentButtons();
   buildOpModal(tipo); applyFilter();
 }
 function buildOpModal(tipo) {
@@ -3037,18 +3232,18 @@ function renderDetalhe() {
     titulo.innerHTML = '<i class="fas fa-clock" style="color:#1AAFD0"></i> Uso por horário';
     const n = Array(24).fill(0), rec = Array(24).fill(0), pdv = Array.from({ length: 24 }, () => ({}));
     filtered.forEach(r => { const h = parseInt((r[C.hora] || '').split(':')[0], 10); if (isNaN(h) || h < 0 || h > 23) return;
-      n[h]++; rec[h] += toNum(r[C.total]); const p = getCanonicalPdvName(r); pdv[h][p] = (pdv[h][p] || 0) + 1; });
+      const cy = getRowCycles(r); n[h] += cy; rec[h] += toNum(r[C.total]); const p = getCanonicalPdvName(r); pdv[h][p] = (pdv[h][p] || 0) + cy; });
     _abasDrill([['desc', 'Mais movimentados'], ['asc', 'Menos movimentados'], ['hora', 'Por horário']]);
     const tot = n.reduce((a, b) => a + b, 0), max = Math.max(1, ...n);
     let horas = [...Array(24).keys()];
     if (_drillAba !== 'hora') horas = horas.filter(h => n[h] > 0).sort((a, b) => _drillAba === 'asc' ? n[a] - n[b] : n[b] - n[a]);
     const pico = n.indexOf(max);
-    resumo.innerHTML = chip(tot.toLocaleString('pt-BR'), 'transações') + chip(`${String(pico).padStart(2, '0')}h`, 'horário de pico') + chip(n.filter(v => v === 0).length, 'horas sem uso');
-    html = `<div class="drill-row cab"><span></span><span>Horário</span><span class="drill-num">Transações</span><span class="drill-num">% do total</span><span class="drill-num">PDV que mais usa</span></div>` +
+    resumo.innerHTML = chip(tot.toLocaleString('pt-BR'), 'ciclos') + chip(`${String(pico).padStart(2, '0')}h`, 'horário de pico') + chip(n.filter(v => v === 0).length, 'horas sem uso');
+    html = `<div class="drill-row cab"><span></span><span>Horário</span><span class="drill-num">Ciclos</span><span class="drill-num">% do total</span><span class="drill-num">PDV que mais usa</span></div>` +
       horas.map(h => { const top = Object.entries(pdv[h]).sort((a, b) => b[1] - a[1])[0];
         return _linhaInfo(`${String(h).padStart(2, '0')}h – ${String(h).padStart(2, '0')}h59`, n[h] === 0 ? 'off' : n[h] >= max * 0.6 ? '' : n[h] >= max * 0.25 ? 'warn' : 'danger',
           [`${n[h].toLocaleString('pt-BR')}${_barra(n[h], max)}<span class="drill-sub">${fmtBRL(rec[h])}</span>`, tot ? fmtN(n[h] / tot * 100, 1) + '%' : '—',
-           top ? `<span style="font-family:var(--font-body,inherit);font-size:12px">${top[0]}</span><span class="drill-sub">${top[1]} transações</span>` : '—']); }).join('');
+           top ? `<span style="font-family:var(--font-body,inherit);font-size:12px">${top[0]}</span><span class="drill-sub">${top[1]} ciclos</span>` : '—']); }).join('');
   }
   else if (t === 'semana') {
     titulo.innerHTML = '<i class="fas fa-calendar-week" style="color:#0E2A47"></i> Desempenho por dia da semana';
@@ -3079,8 +3274,9 @@ function selectPdvFromModal(pdvName) {
 let currentPage = 'dashboard';
 
 // ══════════════════════════════════════════════════════
-// PÁGINA TENDÊNCIAS
+// PÁGINA TENDÊNCIAS (LÓGICA CORRIGIDA COM ALERTA YOY)
 // ══════════════════════════════════════════════════════
+// PDVs encerrados manualmente (forçado independente dos dados)
 const PDVS_ENCERRADOS_MANUAL = new Set([
   '32# extra sonho do gaucho',
   '39# timbirás - gna',
@@ -3116,6 +3312,7 @@ function renderTrends() {
     const avg2025 = m2025.length > 0 ? val2025 / m2025.length : 0, avg2026 = m2026Closed.length > 0 ? val2026 / m2026Closed.length : 0;
     const yoy = avg2025 > 0 ? ((avg2026 - avg2025) / avg2025 * 100) : (avg2026 > 0 ? 100 : 0);
 
+    // Média mensal de ciclos (todos os ciclos / número de meses com dados)
     const allMonthsWithData = Object.values(months).filter(d => d.count > 0);
     const numMonths = Math.max(allMonthsWithData.length, 1);
     const avgCiclosMes = totalCount / numMonths;
@@ -3125,6 +3322,7 @@ function renderTrends() {
     const ticket = totalCount > 0 ? totalVal / totalCount : 0;
     const spark = closedMonths.slice(-12).map(ym => ({ ym, val: months[ym] ? months[ym].val : 0, count: months[ym] ? months[ym].count : 0 }));
 
+    // Verificar encerramento: manual ou automático
     const pdvLower = pdv.toLowerCase();
     const isManualClosed = PDVS_ENCERRADOS_MANUAL.has(pdvLower);
     const isNew = !isManualClosed && sortedPdvMonths[0] >= '2026-05', isClosed = isManualClosed || (sortedPdvMonths[sortedPdvMonths.length - 1] < closedMonths[closedMonths.length - 2] && val2026 === 0);
@@ -3164,10 +3362,15 @@ function renderTrends() {
     trends.push({ pdv, totalVal, totalCount, totalLav, totalSec, val2025, val2026, avg2025, avg2026, yoy, mom, valLast, valPrev, ticket, spark, status, statusLabel, statusIcon, action, avgCiclosMes, numMonths });
   }
 
+  // Ordenação com os piores (down) no topo, priorizando os que têm a pior variação de YoY
   const statusOrder = {down:0, up:1, new:2, stable:3, closed:4};
   trends.sort((a,b) => {
-    if (statusOrder[a.status] !== statusOrder[b.status]) return statusOrder[a.status] - statusOrder[b.status];
-    if (a.status === 'down') return a.yoy - b.yoy;
+    if (statusOrder[a.status] !== statusOrder[b.status]) {
+      return statusOrder[a.status] - statusOrder[b.status];
+    }
+    if (a.status === 'down') {
+      return a.yoy - b.yoy; // Os mais negativos (-50%, -40%) vêm antes
+    }
     return b.avg2026 - a.avg2026;
   });
 
@@ -3187,6 +3390,7 @@ function renderTrends() {
     const sparkBars = t.spark.map(s => `<div class="trend-spark-bar" style="height:${Math.max((s.val/maxSparkVal*100),3)}%;background:${s.val === 0 ? '#e5e7eb' : (t.status === 'up' ? '#10b981' : t.status === 'down' ? '#ef4444' : t.status === 'new' ? '#8b5cf6' : '#f59e0b')}" data-tip="${s.ym.substring(2).replace('-','/')}: ${fmtBRL(s.val)}"></div>`).join('');
     const yoyStr = t.avg2025 > 0 ? `<span class="trend-yoy" style="color:${t.yoy>=0?'#10b981':'#ef4444'}">${t.yoy>=0?'+':''}${fmtN(t.yoy,1)}%</span>` : '<span class="trend-yoy" style="color:#8b5cf6">Novo</span>';
     const momStr = t.valPrev > 0 ? `<span class="trend-yoy" style="color:${t.mom>=0?'#10b981':'#ef4444'}">${t.mom>=0?'+':''}${fmtN(t.mom,1)}%</span>` : '<span class="trend-yoy" style="color:var(--text-muted)">–</span>';
+
     const avg2025Str = t.avg2025 > 0 ? fmtBRL(t.avg2025) : '<span style="color:var(--text-muted);font-size:10px">—</span>';
     return `<div class="trend-card ${t.status}"><div class="trend-header"><div class="trend-pdv-name">${t.statusIcon} ${t.pdv}</div><span class="trend-badge ${t.status}">${t.statusLabel}</span></div><div class="trend-metrics" style="grid-template-columns:1fr 1fr 1fr 1fr"><div class="trend-metric"><div class="trend-metric-label">Méd/Mês 2025</div><div class="trend-metric-value" style="font-size:12px">${avg2025Str}</div></div><div class="trend-metric"><div class="trend-metric-label">Méd/Mês 2026</div><div class="trend-metric-value" style="font-size:12px">${fmtBRL(t.avg2026)}</div></div><div class="trend-metric"><div class="trend-metric-label">Var. YoY</div><div class="trend-metric-value">${yoyStr}</div></div><div class="trend-metric"><div class="trend-metric-label">Var. MoM</div><div class="trend-metric-value">${momStr}</div></div></div><div class="trend-metrics" style="margin-bottom:6px"><div class="trend-metric"><div class="trend-metric-label">Ticket Médio</div><div class="trend-metric-value">${fmtBRL(t.ticket)}</div></div><div class="trend-metric"><div class="trend-metric-label">Lavagem</div><div class="trend-metric-value">${fmtN(t.totalCount > 0 ? ((t.totalLav / t.totalCount) * 100) : 0,0)}%</div></div><div class="trend-metric"><div class="trend-metric-label">Méd. Ciclos/Mês</div><div class="trend-metric-value">${fmtN(t.avgCiclosMes,0)}</div></div></div><div class="trend-sparkline">${sparkBars}</div><div class="trend-action ${t.status}"><div class="trend-action-title"><i class="fas fa-bullseye"></i> Ação Recomendada</div><div class="trend-action-text">${t.action}</div></div></div>`;
   }).join('');
@@ -3238,11 +3442,60 @@ function getFilteredPdvData() {
   result.sort((a,b) => b.calc.receita - a.calc.receita); return {result, diasPeriodo};
 }
 
+let _finBaseSnapshot = null;
+
+function updateFinSimulator() {
+  if (!_finBaseSnapshot) return;
+  const deltaTicket = parseFloat(document.getElementById('sim-ticket-slider').value) || 0;
+  const deltaGiro = parseFloat(document.getElementById('sim-giro-slider').value) || 0;
+
+  document.getElementById('sim-ticket-label').textContent = `${deltaTicket >= 0 ? '+' : ''}${fmtBRL(deltaTicket)} / ciclo`;
+  document.getElementById('sim-giro-label').textContent = `+${fmtN(deltaGiro, 1)} ciclos/máq/dia`;
+
+  const { totReceita, totCMV, totOPEX, totResultado, totCiclos, totalMaquinas, diasPeriodo, avgComissaoRate } = _finBaseSnapshot;
+  const ticketAtual = totCiclos > 0 ? totReceita / totCiclos : 12.5;
+  const cmvUnitAtual = totCiclos > 0 ? totCMV / totCiclos : 1.45;
+
+  const extraCiclos = Math.round(deltaGiro * totalMaquinas * diasPeriodo);
+  const novosCiclos = totCiclos + extraCiclos;
+  const novoTicket = Math.max(0, ticketAtual + deltaTicket);
+
+  const novaReceita = novosCiclos * novoTicket;
+  const novoCMV = novosCiclos * cmvUnitAtual;
+  const deltaReceita = novaReceita - totReceita;
+  const novoOPEX = totOPEX + (deltaReceita * avgComissaoRate);
+  const novoResultado = novaReceita - novoCMV - novoOPEX;
+
+  const ebitdaAtual = totReceita > 0 ? (totResultado / totReceita) * 100 : 0;
+  const novoEbitda = novaReceita > 0 ? (novoResultado / novaReceita) * 100 : 0;
+
+  const diffRec = novaReceita - totReceita;
+  const diffRes = novoResultado - totResultado;
+  const diffEb = novoEbitda - ebitdaAtual;
+
+  document.getElementById('sim-out-receita').textContent = fmtBRL(novaReceita);
+  document.getElementById('sim-diff-receita').textContent = `${diffRec >= 0 ? '+' : ''}${fmtBRL(diffRec)}`;
+  document.getElementById('sim-diff-receita').style.color = diffRec >= 0 ? '#0B6B53' : '#DC2626';
+
+  document.getElementById('sim-out-resultado').textContent = fmtBRL(novoResultado);
+  document.getElementById('sim-out-resultado').style.color = novoResultado >= 0 ? '#0B6B53' : '#DC2626';
+  document.getElementById('sim-diff-resultado').textContent = `${diffRes >= 0 ? '+' : ''}${fmtBRL(diffRes)}`;
+  document.getElementById('sim-diff-resultado').style.color = diffRes >= 0 ? '#0B6B53' : '#DC2626';
+
+  document.getElementById('sim-out-ebitda').textContent = `${fmtN(novoEbitda, 1)}%`;
+  document.getElementById('sim-diff-ebitda').textContent = `${diffEb >= 0 ? '+' : ''}${fmtN(diffEb, 1)} p.p.`;
+  document.getElementById('sim-diff-ebitda').style.color = diffEb >= 0 ? '#0B6B53' : '#DC2626';
+}
+
 function renderFinanceiro() {
   if (currentPage !== 'resultados') return;
   const {result, diasPeriodo} = getFilteredPdvData();
-  let totReceita=0, totCMV=0, totOPEX=0, totResultado=0, totOpexFixo=0, totMC=0, totCiclos=0;
-  result.forEach(({calc}) => { totReceita += calc.receita; totCMV += calc.totalCMV; totOPEX += calc.totalOPEX; totResultado += calc.resultado; totOpexFixo += calc.opexFixo; totMC += calc.mc; totCiclos += (calc.washCycles + calc.dryCycles); });
+  let totReceita=0, totCMV=0, totOPEX=0, totResultado=0, totOpexFixo=0, totMC=0, totCiclos=0, totComissao=0;
+  result.forEach(({calc}) => {
+    totReceita += calc.receita; totCMV += calc.totalCMV; totOPEX += calc.totalOPEX;
+    totResultado += calc.resultado; totOpexFixo += calc.opexFixo; totMC += calc.mc;
+    totCiclos += (calc.washCycles + calc.dryCycles); totComissao += calc.opexComissao;
+  });
   const margemBruta = totReceita > 0 ? ((totReceita - totCMV) / totReceita)*100 : 0, margemLiq = totReceita > 0 ? (totResultado / totReceita)*100 : 0;
   const totMcPorCiclo = totCiclos > 0 ? totMC / totCiclos : 0, totCiclosBE = totMcPorCiclo > 0 ? totOpexFixo / totMcPorCiclo : (totOpexFixo > 0 ? Infinity : 0), totVarCiclosBE = totCiclos - totCiclosBE;
 
@@ -3250,17 +3503,25 @@ function renderFinanceiro() {
   const mbEl = document.getElementById('fin-kpi-margem-bruta'); mbEl.textContent = fmtN(margemBruta,1) + '%'; mbEl.className = 'fin-kpi-value ' + (margemBruta >= 40 ? 'fin-delta-pos' : margemBruta >= 20 ? 'fin-delta-warn' : 'fin-delta-neg');
   const resEl = document.getElementById('fin-kpi-resultado'); resEl.textContent = fmtBRL(totResultado); resEl.className = 'fin-kpi-value ' + (totResultado >= 0 ? 'fin-delta-pos' : 'fin-delta-neg');
   document.getElementById('fin-kpi-resultado-sub').innerHTML = totResultado >= 0 ? `<i class="fas fa-check-circle" style="color:#10b981"></i> Lucro consolidado no período` : `<i class="fas fa-exclamation-triangle" style="color:#ef4444"></i> Prejuízo consolidado no período`;
-  
+
   let totalMaquinasConsolidado = 0; result.forEach(({custo, calc}) => { if (calc.washCycles + calc.dryCycles > 0) totalMaquinasConsolidado += custo.stack * 2; });
   document.getElementById('fin-kpi-media-ciclos').textContent = fmtN(totalMaquinasConsolidado > 0 ? (totCiclos / totalMaquinasConsolidado) / (diasPeriodo || 1) : 0, 1);
   document.getElementById('fin-kpi-media-ciclos-sub').textContent = `Total: ${totCiclos.toLocaleString('pt-BR')} ciclos no período`;
   const mlEl = document.getElementById('fin-kpi-margem-liq'); mlEl.textContent = fmtN(margemLiq,1) + '%'; mlEl.className = 'fin-kpi-value ' + (margemLiq >= 20 ? 'fin-delta-pos' : margemLiq >= 5 ? 'fin-delta-warn' : 'fin-delta-neg');
   document.getElementById('fin-kpi-margem-liq-sub').textContent = `CMV: ${fmtBRL(totCMV)} · OPEX: ${fmtBRL(totOPEX)} · Período: ${diasPeriodo} dias`;
 
+  _finBaseSnapshot = {
+    totReceita, totCMV, totOPEX, totResultado, totCiclos,
+    totalMaquinas: totalMaquinasConsolidado || 2,
+    diasPeriodo: diasPeriodo || 1,
+    avgComissaoRate: totReceita > 0 ? totComissao / totReceita : 0
+  };
+  updateFinSimulator();
+
   document.getElementById('fin-pdv-grid').innerHTML = result.map(({custo, calc}) => {
     const mediaCiclos = custo.stack * 2 > 0 ? ((calc.washCycles + calc.dryCycles) / (custo.stack * 2)) / (diasPeriodo || 1) : 0, alerta = gerarAlerta(calc, custo);
     const barClass = calc.margemLiq >= 20 ? 'good' : calc.margemLiq >= 5 ? 'warn' : 'bad', resClass = calc.resultado >= 0 ? 'lucro' : 'prejuizo';
-    return `<div class="fin-pdv-card"><div class="fin-pdv-header"><div class="fin-pdv-header-left"><div class="fin-pdv-name">${custo.pdv}</div><div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap"><span class="fin-pdv-type-badge ${custo.tipo.toLowerCase()}">${custo.tipo === 'RUA' ? '🏪 Rua' : '🏢 Condomínio'}</span><span class="fin-pdv-type-badge cycles" style="background:rgba(139,92,246,.08);color:#8b5cf6;border:1px solid rgba(139,92,246,.25)">🔄 Média: ${fmtN(mediaCiclos, 1)}/maq/dia</span><span style="font-size:10px;color:var(--text-muted);padding:2px 0">${custo.stack} stack · ${calc.washCycles} lav · ${calc.dryCycles} sec</span></div></div><span class="fin-result-badge ${resClass}">${calc.resultado >= 0 ? `Lucro ${fmtBRL(calc.resultado)}` : `Prejuízo ${fmtBRL(Math.abs(calc.resultado))}`}</span></div><div class="fin-pdv-body"><div class="fin-cost-row" style="background:rgba(16,185,129,.04);border-radius:6px;padding:6px 8px;margin-bottom:6px"><span class="fin-cost-label"><i class="fas fa-wallet" style="color:#10b981"></i> <strong>Receita</strong></span><span class="fin-cost-value" style="color:#059669;font-size:13px">${fmtBRL(calc.receita)}</span></div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin:8px 0 4px">CMV — Custo Direto</div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-box" style="color:#f97316"></i> Produto</span><span class="fin-cost-value cmv">${fmtBRL(calc.cmvProduto)}</span></div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-droplet" style="color:#0ea5e9"></i> Água</span><span class="fin-cost-value water">${fmtBRL(calc.cmvAgua)}</span></div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-bolt" style="color:#f59e0b"></i> Energia</span><span class="fin-cost-value energy">${fmtBRL(calc.cmvEnergia)}</span></div><div class="fin-cost-subtotal"><span class="lbl">Total CMV</span><span style="color:#f97316;font-family:var(--font-mono)">${fmtBRL(calc.totalCMV)}</span></div><div class="fin-margin-bar"><div class="fin-margin-bar-fill ${barClass}" style="width:${Math.max(0, Math.min(100, calc.margemBruta))}%"></div></div><div class="fin-margin-labels"><span>Margem Bruta</span><span>${fmtN(calc.margemBruta,1)}%</span></div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin:10px 0 4px">OPEX — Custo Fixo / Proporcional</div>${custo.aluguel > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-building" style="color:#8b5cf6"></i> Aluguel</span><span class="fin-cost-value opex">${fmtBRL(calc.opexAluguel)}</span></div>` : ''}${custo.internet > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-wifi" style="color:#8b5cf6"></i> Internet</span><span class="fin-cost-value opex">${fmtBRL(calc.opexInternet)}</span></div>` : ''}<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-wrench" style="color:#8b5cf6"></i> Custo Técnico</span><span class="fin-cost-value opex">${fmtBRL(calc.opexTecnico)}</span></div>${calc.opexMP > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-credit-card" style="color:#8b5cf6"></i> MP</span><span class="fin-cost-value opex">${fmtBRL(calc.opexMP)}</span></div>` : ''}${calc.opexComissao > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-percent" style="color:#8b5cf6"></i> Comissão</span><span class="fin-cost-value opex">${fmtBRL(calc.opexComissao)}</span></div>` : ''}<div class="fin-cost-subtotal"><span class="lbl">Total OPEX</span><span style="color:#8b5cf6;font-family:var(--font-mono)">${fmtBRL(calc.totalOPEX)}</span></div><div class="fin-margin-bar" style="margin-top:10px"><div class="fin-margin-bar-fill ${barClass}" style="width:${Math.max(0, Math.min(100, calc.margemLiq))}%"></div></div><div class="fin-margin-labels"><span>EBITDA</span><span>${fmtN(calc.margemLiq,1)}%</span></div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin:12px 0 4px">Break-Even Operacional</div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-bullseye" style="color:var(--cyan)"></i> Ciclos (BE)</span><span class="fin-cost-value" style="font-family:var(--font-mono)">${calc.ciclosBE === Infinity ? 'Impossível' : Math.ceil(calc.ciclosBE).toLocaleString('pt-BR')}</span></div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-scale-balanced" style="color:#64748b"></i> vs BE</span><span class="fin-cost-value ${calc.varCiclosBE >= 0 ? 'pos' : 'neg'}" style="font-weight:700">${calc.ciclosBE === Infinity ? '🔴 Abaixo' : calc.varCiclosBE >= 0 ? `+${Math.floor(calc.varCiclosBE)} (Acima)` : `${Math.ceil(calc.varCiclosBE)} (Abaixo)`}</span></div><div class="fin-alert ${alerta.cls}"><i class="fas ${alerta.icon}"></i><span>${alerta.msg}</span></div></div></div>`;
+    return `<div class="fin-pdv-card"><div class="fin-pdv-header"><div class="fin-pdv-header-left"><div class="fin-pdv-name">${custo.pdv}</div><div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap"><span class="fin-pdv-type-badge ${custo.tipo.toLowerCase()}">${custo.tipo === 'RUA' ? '🏪 Rua' : '🏢 Condomínio'}</span><span class="fin-pdv-type-badge cycles" style="background:rgba(139,92,246,.08);color:#8b5cf6;border:1px solid rgba(139,92,246,.25)">🔄 Média: ${fmtN(mediaCiclos, 1)}/maq/dia</span><span style="font-size:10px;color:var(--slate);padding:2px 0">${custo.stack} stack · ${calc.washCycles} lav · ${calc.dryCycles} sec</span></div></div><span class="fin-result-badge ${resClass}">${calc.resultado >= 0 ? `Lucro ${fmtBRL(calc.resultado)}` : `Prejuízo ${fmtBRL(Math.abs(calc.resultado))}`}</span></div><div class="fin-pdv-body"><div class="fin-cost-row" style="background:rgba(16,185,129,.04);border-radius:6px;padding:6px 8px;margin-bottom:6px"><span class="fin-cost-label"><i class="fas fa-wallet" style="color:#10b981"></i> <strong>Receita</strong></span><span class="fin-cost-value" style="color:#059669;font-size:13px">${fmtBRL(calc.receita)}</span></div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--slate);margin:8px 0 4px">CMV — Custo Direto</div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-box" style="color:#f97316"></i> Produto</span><span class="fin-cost-value cmv">${fmtBRL(calc.cmvProduto)}</span></div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-droplet" style="color:#0ea5e9"></i> Água</span><span class="fin-cost-value water">${fmtBRL(calc.cmvAgua)}</span></div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-bolt" style="color:#f59e0b"></i> Energia</span><span class="fin-cost-value energy">${fmtBRL(calc.cmvEnergia)}</span></div><div class="fin-cost-subtotal"><span class="lbl">Total CMV</span><span style="color:#f97316;font-family:var(--font-heading)">${fmtBRL(calc.totalCMV)}</span></div><div class="fin-margin-bar"><div class="fin-margin-bar-fill ${barClass}" style="width:${Math.max(0, Math.min(100, calc.margemBruta))}%"></div></div><div class="fin-margin-labels"><span>Margem Bruta</span><span>${fmtN(calc.margemBruta,1)}%</span></div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--slate);margin:10px 0 4px">OPEX — Custo Fixo / Proporcional</div>${custo.aluguel > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-building" style="color:#8b5cf6"></i> Aluguel</span><span class="fin-cost-value opex">${fmtBRL(calc.opexAluguel)}</span></div>` : ''}${custo.internet > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-wifi" style="color:#8b5cf6"></i> Internet</span><span class="fin-cost-value opex">${fmtBRL(calc.opexInternet)}</span></div>` : ''}<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-wrench" style="color:#8b5cf6"></i> Custo Técnico</span><span class="fin-cost-value opex">${fmtBRL(calc.opexTecnico)}</span></div>${calc.opexMP > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-credit-card" style="color:#8b5cf6"></i> MP</span><span class="fin-cost-value opex">${fmtBRL(calc.opexMP)}</span></div>` : ''}${calc.opexComissao > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-percent" style="color:#8b5cf6"></i> Comissão</span><span class="fin-cost-value opex">${fmtBRL(calc.opexComissao)}</span></div>` : ''}<div class="fin-cost-subtotal"><span class="lbl">Total OPEX</span><span style="color:#8b5cf6;font-family:var(--font-heading)">${fmtBRL(calc.totalOPEX)}</span></div><div class="fin-margin-bar" style="margin-top:10px"><div class="fin-margin-bar-fill ${barClass}" style="width:${Math.max(0, Math.min(100, calc.margemLiq))}%"></div></div><div class="fin-margin-labels"><span>EBITDA</span><span>${fmtN(calc.margemLiq,1)}%</span></div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--slate);margin:12px 0 4px">Break-Even Operacional</div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-bullseye" style="color:var(--aqua-d)"></i> Ciclos (BE)</span><span class="fin-cost-value">${calc.ciclosBE === Infinity ? 'Impossível' : Math.ceil(calc.ciclosBE).toLocaleString('pt-BR')}</span></div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-scale-balanced" style="color:#64748b"></i> vs BE</span><span class="fin-cost-value ${calc.varCiclosBE >= 0 ? 'pos' : 'neg'}" style="font-weight:700">${calc.ciclosBE === Infinity ? '🔴 Abaixo' : calc.varCiclosBE >= 0 ? `+${Math.floor(calc.varCiclosBE)} (Acima)` : `${Math.ceil(calc.varCiclosBE)} (Abaixo)`}</span></div><div class="fin-alert ${alerta.cls}"><i class="fas ${alerta.icon}"></i><span>${alerta.msg}</span></div></div></div>`;
   }).join('');
 
   const tbody = document.getElementById('fin-table-body');
@@ -3323,7 +3584,8 @@ function exportRelatorioExcel() {
 
 function exportFinTableExcel() { exportRelatorioExcel(); }
 
-// Clima São Paulo
+
+// Clima São Paulo (atualiza também ícones de chuva no gráfico Ciclos por Dia)
 let weatherData = null, weatherChart = null, lastWeatherStart = "", lastWeatherEnd = "";
 function getWeatherPeriod() {
   const format = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -3332,11 +3594,15 @@ function getWeatherPeriod() {
 async function fetchWeatherData() {
   try {
     const {start, end} = getWeatherPeriod(); lastWeatherStart = start; lastWeatherEnd = end;
-    const [resCurr, resHist] = await Promise.all([fetch('https://api.open-meteo.com/v1/forecast?latitude=-23.5505&longitude=-46.6333&current_weather=true&timezone=America/Sao_Paulo'), fetch(`https://api.open-meteo.com/v1/forecast?latitude=-23.5505&longitude=-46.6333&start_date=${start}&end_date=${end}&daily=temperature_2m_max,temperature_2m_min,rain_sum&timezone=America/Sao_Paulo`)]);
+    const [resCurr, resHist] = await Promise.all([
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=-23.5505&longitude=-46.6333&current_weather=true&timezone=America/Sao_Paulo'),
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=-23.5505&longitude=-46.6333&start_date=${start}&end_date=${end}&daily=temperature_2m_max,temperature_2m_min,rain_sum&timezone=America/Sao_Paulo`)
+    ]);
     weatherData = { current: (await resCurr.json()).current_weather, daily: (await resHist.json()).daily };
     const desc = {0:"Céu Limpo",1:"Limpo",2:"Nublado",3:"Encoberto",51:"Garoa",61:"Chuva Leve",63:"Chuva Moderada",80:"Pancadas",95:"Tempestade"}[weatherData.current.weathercode] || "Instável";
     document.getElementById('kpi-weather-temp').textContent = `${Math.round(weatherData.current.temperature)}°C`;
     document.getElementById('kpi-weather-sub').innerHTML = `<span>São Paulo: ${desc}</span>`;
+    if (allRows.length > 0) renderChartCycles();
   } catch (err) {}
 }
 function abrirModalClima() { document.getElementById('weather-modal-overlay').classList.add('open'); setTimeout(renderWeatherChart, 120); }
@@ -3344,10 +3610,15 @@ function closeWeatherModal(e) { if (!e || e.target === document.getElementById('
 function renderWeatherChart() {
   if (!weatherData || !weatherData.daily) return;
   if (weatherChart) weatherChart.destroy();
-  weatherChart = new ApexCharts(document.querySelector("#weather-monthly-chart"), { series: [{name: 'Temp Máx', data: weatherData.daily.temperature_2m_max}, {name: 'Chuva (mm)', type: 'column', data: weatherData.daily.rain_sum}], chart: {height: 320, type: 'line', toolbar: {show:false}}, stroke: {width: [3, 0]}, xaxis: {categories: weatherData.daily.time.map(d=>d.substring(5).replace('-','/'))} });
+  weatherChart = new ApexCharts(document.querySelector("#weather-monthly-chart"), {
+    series: [{name: 'Temp Máx', data: weatherData.daily.temperature_2m_max}, {name: 'Chuva (mm)', type: 'column', data: weatherData.daily.rain_sum}],
+    chart: {height: 320, type: 'line', toolbar: {show:false}}, stroke: {width: [3, 0]},
+    xaxis: {categories: weatherData.daily.time.map(d=>d.substring(5).replace('-','/'))}
+  });
   weatherChart.render();
 }
 document.addEventListener('DOMContentLoaded', () => { fetchWeatherData(); });
+
 </script>
 </body>
 </html>
