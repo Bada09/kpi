@@ -96,21 +96,29 @@ header::after{
 }
 header > *{position:relative;z-index:1}
 .brand-section{display:flex;align-items:center;gap:14px}
-.qa-hero{position:absolute;z-index:2;top:20px;right:28px;width:470px;background:rgba(255,255,255,.07);border:1px solid rgba(26,175,208,.5);border-radius:16px;padding:11px 14px;box-shadow:0 0 0 4px rgba(26,175,208,.08)}
-.qa-hero-cab{display:flex;align-items:center;gap:8px;font-family:var(--font-heading);font-size:15px;color:#fff}
+.qa-hero{position:relative;z-index:2;margin-left:auto;width:min(560px,100%);background:linear-gradient(135deg,rgba(26,175,208,.16),rgba(255,255,255,.05));border:1px solid rgba(26,175,208,.55);border-radius:18px;padding:16px 18px 16px;box-shadow:0 0 0 4px rgba(26,175,208,.08),0 14px 30px -18px rgba(0,0,0,.6)}
+.qa-hero-cab{display:flex;align-items:center;gap:9px;font-family:var(--font-heading);font-size:16.5px;color:#fff}
 .qa-hero-cab i{color:var(--aqua);font-size:16px}
 .qa-hero-tag{font-family:var(--font-body);font-size:10.5px;font-weight:700;background:var(--aqua);color:#07111D;border-radius:999px;padding:2px 8px}
-.qa-hero-txt{font-size:11.5px;line-height:1.4;color:rgba(255,255,255,.75);margin:4px 0 8px}
-.qa-hero-form{display:flex;gap:8px}
-.qa-hero-form input{flex:1;min-width:0;background:#fff;border:2px solid transparent;border-radius:11px;padding:8px 12px;font-size:13px;color:var(--ink);outline:none}
+.qa-hero-txt{font-size:12.5px;line-height:1.55;color:rgba(255,255,255,.8);margin:6px 0 12px;max-width:52ch}
+.qa-hero-form{display:flex;gap:10px}
+.qa-hero-form input{flex:1;min-width:0;background:#fff;border:2px solid transparent;border-radius:12px;padding:12px 14px;font-size:13.5px;font-size:13px;color:var(--ink);outline:none}
 .qa-hero-form input:focus{border-color:var(--aqua)}
-.qa-hero-form button{background:var(--aqua);border:none;color:#07111D;font-weight:700;border-radius:12px;padding:0 16px;display:flex;align-items:center;gap:7px;white-space:nowrap;cursor:pointer}
+.qa-hero-form button{background:var(--aqua);border:none;color:#07111D;font-weight:700;font-size:13.5px;border-radius:12px;padding:0 20px;display:flex;align-items:center;gap:7px;white-space:nowrap;cursor:pointer}
 .qa-hero-form button:hover{background:#3BC3E0}
 .qa-hero-ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .qa-hero-ex button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.9);border-radius:999px;padding:4px 10px;font-size:11.5px;cursor:pointer}
 .qa-hero-ex button:hover{background:rgba(26,175,208,.25);border-color:var(--aqua)}
-.filter-bar{flex-basis:100%}
-@media (max-width:1250px){.qa-hero{position:relative;top:auto;right:auto;width:100%}}
+.filter-bar{flex-basis:100%;margin-top:4px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)}
+header{align-items:center;row-gap:16px}
+.qa-sugs{position:fixed;z-index:120;display:none;background:#fff;border:1px solid var(--mist);border-radius:14px;box-shadow:0 18px 40px -14px rgba(14,42,71,.45);padding:6px;max-height:340px;overflow-y:auto}
+.qa-sugs.aberto{display:block}
+.qa-sugs .cab{font-size:11px;font-weight:700;color:var(--slate);padding:6px 10px 4px}
+.qa-sugs button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-radius:10px;padding:9px 10px;font-size:13px;color:var(--ink);cursor:pointer}
+.qa-sugs button i{color:var(--aqua-d);width:16px;text-align:center;font-size:12px}
+.qa-sugs button small{margin-left:auto;color:var(--slate);font-size:11px}
+.qa-sugs button:hover,.qa-sugs button.ativo{background:#EAF6FA}
+@media (max-width:1100px){.qa-hero{margin-left:0;width:100%}}
 
 .brand-logo{width:48px;height:48px;border-radius:50%;background:var(--aqua);
   box-shadow:inset 0 0 0 5px rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;
@@ -899,9 +907,9 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
 
     <div class="qa-hero" role="search">
       <div class="qa-hero-cab"><i class="fas fa-wand-magic-sparkles"></i><strong>Pergunte ao painel</strong><span class="qa-hero-tag">novo</span></div>
-      <p class="qa-hero-txt">Digite uma dúvida e veja a resposta com os dados: faturamento, ciclos, lavagens × secagens, giro, prejuízo, PDVs parados, horários — por PDV, tipo ou período.</p>
+      <p class="qa-hero-txt">Veja a resposta calculada com os dados: faturamento, fichas (SQI), ciclos, lavagens × secagens, giro, prejuízo, PDVs parados e horários — por PDV, tipo de negócio ou período. Clique no campo para ver sugestões.</p>
       <form class="qa-hero-form" onsubmit="event.preventDefault();perguntarDoTopo()">
-        <input id="qa-hero-input" type="text" autocomplete="off" placeholder="Ex.: onde tem mais secagens do que lavagens?" aria-label="Sua pergunta">
+        <input id="qa-hero-input" type="text" autocomplete="off" placeholder="Ex.: onde tem mais secagens do que lavagens?" aria-label="Sua pergunta" role="combobox" aria-controls="qa-sugestoes" aria-expanded="false" onfocus="mostrarSugestoes()" oninput="mostrarSugestoes()" onkeydown="navegarSugestoes(event)" onblur="setTimeout(esconderSugestoes,150)">
         <button type="submit"><i class="fas fa-paper-plane"></i> Perguntar</button>
       </form>
     </div>
@@ -3777,7 +3785,7 @@ renderFinanceiro = function () { _renderFinanceiroBase(); try { renderResultados
 // PERGUNTE AO PAINEL — entende perguntas em português e responde com os dados
 // (roda no próprio navegador, sem enviar dados para fora)
 // ══════════════════════════════════════════════════════
-const QA_SUGESTOES = ['Onde tem mais secagens do que lavagens?', 'Quais PDVs estão no prejuízo?', 'Top 5 em faturamento no mês passado',
+const QA_SUGESTOES = ['Quantas fichas vendemos este mês?', 'Onde tem mais secagens do que lavagens?', 'Quais PDVs estão no prejuízo?', 'Top 5 em faturamento no mês passado',
   'Qual PDV tem o menor giro?', 'Quais PDVs estão sem venda?', 'Como está o Rio Branco?', 'Horário de pico nos condomínios', 'Giro abaixo de 1,5', 'Quanto faturamos hoje?'];
 function _qaNorm(t) { return (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[?!.;]/g, ' ').replace(/\s+/g, ' ').trim(); }
 function _qaFmtD(d) { return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; }
@@ -3870,6 +3878,24 @@ function _qaResponder(perguntaOriginal) {
   const resp = (tit, corpo, extra) => ({ tit, corpo: corpo || '', nota: extra === undefined ? nota : extra });
   if (!q || /^(ajuda|help|o que (voce|vc) sabe|exemplos?)$/.test(q))
     return resp('Posso responder sobre faturamento, vendas, ciclos, lavagens, secagens, giro, ticket, resultado e PDVs parados — por PDV, por tipo (GPA, rua, condomínio) e por período (hoje, ontem, este mês, mês passado, um mês pelo nome).', '', '');
+
+  // 0) Fichas (moedas) e app da Speed Queen (SQI)
+  if (/(ficha|moeda|\bsqi\b|speed ?queen|sq insights)/.test(q)) {
+    const pdvF = _qaPdvCitado(q);
+    const sq = D.rows.filter(r => { const pg = (r[C.pagamento] || '').toUpperCase(); return (pg === 'MOEDA' || pg === 'APLICATIVO') && String(r[C.nsu] || '').startsWith('SQ-') && (!pdvF || getCanonicalPdvName(r) === pdvF); });
+    if (!sq.length) return resp(`Nenhuma venda de fichas ou app (SQI) ${pdvF ? 'em ' + pdvF + ' ' : ''}no período.`, '', nota + ' O relatório da Speed Queen chega por e-mail no dia seguinte, então hoje ainda aparece zerado.');
+    const m = {}, T = { f: 0, fv: 0, a: 0, av: 0 };
+    sq.forEach(r => { const n = getCanonicalPdvName(r), o = m[n] || (m[n] = { pdv: n, f: 0, fv: 0, a: 0, av: 0 }), v = toNum(r[C.total]), ficha = (r[C.pagamento] || '').toUpperCase() === 'MOEDA';
+      if (ficha) { o.f++; o.fv += v; T.f++; T.fv += v; } else { o.a++; o.av += v; T.a++; T.av += v; } });
+    const soApp = /\b(app|aplicativo)\b/.test(q) && !/(ficha|moeda)/.test(q);
+    const ls = Object.values(m).filter(o => !soApp || o.a > 0).sort((a, b) => soApp ? b.a - a.a : b.f - a.f);
+    const tit = soApp ? `Vendas pelo app da Speed Queen: ${T.a.toLocaleString('pt-BR')} (${fmtBRL(T.av)})`
+      : `Fichas vendidas: ${T.f.toLocaleString('pt-BR')} (${fmtBRL(T.fv)})${T.a ? ` · pelo app: ${T.a.toLocaleString('pt-BR')} (${fmtBRL(T.av)})` : ''}`;
+    return resp(`${tit}${pdvF ? ' — ' + pdvF : ''}`,
+      _qaTabela(['PDV', 'Fichas', 'R$ fichas', 'App', 'R$ app'], ls.map(o => ({ pdv: o.pdv, cols: [o.pdv, o.f.toLocaleString('pt-BR'), fmtBRL(o.fv), o.a.toLocaleString('pt-BR'), fmtBRL(o.av)] }))
+        .concat([{ cols: [{ v: '<b>Total</b>' }, { v: `<b>${T.f.toLocaleString('pt-BR')}</b>` }, { v: `<b>${fmtBRL(T.fv)}</b>` }, { v: `<b>${T.a.toLocaleString('pt-BR')}</b>` }, { v: `<b>${fmtBRL(T.av)}</b>` }] }])),
+      nota + ' Fichas = pagamento em moeda nas máquinas Speed Queen (SQI); cada ficha conta como 1 venda. O relatório chega por e-mail no dia seguinte.');
+  }
 
   // 1) Secagens x lavagens
   const maisSec = /(mais|maior).{0,25}secag.{0,25}(que|do que|vs|versus|em relacao).{0,15}lavag/.test(q) || /secag.{0,12}(maior|supera|passa).{0,20}lavag/.test(q) || /lavag.{0,20}(menor|menos).{0,20}secag/.test(q);
@@ -3981,7 +4007,50 @@ function abrirPerguntas() {
     <div class="qa-sug">${QA_SUGESTOES.map(s => `<button type="button" onclick="perguntar('${s.replace(/'/g, "\\'")}')">${s}</button>`).join('')}</div></div>`;
   setTimeout(() => document.getElementById('qa-input').focus(), 50);
 }
+const QA_SUG_TOPO = [
+  ['fa-coins', 'Quantas fichas vendemos este mês?', 'fichas SQI'],
+  ['fa-mobile-screen', 'Vendas pelo app da Speed Queen no mês passado', 'app SQI'],
+  ['fa-scale-unbalanced', 'Onde tem mais secagens do que lavagens?', 'mix'],
+  ['fa-triangle-exclamation', 'Quais PDVs estão no prejuízo?', 'financeiro'],
+  ['fa-trophy', 'Top 5 em faturamento no mês passado', 'ranking'],
+  ['fa-gauge', 'Qual PDV tem o menor giro?', 'giro'],
+  ['fa-plug-circle-xmark', 'Quais PDVs estão sem venda?', 'operação'],
+  ['fa-store', 'Como está o Rio Branco?', 'um PDV'],
+  ['fa-clock', 'Horário de pico nos condomínios', 'horários'],
+  ['fa-calendar-week', 'Qual o melhor dia da semana?', 'dias'],
+  ['fa-filter', 'Giro abaixo de 1,5', 'limite'],
+  ['fa-receipt', 'Ticket médio acima de 15', 'limite'],
+  ['fa-sack-dollar', 'Quanto faturamos hoje?', 'total'],
+  ['fa-soap', 'Quantas secagens em novembro?', 'total'],
+  ['fa-cart-shopping', 'Qual Extra fatura menos?', 'GPA']
+];
+let _qaSugIdx = -1;
+function mostrarSugestoes() {
+  const inp = document.getElementById('qa-hero-input'), box = document.getElementById('qa-sugestoes'); if (!inp || !box) return;
+  const q = _qaNorm(inp.value), lista = q ? QA_SUG_TOPO.filter(([, t, c]) => _qaNorm(t + ' ' + c).includes(q) || q.split(' ').every(w => _qaNorm(t + ' ' + c).includes(w))) : QA_SUG_TOPO;
+  _qaSugIdx = -1;
+  if (!lista.length) { esconderSugestoes(); return; }
+  box.innerHTML = `<div class="cab">${q ? 'Sugestões parecidas — ou aperte Enter para perguntar' : 'Perguntas que o painel responde'}</div>` +
+    lista.map(([ic, t, c], i) => `<button type="button" role="option" data-i="${i}" onmousedown="event.preventDefault()" onclick="escolherSugestao(this.dataset.t)" data-t="${t.replace(/"/g, '&quot;')}"><i class="fas ${ic}"></i>${t}<small>${c}</small></button>`).join('');
+  const r = inp.getBoundingClientRect(), largura = Math.max(r.width + 120, 380);
+  box.style.top = (r.bottom + 6) + 'px'; box.style.left = Math.max(8, Math.min(r.left, window.innerWidth - largura - 12)) + 'px'; box.style.width = largura + 'px';
+  box.classList.add('aberto'); inp.setAttribute('aria-expanded', 'true');
+}
+function esconderSugestoes() { const b = document.getElementById('qa-sugestoes'); if (b) b.classList.remove('aberto'); const i = document.getElementById('qa-hero-input'); if (i) i.setAttribute('aria-expanded', 'false'); }
+function escolherSugestao(t) { esconderSugestoes(); perguntarDoTopo(t); }
+function navegarSugestoes(e) {
+  const box = document.getElementById('qa-sugestoes'); if (!box.classList.contains('aberto')) return;
+  const bts = [...box.querySelectorAll('button')]; if (!bts.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault(); _qaSugIdx = (_qaSugIdx + (e.key === 'ArrowDown' ? 1 : -1) + bts.length) % bts.length;
+    bts.forEach((b, i) => b.classList.toggle('ativo', i === _qaSugIdx)); bts[_qaSugIdx].scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter' && _qaSugIdx >= 0) { e.preventDefault(); escolherSugestao(bts[_qaSugIdx].dataset.t); }
+  else if (e.key === 'Escape') esconderSugestoes();
+}
+window.addEventListener('scroll', () => { if (document.getElementById('qa-sugestoes')?.classList.contains('aberto')) mostrarSugestoes(); }, { passive: true });
+window.addEventListener('resize', esconderSugestoes);
 function perguntarDoTopo(texto) {
+  esconderSugestoes();
   const inp = document.getElementById('qa-hero-input'), t = (texto || inp.value || '').trim();
   abrirPerguntas(); if (t) { perguntar(t); inp.value = ''; }
 }
@@ -4425,6 +4494,7 @@ document.addEventListener('DOMContentLoaded', () => { fetchWeatherData(); });
 
 </script>
 
+<div class="qa-sugs" id="qa-sugestoes" role="listbox" aria-label="Perguntas sugeridas"></div>
 <!-- PERGUNTAS AO PAINEL -->
 <div class="qa-painel" id="qa-painel" role="dialog" aria-label="Perguntas sobre os dados">
   <div class="qa-cab">
