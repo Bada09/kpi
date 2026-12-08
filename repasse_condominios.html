@@ -784,8 +784,10 @@ h1, h2, h3, .kpi-value, .condo-stat-val, .condo-repasse-val, .chart-title, .tabl
 .brand-icon { background: var(--aqua); color: #fff; box-shadow: 0 8px 20px -8px rgba(26,175,208,.6); }
 .brand-tag { background: rgba(20,166,126,.18); color: #7FE0C2; border: 1px solid rgba(127,224,194,.35); }
 .badge-fixed-rate { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.16); }
-.btn-nav { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.18); }
-.btn-nav:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.3); }
+.btn-nav { background: #fff; color: var(--ink); border: 1px solid var(--mist); }
+.btn-nav:hover { background: var(--foam); border-color: #B9CCDA; }
+.header-card .btn-nav { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.18); }
+.header-card .btn-nav:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.3); }
 .btn-export-excel { background: var(--mint); color: #fff; box-shadow: none; }
 .btn-export-excel:hover { background: #0F8F6B; box-shadow: 0 6px 16px -8px rgba(20,166,126,.6); }
 
@@ -865,6 +867,12 @@ h1, h2, h3, .kpi-value, .condo-stat-val, .condo-repasse-val, .chart-title, .tabl
     <div class="header-actions">
       <a href="dashboard_lavai_tete.html" class="btn-nav">
         <i class="fas fa-chart-line"></i> Dashboard Geral
+      </a>
+      <a href="repasse_you_go.html" class="btn-nav" target="_blank" title="Página para enviar ao condomínio You Go">
+        <i class="fas fa-building"></i> Página You Go
+      </a>
+      <a href="repasse_puq_perdizes.html" class="btn-nav" target="_blank" title="Página para enviar ao condomínio PUQ Perdizes">
+        <i class="fas fa-building-user"></i> Página PUQ
       </a>
       <button class="btn-export-excel" onclick="exportAnaliticoExcel()">
         <i class="fas fa-file-excel"></i> Exportar Analítico (Excel)
@@ -1004,7 +1012,7 @@ h1, h2, h3, .kpi-value, .condo-stat-val, .condo-repasse-val, .chart-title, .tabl
             <div class="condo-loc"><i class="fas fa-location-dot"></i> 34# Gestão You Go • 3 Torres</div>
           </div>
         </div>
-        <button class="btn-nav" style="padding: 6px 12px; font-size: 11px;" onclick="selectCondoQuick('YOU_GO')">
+        <button class="btn-nav" style="padding: 6px 12px; font-size: 11px;" onclick="selectCondoQuick('YOU_GO')" title="Filtrar este condomínio">
           Filtrar You Go
         </button>
       </div>
@@ -1046,7 +1054,7 @@ h1, h2, h3, .kpi-value, .condo-stat-val, .condo-repasse-val, .chart-title, .tabl
             <div class="condo-loc"><i class="fas fa-location-dot"></i> 31# Gestão PUQ - Perdizes • 3 Stacks</div>
           </div>
         </div>
-        <button class="btn-nav" style="padding: 6px 12px; font-size: 11px;" onclick="selectCondoQuick('PUQ_PERDIZES')">
+        <button class="btn-nav" style="padding: 6px 12px; font-size: 11px;" onclick="selectCondoQuick('PUQ_PERDIZES')" title="Filtrar este condomínio">
           Filtrar PUQ
         </button>
       </div>
@@ -1657,6 +1665,7 @@ function processSourceRows(rows, sourceName) {
     }
 
     if (!condoKey) continue;
+    if (window.CONDO_FIXO && condoKey !== window.CONDO_FIXO) continue;
 
     const maqInfo = detectMachineType(r);
     const residentInfo = extractResidentAndApt(r[19], r[14], condoKey);
@@ -2138,7 +2147,7 @@ function renderTimelineChart() {
       y: { formatter: val => fmtBRL(val) }
     },
     grid: {
-      borderColor: '#E8EDF5', strokeDashArray: 4,
+      borderColor: '#E8EDF5',
       strokeDashArray: 4
     }
   };
