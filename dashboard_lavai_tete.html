@@ -39,19 +39,6 @@ body{
   font-size:14px;
   box-shadow:none;
 }
-body::before{
-  content:'';
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  z-index:0;
-  background:
-    linear-gradient(to right,  #1d4ed8, transparent 40px) left/40px 100% no-repeat,
-    linear-gradient(to left,   #1d4ed8, transparent 40px) right/40px 100% no-repeat,
-    linear-gradient(to bottom, #1d4ed8, transparent 60px) top/100% 60px no-repeat,
-    linear-gradient(to top,    #1d4ed8, transparent 40px) bottom/100% 40px no-repeat;
-  opacity:.18;
-}
 a{color:inherit;text-decoration:none}
 button{cursor:pointer;font-family:var(--font-body)}
 select,input{font-family:var(--font-body)}
@@ -121,7 +108,7 @@ header{background:#fff;border:1px solid var(--border);border-radius:var(--r);
 .section-label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted);
   font-weight:700;margin-bottom:10px;padding-left:2px}
 
-/* ── KPI Grid ───────────────────────────────────── */
+/* ── KPI Grid (Legacy & Base) ───────────────────── */
 .kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:14px}
 .kpi-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);
   padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -136,10 +123,6 @@ header{background:#fff;border:1px solid var(--border);border-radius:var(--r);
 .kpi-subtext{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-top:6px}
 .kpi-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;
   font-size:18px;flex-shrink:0}
-.kpi-revenue .kpi-icon{background:rgba(16,185,129,.12);color:var(--green)}
-.kpi-projection .kpi-icon{background:rgba(245,158,11,.12);color:var(--amber)}
-.kpi-wash .kpi-icon{background:rgba(37,99,235,.12);color:var(--cyan)}
-.kpi-dry .kpi-icon{background:rgba(14,165,233,.12);color:var(--teal)}
 
 /* Insight cards (gradient) */
 .kpi-insight{border-radius:var(--r);padding:16px 18px;display:flex;align-items:center;
@@ -284,18 +267,6 @@ tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
 ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
 
 /* ══════════════════════════════════════════════════════
-   CICLOS POR MÁQUINA E OUTROS KPIS
-══════════════════════════════════════════════════════ */
-.kpi-cycles-machine::before{background:linear-gradient(90deg,#6366f1,#8b5cf6)}
-.kpi-cycles-machine .kpi-icon{background:rgba(99,102,241,.12);color:#6366f1}
-.kpi-today::before{background:linear-gradient(90deg,#ec4899,#f43f5e)}
-.kpi-today .kpi-icon{background:rgba(236,72,153,.12);color:#ec4899}
-.kpi-today-yesterday::before{background:linear-gradient(90deg,#0ea5e9,#8b5cf6)}
-.kpi-today-yesterday .kpi-icon{background:rgba(14,165,233,.12);color:#0ea5e9}
-.kpi-weather::before{background:linear-gradient(90deg,#0ea5e9,#06b6d4)}
-.kpi-weather .kpi-icon{background:rgba(14,165,233,.12);color:#0ea5e9}
-
-/* ══════════════════════════════════════════════════════
    BOTÃO TIPO DE OPERAÇÃO E MODAIS
 ══════════════════════════════════════════════════════ */
 .btn-op-type{
@@ -363,7 +334,6 @@ tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
 .page-tab.active.fin{background:linear-gradient(135deg,#0f172a,#1e3a8a)}
 .page-tab.active.trend{background:linear-gradient(135deg,#7c3aed,#a855f7)}
 
-/* Ocultar páginas */
 #page-resultados{display:none}
 #page-resultados.active{display:block}
 #page-dashboard.hidden{display:none}
@@ -513,7 +483,7 @@ tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
 .fin-view-btn.active{background:#fff;color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.1)}
 
 /* ══════════════════════════════════════════════════════
-   TEMA LAVAÍ 2026 — camada visual (não altera a lógica)
+   TEMA LAVAÍ 2026 — camada visual + NOVOS CARDS EXECUTIVOS
    Tinta #0E2A47 · Água #1AAFD0 · Espuma #F2F7FA · Névoa #DCE6EE
 ══════════════════════════════════════════════════════ */
 :root{
@@ -526,7 +496,6 @@ tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
 }
 html{background:var(--foam)}
 body{font-family:var(--font-body);font-size:14px;color:var(--text);-webkit-font-smoothing:antialiased}
-body::before{display:none}
 .app-container{max-width:1440px;padding:24px 28px 56px}
 :focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
 
@@ -557,6 +526,17 @@ header > *{position:relative;z-index:1}
 .btn-range.active{background:var(--aqua);border-color:var(--aqua);color:var(--ink)}
 #elapsed-time-badge{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.18)!important;color:#fff!important}
 
+/* Badges de Clima & Data no Header */
+.header-context-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ctx-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;
+  font-size:11.5px;font-weight:600;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+  color:#fff;transition:all .16s;
+}
+.ctx-pill.clickable{cursor:pointer}
+.ctx-pill.clickable:hover{background:rgba(26,175,208,.22);border-color:var(--aqua)}
+.ctx-pill i{color:var(--aqua);font-size:12px}
+
 /* Navegação e filtros */
 .page-nav{border:1px solid var(--mist);border-radius:14px;box-shadow:none;padding:5px}
 .page-tab{border-radius:10px;font-weight:600;color:var(--slate)}
@@ -567,31 +547,151 @@ header > *{position:relative;z-index:1}
 .btn-source:hover{transform:none}
 .btn-op-type,.btn-gpa{border-radius:999px}
 
-/* Rótulos de seção em caixa normal */
+/* Rótulos de seção */
 .section-label,.fin-section-title{text-transform:none;letter-spacing:-.1px;font-family:var(--font-heading);
-  font-size:15px;font-weight:600;color:var(--text);margin:22px 0 12px}
+  font-size:15px;font-weight:600;color:var(--text);margin:20px 0 12px}
 .fin-section-title::after{background:var(--mist)}
 
-/* Cards de indicadores: barra lateral indica a categoria */
-.kpi-grid{gap:12px}
-.kpi-card{
-  border:1px solid var(--mist);border-radius:var(--r);box-shadow:none;padding:18px 18px 18px 22px;background:#fff;
+/* ══════════════════════════════════════════════════════
+   NOVO GRID EXECUTIVO DE 9 CARDS (5 + 4)
+══════════════════════════════════════════════════════ */
+.kpi-exec-row-1{
+  display:grid;
+  grid-template-columns:repeat(5, minmax(0, 1fr));
+  gap:14px;
+  margin-bottom:14px;
 }
-.kpi-card::before{top:16px;bottom:16px;left:0;right:auto;width:4px;height:auto;border-radius:0 4px 4px 0;background:var(--mist)}
-.kpi-revenue::before{background:var(--mint)}
-.kpi-projection::before{background:var(--sun)}
-.kpi-wash::before{background:var(--aqua)}
-.kpi-dry::before{background:#3B8FD9}
-.kpi-today::before,.kpi-today-yesterday::before{background:var(--ink)}
-.kpi-cycles-machine::before,.kpi-pdvs::before,.kpi-torres::before,.kpi-maquinas::before{background:#8FA4B8}
-.kpi-weekday::before,.kpi-weather::before{background:#8FA4B8}
-.kpi-creditos::before{background:var(--mint)}
-.kpi-content h3{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;color:var(--slate);margin-bottom:8px}
-.kpi-value{font-family:var(--font-heading);font-size:26px;font-weight:700;letter-spacing:-.8px;color:var(--ink);
-  font-variant-numeric:tabular-nums}
-.kpi-subtext{font-size:11.5px;color:var(--slate)}
-.kpi-icon{width:40px;height:40px;border-radius:12px;font-size:16px;background:var(--foam)!important;color:var(--ink-2)!important}
-.kpi-revenue .kpi-value{color:#0B6B53}
+.kpi-exec-row-2{
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0, 1fr));
+  gap:14px;
+  margin-bottom:18px;
+}
+@media(max-width:1240px){
+  .kpi-exec-row-1{grid-template-columns:repeat(3, minmax(0, 1fr))}
+  .kpi-exec-row-2{grid-template-columns:repeat(2, minmax(0, 1fr))}
+}
+@media(max-width:760px){
+  .kpi-exec-row-1,.kpi-exec-row-2{grid-template-columns:1fr}
+}
+
+.exec-card{
+  background:#fff;
+  border:1px solid var(--mist);
+  border-radius:16px;
+  padding:18px 20px 15px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 2px 10px -6px rgba(14,42,71,.12);
+  transition:border-color .18s, transform .18s;
+}
+.exec-card:hover{border-color:#B9CCDA}
+.exec-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3.5px;background:var(--mist);
+}
+.exec-card.accent-mint::before{background:linear-gradient(90deg,#14A67E,#34D399)}
+.exec-card.accent-sun::before{background:linear-gradient(90deg,#E9A23B,#FBBF24)}
+.exec-card.accent-ink::before{background:linear-gradient(90deg,#0E2A47,#2563EB)}
+.exec-card.accent-aqua::before{background:linear-gradient(90deg,#1AAFD0,#3B8FD9)}
+.exec-card.accent-slate::before{background:linear-gradient(90deg,#8FA4B8,#CBD5E1)}
+
+.exec-card-top{display:flex;flex-direction:column;gap:8px}
+.exec-card-title{
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--slate);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+}
+.exec-main-val{
+  font-family:var(--font-heading);
+  font-size:clamp(22px, 1.8vw, 27px);
+  font-weight:700;
+  color:var(--ink);
+  letter-spacing:-.7px;
+  line-height:1.1;
+  font-variant-numeric:tabular-nums;
+  display:flex;
+  align-items:baseline;
+  gap:5px;
+  flex-wrap:wrap;
+}
+.exec-card.accent-mint .exec-main-val{color:#0B6B53}
+.exec-main-unit{
+  font-size:14px;
+  font-weight:600;
+  color:var(--slate);
+  letter-spacing:0;
+}
+.exec-sub-line{
+  font-size:12px;
+  color:var(--slate);
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  line-height:1.35;
+}
+.exec-delta-up{color:#0B6B53;font-weight:700;display:inline-flex;align-items:center;gap:3px}
+.exec-delta-down{color:#DC2626;font-weight:700;display:inline-flex;align-items:center;gap:3px}
+
+/* Pills internos dos cards */
+.exec-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;width:fit-content;
+}
+.exec-pill.mint{background:rgba(20,166,126,.12);color:#0B6B53}
+.exec-pill.amber{background:rgba(233,162,59,.15);color:#B45309}
+.exec-pill.red{background:rgba(224,86,74,.14);color:#DC2626}
+.exec-pill.foam{background:var(--foam);color:var(--ink);border:1px solid var(--mist)}
+.exec-pill-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
+
+/* Barras de progresso e mix */
+.exec-prog-wrap{margin-top:8px}
+.exec-prog-labels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--slate);font-weight:600;margin-bottom:4px}
+.exec-prog-track{height:7px;background:var(--foam);border-radius:999px;overflow:hidden;position:relative;border:1px solid #E5EEF5}
+.exec-prog-fill{height:100%;border-radius:999px;transition:width .5s ease}
+.exec-prog-fill.sun{background:linear-gradient(90deg,#14A67E 0%, #E9A23B 100%)}
+.exec-prog-fill.mint{background:linear-gradient(90deg,#14A67E,#1AAFD0)}
+
+/* Barra dividida Lavagem vs Secagem */
+.exec-mix-bar{display:flex;height:8px;border-radius:999px;overflow:hidden;gap:2px;margin:8px 0 6px;background:var(--foam)}
+.exec-mix-wash{background:#1AAFD0;height:100%;border-radius:999px 0 0 999px;transition:width .5s ease}
+.exec-mix-dry{background:#4F46E5;height:100%;border-radius:0 999px 999px 0;transition:width .5s ease}
+.exec-mix-stats{display:flex;justify-content:space-between;gap:8px;font-size:11px}
+.exec-mix-stat strong{display:block;font-family:var(--font-heading);font-size:13px;font-weight:700}
+.exec-mix-stat.wash strong{color:#0E8FAE}
+.exec-mix-stat.dry{text-align:right}
+.exec-mix-stat.dry strong{color:#4338CA}
+
+/* Mini Sparkline & Mini Bars */
+.exec-spark-box{height:38px;margin-top:8px;width:100%}
+.exec-spark-box svg{width:100%;height:100%;display:block;overflow:visible}
+.exec-mini-bars{display:flex;align-items:flex-end;gap:3px;height:36px;margin-top:8px}
+.exec-mini-bar{flex:1;border-radius:3px 3px 0 0;min-height:3px;transition:height .3s}
+
+/* Rodapé padronizado dos cards */
+.exec-card-footer{
+  margin-top:12px;
+  padding-top:9px;
+  border-top:1px solid #EDF2F7;
+  font-size:11px;
+  color:var(--slate);
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  line-height:1.35;
+}
+.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+.status-dot.ok{background:#14A67E}
+.status-dot.warn{background:#E9A23B}
+.status-dot.danger{background:#E0564A}
 
 /* Inteligência operacional: melhor em tinta, pior em grafite */
 .kpi-insight{border:none;border-radius:var(--r);padding:18px 20px}
@@ -632,23 +732,14 @@ tbody tr:hover{background:#F7FBFD}
   .app-container{padding:14px 12px 40px}
   header{padding:20px 18px;border-radius:18px}
   header::after{right:-200px;opacity:.6}
-  .kpi-value{font-size:22px}
   .page-nav{max-width:100%;overflow-x:auto;flex-wrap:nowrap}
   .page-tab{white-space:nowrap;flex-shrink:0}
 }
 
 .card-header > span{text-transform:none!important;letter-spacing:0!important}
 #average-cycles-badge{background:var(--foam)!important;color:var(--ink)!important;font-family:var(--font-heading)}
-#kpi-weekday-val{font-size:20px;letter-spacing:-.3px}
 .apexcharts-text{fill:#5B6E82!important;font-family:'Figtree',system-ui,sans-serif!important}
 .apexcharts-legend-text{font-family:'Figtree',system-ui,sans-serif!important;color:#14273B!important}
-
-/* ícone no canto: o número usa a largura inteira do card */
-.kpi-card{display:block}
-.kpi-card .kpi-content{min-width:0;padding-right:4px}
-.kpi-card .kpi-content h3{padding-right:40px}
-.kpi-card .kpi-icon{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:10px;font-size:13px}
-.kpi-value{font-size:clamp(21px,1.75vw,27px)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -668,6 +759,19 @@ tbody tr:hover{background:#F7FBFD}
       <div class="brand-info">
         <h1>Dashboard LAVAí</h1>
         <p style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">Todas as Unidades • Dashboard Consolidado <span id="last-update" style="opacity:0.85;font-size:11px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);padding:2px 8px;border-radius:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px"><i class="fas fa-clock" style="font-size:10px"></i> Atualizando...</span></p>
+        <!-- Badges contextuais (Clima & Dia da Semana) movidos dos cards para o cabeçalho -->
+        <div class="header-context-badges">
+          <span class="ctx-pill clickable" id="kpi-weather-card" onclick="abrirModalClima()" title="Clique para ver gráfico de temperatura e chuva">
+            <span id="kpi-weather-icon-box" style="display:inline-flex"><i class="fas fa-cloud-sun"></i></span>
+            <span id="kpi-weather-sub"><span>São Paulo: carregando...</span></span>
+            <strong id="kpi-weather-temp" style="color:var(--aqua);margin-left:2px">--°C</strong>
+          </span>
+          <span class="ctx-pill">
+            <i class="fas fa-calendar-day"></i>
+            <strong id="kpi-weekday-val">Hoje</strong>
+            <span id="kpi-weekday-sub" style="opacity:.8"><span>• carregando...</span></span>
+          </span>
+        </div>
       </div>
     </div>
     <div class="filter-bar">
@@ -730,7 +834,7 @@ tbody tr:hover{background:#F7FBFD}
     </div>
   </header>
 
-  <!-- PAGE NAVIGATION COM NOVA ABA DE TENDÊNCIAS -->
+  <!-- PAGE NAVIGATION -->
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:4px">
     <div class="page-nav">
       <button class="page-tab active" id="tab-dashboard" onclick="switchPage('dashboard')">
@@ -805,132 +909,198 @@ tbody tr:hover{background:#F7FBFD}
     </button>
   </div>
 
-  <!-- KPI MAIN -->
-  <div class="section-label">Desempenho Financeiro</div>
-  <div class="kpi-grid" id="kpi-main">
-    <div class="kpi-card kpi-revenue">
-      <div class="kpi-content"><h3>Valor Total Faturado</h3><div class="kpi-value" id="kpi-revenue-val">R$ 0,00</div>
-        <div class="kpi-subtext"><i class="fas fa-arrow-trend-up" style="color:var(--green)"></i><span>Receita real acumulada</span></div></div>
-      <div class="kpi-icon"><i class="fas fa-wallet"></i></div>
+  <!-- ══════════════════════════════════════════════════
+       KPI MAIN — NOVO LAYOUT CONSOLIDADO (5 + 4 CARDS)
+  ══════════════════════════════════════════════════ -->
+  <div class="section-label">Visão Geral Operacional e Financeira</div>
+
+  <!-- LINHA 1: 5 CARDS (FINANCEIRO, METAS & RITMO) -->
+  <div class="kpi-exec-row-1" id="kpi-main">
+
+    <!-- CARD 1: Valor Total Faturado -->
+    <div class="exec-card accent-mint">
+      <div class="exec-card-top">
+        <div class="exec-card-title"><span>Valor Total Faturado</span></div>
+        <div class="exec-main-val" id="kpi-revenue-val">R$ 0,00</div>
+        <div class="exec-sub-line" id="kpi-revenue-delta">
+          <span class="exec-delta-up"><i class="fas fa-arrow-trend-up"></i> Receita no período</span>
+        </div>
+        <div class="exec-spark-box" id="spark-revenue-box"></div>
+      </div>
+      <div class="exec-card-footer" id="kpi-creditos-sub">
+        <span>Receita real acumulada • Créditos: <strong id="kpi-creditos-val">0</strong></span>
+      </div>
     </div>
-    <div class="kpi-card kpi-projection">
-      <div class="kpi-content"><h3>Projeção de Faturamento</h3><div class="kpi-value" id="kpi-projection-val">R$ 0,00</div>
-        <div class="kpi-subtext" id="kpi-projection-sub"><span>Calculando...</span></div></div>
-      <div class="kpi-icon"><i class="fas fa-chart-line"></i></div>
-    </div>
-    <div class="kpi-card kpi-today">
-      <div class="kpi-content">
-        <h3 id="kpi-today-title">Vendas de Hoje</h3>
-        <div class="kpi-value" id="kpi-today-val">0</div>
-        <div class="kpi-subtext" id="kpi-today-sub">
-          <i class="fas fa-bullseye" style="color:#ec4899"></i>
-          <span>Meta: 0 | 0% atingida</span>
+
+    <!-- CARD 2: Projeção de Faturamento -->
+    <div class="exec-card accent-sun">
+      <div class="exec-card-top">
+        <div class="exec-card-title"><span>Projeção de Faturamento</span></div>
+        <div class="exec-main-val" id="kpi-projection-val">R$ 0,00</div>
+        <div class="exec-sub-line" id="kpi-projection-sub"><span>Calculando...</span></div>
+      </div>
+      <div class="exec-prog-wrap">
+        <div class="exec-prog-labels">
+          <span id="proj-meta-label">Realizado</span>
+          <span id="proj-target-label">Target Estimada</span>
+        </div>
+        <div class="exec-prog-track">
+          <div class="exec-prog-fill sun" id="proj-prog-fill" style="width:0%"></div>
         </div>
       </div>
-      <div class="kpi-icon"><i class="fas fa-shopping-bag"></i></div>
     </div>
-    <div class="kpi-card kpi-today-yesterday">
-      <div class="kpi-content">
-        <h3 id="kpi-today-yesterday-title">Hoje & Ontem</h3>
-        <div class="kpi-value" id="kpi-today-yesterday-val" style="font-size: 16px; line-height: 1.4; margin-top: 5px; font-weight: 700;">
-          Hoje: <span id="kpi-today-count" style="color:#10b981">0</span><br>
-          Ontem: <span id="kpi-yesterday-count" style="color:#ef4444">0</span>
+
+    <!-- CARD 3: Vendas no Período -->
+    <div class="exec-card accent-ink">
+      <div class="exec-card-top">
+        <div class="exec-card-title"><span id="kpi-today-title">Vendas no Período</span></div>
+        <div class="exec-main-val">
+          <span id="kpi-today-val">0</span>
+          <span class="exec-main-unit" id="kpi-sales-goal-denom">/ 0</span>
         </div>
-        <div class="kpi-subtext" id="kpi-today-yesterday-sub">
-          <i class="fas fa-calendar-check" style="color:#0ea5e9"></i>
-          <span>Carregando...</span>
+        <div id="kpi-sales-pill-wrap">
+          <span class="exec-pill mint" id="kpi-sales-pill">0% da Meta Atingida</span>
         </div>
-      </div>
-      <div class="kpi-icon"><i class="fas fa-history"></i></div>
-    </div>
-    <div class="kpi-card kpi-wash">
-      <div class="kpi-content"><h3>Ciclos de Lavagem</h3><div class="kpi-value" id="kpi-wash-val">0</div>
-        <div class="kpi-subtext"><i class="fas fa-rotate" style="color:var(--cyan)"></i><span>Produto 7000/7004</span></div></div>
-      <div class="kpi-icon"><i class="fas fa-rotate"></i></div>
-    </div>
-    <div class="kpi-card kpi-dry">
-      <div class="kpi-content"><h3>Ciclos de Secagem</h3><div class="kpi-value" id="kpi-dry-val">0</div>
-        <div class="kpi-subtext"><i class="fas fa-wind" style="color:var(--teal)"></i><span>Outros produtos</span></div></div>
-      <div class="kpi-icon"><i class="fas fa-wind"></i></div>
-    </div>
-    <div class="kpi-card kpi-cycles-machine">
-      <div class="kpi-content">
-        <h3>Ciclos por Máquina/Dia</h3>
-        <div class="kpi-value" id="kpi-machine-cycles-val">0,0</div>
-        <div class="kpi-subtext" id="kpi-machine-cycles-sub">
-          <i class="fas fa-calculator" style="color:#6366f1"></i>
-          <span>(Lavagens + Secagens) ÷ máquinas ÷ dias</span>
+        <div class="exec-prog-wrap" style="margin-top:4px">
+          <div class="exec-prog-labels">
+            <span id="kpi-today-sub">Meta: 0 ciclos</span>
+            <span id="kpi-sales-pct-txt">0%</span>
+          </div>
+          <div class="exec-prog-track">
+            <div class="exec-prog-fill mint" id="kpi-sales-bar" style="width:0%"></div>
+          </div>
         </div>
       </div>
-      <div class="kpi-icon"><i class="fas fa-gears"></i></div>
+      <div class="exec-card-footer" id="kpi-sales-pace-footer">
+        <span>Calculando ritmo vs. dias decorridos...</span>
+      </div>
     </div>
-    <div class="kpi-card kpi-pdvs">
-      <div class="kpi-content">
-        <h3>Quantidade de PDVs</h3>
-        <div class="kpi-value" id="kpi-pdvs-val">0</div>
-        <div class="kpi-subtext">
-          <i class="fas fa-store" style="color:var(--purple)"></i>
-          <span>PDVs ativos no período</span>
+
+    <!-- CARD 4: Ciclos Hoje (vs. Mesmo Dia da Semana) -->
+    <div class="exec-card accent-aqua">
+      <div class="exec-card-top">
+        <div class="exec-card-title"><span id="kpi-today-yesterday-title">Ciclos Hoje</span></div>
+        <div class="exec-main-val">
+          <span id="kpi-today-count">0</span>
+          <span class="exec-main-unit">ciclos</span>
+        </div>
+        <div class="exec-sub-line">
+          <span>Ontem: <strong id="kpi-yesterday-count" style="color:var(--ink)">0</strong> ciclos</span>
+        </div>
+        <div class="exec-sub-line" id="kpi-wow-compare">
+          <span class="exec-delta-up">Calculando comparativo...</span>
+        </div>
+        <div class="exec-mini-bars" id="mini-bars-today-box"></div>
+      </div>
+      <div class="exec-card-footer" id="kpi-today-yesterday-sub" style="display:none">
+        <span>Hoje</span>
+      </div>
+    </div>
+
+    <!-- CARD 5: Ticket Médio & RevPAM -->
+    <div class="exec-card accent-slate">
+      <div class="exec-card-top">
+        <div class="exec-card-title"><span>Ticket Médio &amp; RevPAM</span></div>
+        <div class="exec-main-val">
+          <span id="kpi-ticket-val">R$ 0,00</span>
+          <span class="exec-main-unit">/ ciclo</span>
+        </div>
+        <div class="exec-sub-line" style="font-weight:600;color:var(--ink-2)">
+          <span id="kpi-revpam-val">R$ 0,00 / máq / dia</span>
         </div>
       </div>
-      <div class="kpi-icon" style="background:rgba(139,92,246,.12);color:var(--purple)"><i class="fas fa-store"></i></div>
+      <div class="exec-card-footer">
+        <span>Ciclos por máquina/dia: <strong id="kpi-ticket-cycles-ref" style="color:var(--ink)">0,0</strong></span>
+      </div>
     </div>
-    <div class="kpi-card kpi-torres">
-      <div class="kpi-content">
-        <h3>Quantidade de Torres</h3>
-        <div class="kpi-value" id="kpi-torres-val">0</div>
-        <div class="kpi-subtext">
-          <i class="fas fa-layer-group" style="color:var(--amber)"></i>
-          <span>Torres/Stacks ativas</span>
+
+  </div><!-- /kpi-exec-row-1 -->
+
+  <!-- LINHA 2: 4 CARDS (PARQUE, MIX DE CICLOS, GIRO & SAÚDE DA REDE) -->
+  <div class="kpi-exec-row-2">
+
+    <!-- CARD 6: Parque Instalado (Base Ativa) -->
+    <div class="exec-card accent-slate">
+      <div class="exec-card-top">
+        <div class="exec-card-title"><span>Parque Instalado (Base Ativa)</span></div>
+        <div class="exec-main-val">
+          <span id="kpi-maquinas-val">0</span>
+          <span class="exec-main-unit">Máquinas</span>
+        </div>
+        <div class="exec-pill-row">
+          <span class="exec-pill foam"><strong id="kpi-pdvs-val">0</strong> PDVs ativos</span>
+          <span class="exec-pill foam"><strong id="kpi-torres-val">0</strong> Torres</span>
+        </div>
+        <div class="exec-sub-line" style="margin-top:2px">
+          <span>Lavadoras + Secadoras (2 máq/torre)</span>
         </div>
       </div>
-      <div class="kpi-icon" style="background:rgba(245,158,11,.12);color:var(--amber)"><i class="fas fa-layer-group"></i></div>
+      <div class="exec-card-footer" id="kpi-park-footer">
+        <span class="status-dot ok"></span><span>Base ativa no período</span>
+      </div>
     </div>
-    <div class="kpi-card kpi-maquinas">
-      <div class="kpi-content">
-        <h3>Quantidade de Máquinas</h3>
-        <div class="kpi-value" id="kpi-maquinas-val">0</div>
-        <div class="kpi-subtext">
-          <i class="fas fa-soap" style="color:var(--green)"></i>
-          <span>Lavadoras + Secadoras</span>
+
+    <!-- CARD 7: Mix de Ciclos (Lavagem vs Secagem) -->
+    <div class="exec-card accent-aqua">
+      <div class="exec-card-top">
+        <div class="exec-card-title"><span>Mix de Ciclos (Lavagem vs Secagem)</span></div>
+        <div class="exec-main-val">
+          <span id="kpi-total-cycles-val">0</span>
+          <span class="exec-main-unit">Ciclos Totais</span>
+        </div>
+        <div class="exec-mix-bar">
+          <div class="exec-mix-wash" id="mix-bar-wash" style="width:50%"></div>
+          <div class="exec-mix-dry" id="mix-bar-dry" style="width:50%"></div>
+        </div>
+        <div class="exec-mix-stats">
+          <div class="exec-mix-stat wash">
+            <strong id="kpi-wash-val">0</strong>
+            <span id="kpi-wash-pct">Lavagem (0%)</span>
+          </div>
+          <div class="exec-mix-stat dry">
+            <strong id="kpi-dry-val">0</strong>
+            <span id="kpi-dry-pct">Secagem (0%)</span>
+          </div>
         </div>
       </div>
-      <div class="kpi-icon" style="background:rgba(16,185,129,.12);color:var(--green)"><i class="fas fa-soap"></i></div>
+      <div class="exec-card-footer">
+        <span class="exec-pill foam" id="kpi-dry-conversion-pill">Taxa de Secagem: 0,0%</span>
+      </div>
     </div>
-    <div class="kpi-card kpi-weekday" style="--before-bg:linear-gradient(90deg,#ef4444,#f87171)">
-      <div class="kpi-content">
-        <h3>Dia da Semana</h3>
-        <div class="kpi-value" id="kpi-weekday-val">Múltiplos</div>
-        <div class="kpi-subtext" id="kpi-weekday-sub">
-          <i class="fas fa-calendar-day" style="color:#ef4444"></i>
-          <span>Período selecionado</span>
+
+    <!-- CARD 8: Giro & Eficiência -->
+    <div class="exec-card accent-slate">
+      <div class="exec-card-top">
+        <div class="exec-card-title"><span>Giro &amp; Eficiência</span></div>
+        <div class="exec-main-val">
+          <span id="kpi-machine-cycles-val">0,0</span>
+          <span class="exec-main-unit">ciclos / máq. dia</span>
+        </div>
+        <div class="exec-spark-box" id="spark-efficiency-box"></div>
+      </div>
+      <div class="exec-card-footer" id="kpi-machine-cycles-sub">
+        <span>Meta ideal: 2,5 • Calculando...</span>
+      </div>
+    </div>
+
+    <!-- CARD 9: Saúde da Rede -->
+    <div class="exec-card accent-mint" id="card-network-health">
+      <div class="exec-card-top">
+        <div class="exec-card-title"><span>Saúde da Rede</span></div>
+        <div class="exec-main-val">
+          <span id="kpi-health-active">0</span>
+          <span class="exec-main-unit" id="kpi-health-total">/ 0 PDVs Ativos</span>
+        </div>
+        <div>
+          <span class="exec-pill mint" id="kpi-health-badge">100% Operacional</span>
         </div>
       </div>
-      <div class="kpi-icon" style="background:rgba(239,68,68,.12);color:#ef4444"><i class="fas fa-calendar-day"></i></div>
-    </div>
-    <div class="kpi-card kpi-weather" id="kpi-weather-card" style="cursor:pointer" onclick="abrirModalClima()">
-      <div class="kpi-content">
-        <h3>Clima São Paulo</h3>
-        <div class="kpi-value" id="kpi-weather-temp">--°C</div>
-        <div class="kpi-subtext" id="kpi-weather-sub">
-          <i class="fas fa-cloud-sun" style="color:var(--cyan)"></i>
-          <span>Carregando clima...</span>
-        </div>
+      <div class="exec-card-footer" id="kpi-health-footer">
+        <span class="status-dot ok"></span><span>Verificando giro nas últimas 24h...</span>
       </div>
-      <div class="kpi-icon" id="kpi-weather-icon-box" style="background:rgba(14,165,233,.12);color:var(--cyan)"><i class="fas fa-cloud-sun"></i></div>
     </div>
-    <div class="kpi-card kpi-creditos">
-      <div class="kpi-content">
-        <h3>Créditos Concedidos</h3>
-        <div class="kpi-value" id="kpi-creditos-val">0</div>
-        <div class="kpi-subtext" id="kpi-creditos-sub">
-          <i class="fas fa-gift" style="color:#059669"></i>
-          <span>Ciclos grátis (R$ 0,00) — fora da contagem de vendas</span>
-        </div>
-      </div>
-      <div class="kpi-icon" style="background:rgba(16,185,129,.12);color:#059669"><i class="fas fa-gift"></i></div>
-    </div>
-  </div><!-- /kpi-grid -->
+
+  </div><!-- /kpi-exec-row-2 -->
 
   <!-- DASHBOARD PAGE CONTENT -->
   <div id="page-dashboard">
@@ -1046,9 +1216,6 @@ tbody tr:hover{background:#F7FBFD}
        PÁGINA: RESULTADOS FINANCEIROS
   ══════════════════════════════════════════════ -->
   <div id="page-resultados">
-
-    <!-- Filtros financeiros -->
-    <!-- Titulo consolidado com toggle de visualização integrado -->
     <div class="fin-section-title" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
       <span><i class="fas fa-chart-pie" style="color:var(--cyan)"></i> Consolidado Financeiro</span>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -1139,7 +1306,6 @@ tbody tr:hover{background:#F7FBFD}
         </table>
       </div>
     </div>
-
   </div><!-- /page-resultados -->
 
   <!-- ══════════════════════════════════════════════
@@ -1410,7 +1576,6 @@ const MATRICULA_PDV_MAP = {
   '707317086': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 2', maquina: 'Secadora' },
   '707317126': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 3', maquina: 'Lavadora' },
   '707317098': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 3', maquina: 'Secadora' },
-  // Terminal novo desde 22/10/2026 — substituiu o 359479550 (You Go 2 Lavadora)
   '707321962': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 2', maquina: 'Lavadora' },
 };
 
@@ -1434,25 +1599,15 @@ const PDV_MERGE_MAP = [
   { pattern: /^3#\s*extra\s*rio\s*branco$/i, canonical: '3# Extra Rio Branco' },
 ];
 
-// ── Remapeamentos Temporais de PDV ───────────────────────────────
-// Cada regra define: quais PDVs de origem, em qual período (ano/mês),
-// devem ser contabilizados como outro PDV (pdvDestino).
-// Isso permite corrigir atribuições sem alterar os dados brutos.
 const PDV_TEMPORAL_REMAP = [
   {
-    // Ago/2026: vendas de 33# Camila Paraisópolis → 41# Imigrantes 2
     pdvOrigem:   /33#\s*Camila\s*Parais[oó]polis/i,
-    anoInicio: 2026, mesInicio: 8,   // mês 1-12
+    anoInicio: 2026, mesInicio: 8,
     anoFim:    2026, mesFim:    8,
     pdvDestino:  '41# Imigrantes 2',
   },
 ];
 
-/**
- * Aplica as regras de PDV_TEMPORAL_REMAP sobre o array de linhas,
- * substituindo r[C.maquina] (e r[0] quando for a coluna cliente/PDV)
- * quando a data da linha cai dentro do período configurado.
- */
 function applyTemporalPdvRemap(rows) {
   if (!PDV_TEMPORAL_REMAP.length) return rows;
   return rows.map(r => {
@@ -1466,7 +1621,7 @@ function applyTemporalPdvRemap(rows) {
       const maqAtual = (r[C.maquina] || '').trim();
       const cliAtual = (r[0]         || '').trim();
       if (regra.pdvOrigem.test(maqAtual)) {
-        r = r.slice(); // evita mutar a referência original
+        r = r.slice();
         r[C.maquina] = regra.pdvDestino;
       } else if (regra.pdvOrigem.test(cliAtual)) {
         r = r.slice();
@@ -1690,7 +1845,6 @@ function getYesterdayStr() {
   const d = new Date(); d.setDate(d.getDate() - 1);
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 }
-// Venda de R$ 0,00 = crédito concedido (ciclo grátis): conta como ciclo, não como venda
 function isCredito(r){
   const t = (r[C.tipo] || '').toLowerCase();
   return toNum(r[C.total]) === 0 || t.includes('crédito concedido') || t.includes('credito concedido') || t === 'grátis' || t === 'gratis';
@@ -1753,7 +1907,6 @@ function toggleGPA(){
 
 function buildFilters(){
   const selYear = document.getElementById('filter-year');
-  const currentYear = selYear ? selYear.value : 'all';
   const years = new Set();
   allRows.forEach(r => { const d = parseDate(r[C.data]); if (d) years.add(d.getFullYear()); });
   const prevYearVal = selYear.value;
@@ -1902,57 +2055,251 @@ function getFilteredDaysCount() {
   return Math.max(1, Math.ceil((new Date(d2.getFullYear(), d2.getMonth(), d2.getDate()) - new Date(d1.getFullYear(), d1.getMonth(), d1.getDate())) / (1000 * 60 * 60 * 24)) + 1);
 }
 
-function renderKPIs(){
-  const total=filtered.reduce((s,r)=>s+toNum(r[C.total]),0);
-  let washCycles = 0, dryCycles = 0;
-  filtered.forEach(r => { const cycles = getRowCycles(r); if (isMaqWash(r)) washCycles += cycles; else if (isMaqDry(r)) dryCycles += cycles; });
-  document.getElementById('kpi-revenue-val').textContent=fmtBRL(total);
-  document.getElementById('kpi-wash-val').textContent=washCycles.toLocaleString('pt-BR');
-  document.getElementById('kpi-dry-val').textContent=dryCycles.toLocaleString('pt-BR');
+/* Helper SVG Sparkline suave */
+function buildSparklineSVG(values, strokeColor, fillId) {
+  if (!values || values.length < 2) {
+    return `<svg viewBox="0 0 180 38" preserveAspectRatio="none"><line x1="0" y1="22" x2="180" y2="22" stroke="#DCE6EE" stroke-width="2" stroke-dasharray="4 3"/></svg>`;
+  }
+  const min = Math.min(...values), max = Math.max(...values);
+  const range = (max - min) || 1;
+  const w = 180, h = 38, padY = 4;
+  const pts = values.map((v, i) => {
+    const x = (i / (values.length - 1)) * w;
+    const y = h - padY - ((v - min) / range) * (h - padY * 2);
+    return [x, y];
+  });
+  let d = `M ${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 1; i < pts.length; i++) {
+    const cx = ((pts[i - 1][0] + pts[i][0]) / 2).toFixed(1);
+    d += ` Q ${cx},${pts[i - 1][1].toFixed(1)} ${pts[i][0].toFixed(1)},${pts[i][1].toFixed(1)}`;
+  }
+  const areaD = `${d} L ${w},${h} L 0,${h} Z`;
+  return `
+    <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="${fillId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+      <path d="${areaD}" fill="url(#${fillId})"/>
+      <path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>`;
+}
 
+function renderKPIs(){
+  const total = filtered.reduce((s, r) => s + toNum(r[C.total]), 0);
+  let washCycles = 0, dryCycles = 0;
+  const dailyMap = {};
+
+  filtered.forEach(r => {
+    const cycles = getRowCycles(r);
+    if (isMaqWash(r)) washCycles += cycles;
+    else if (isMaqDry(r)) dryCycles += cycles;
+
+    const dt = parseDate(r[C.data]);
+    if (dt) {
+      const key = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+      if (!dailyMap[key]) dailyMap[key] = { rev: 0, cycles: 0 };
+      dailyMap[key].rev += toNum(r[C.total]);
+      dailyMap[key].cycles += cycles;
+    }
+  });
+
+  const sortedDailyKeys = Object.keys(dailyMap).sort();
+  const revSeries = sortedDailyKeys.slice(-14).map(k => dailyMap[k].rev);
+
+  // Card 1: Valor Total Faturado
+  document.getElementById('kpi-revenue-val').textContent = fmtBRL(total);
+  document.getElementById('spark-revenue-box').innerHTML = buildSparklineSVG(revSeries, '#14A67E', 'gradRevSpark');
+
+  // Comparativo de faturamento com o período anterior equivalente
+  const numDays = getFilteredDaysCount() || 1;
+  const filterPdv = document.getElementById('filter-pdv').value;
+  const datesInFiltered = filtered.map(r => parseDate(r[C.data])).filter(Boolean);
+  let prevDeltaHtml = `<span class="exec-delta-up"><i class="fas fa-arrow-trend-up"></i> Receita acumulada no período</span>`;
+  if (datesInFiltered.length > 0 && numDays <= 90) {
+    const minD = new Date(Math.min(...datesInFiltered));
+    const prevEnd = new Date(minD.getFullYear(), minD.getMonth(), minD.getDate() - 1, 23, 59, 59);
+    const prevStart = new Date(prevEnd.getFullYear(), prevEnd.getMonth(), prevEnd.getDate() - (numDays - 1), 0, 0, 0);
+    const prevTotal = allRows.reduce((s, r) => {
+      const d = parseDate(r[C.data]);
+      if (!d || d < prevStart || d > prevEnd) return s;
+      if (filterOpType !== 'all') { const c = findCustoPDV((r[C.maquina] || '').trim()); if ((c ? c.tipo : 'RUA') !== filterOpType) return s; }
+      if (!rowPassaNucleo(r)) return s;
+      if (filterPdv !== 'all' && getCanonicalPdvName(r) !== filterPdv) return s;
+      if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return s;
+      return s + toNum(r[C.total]);
+    }, 0);
+    if (prevTotal > 0) {
+      const diffPct = ((total - prevTotal) / prevTotal) * 100;
+      const cls = diffPct >= 0 ? 'exec-delta-up' : 'exec-delta-down';
+      const arrow = diffPct >= 0 ? '↗' : '↘';
+      prevDeltaHtml = `<span class="${cls}">${arrow} ${diffPct >= 0 ? '+' : ''}${fmtN(diffPct, 1)}%</span><span>vs. período ant. (${fmtBRL(prevTotal)})</span>`;
+    }
+  }
+  document.getElementById('kpi-revenue-delta').innerHTML = prevDeltaHtml;
+
+  // Card 6 & Card 7: Base Ativa + Mix de Ciclos
   const pdvsAtivos = new Set(); let totalTorres = 0;
-  filtered.forEach(r => { const pdv = normalizePdvName((r[C.maquina] || '').trim()); if (!pdv) return; const custoObj = findCustoPDV(pdv); if (!custoObj) return; if (!pdvsAtivos.has(custoObj.pdv)) { pdvsAtivos.add(custoObj.pdv); totalTorres += custoObj.stack; } });
+  filtered.forEach(r => {
+    const pdv = normalizePdvName((r[C.maquina] || '').trim());
+    if (!pdv) return;
+    const custoObj = findCustoPDV(pdv);
+    if (!custoObj) return;
+    if (!pdvsAtivos.has(custoObj.pdv)) { pdvsAtivos.add(custoObj.pdv); totalTorres += custoObj.stack; }
+  });
+  const totalMaquinas = totalTorres * 2;
   document.getElementById('kpi-pdvs-val').textContent = pdvsAtivos.size.toLocaleString('pt-BR');
   document.getElementById('kpi-torres-val').textContent = totalTorres.toLocaleString('pt-BR');
-  document.getElementById('kpi-maquinas-val').textContent = (totalTorres * 2).toLocaleString('pt-BR');
+  document.getElementById('kpi-maquinas-val').textContent = totalMaquinas.toLocaleString('pt-BR');
 
+  const totalCycles = washCycles + dryCycles;
+  const washPct = totalCycles > 0 ? (washCycles / totalCycles) * 100 : 50;
+  const dryPct = totalCycles > 0 ? (dryCycles / totalCycles) * 100 : 50;
+  const dryConversion = washCycles > 0 ? (dryCycles / washCycles) * 100 : 0;
+
+  document.getElementById('kpi-total-cycles-val').textContent = totalCycles.toLocaleString('pt-BR');
+  document.getElementById('kpi-wash-val').textContent = washCycles.toLocaleString('pt-BR');
+  document.getElementById('kpi-dry-val').textContent = dryCycles.toLocaleString('pt-BR');
+  document.getElementById('kpi-wash-pct').textContent = `Lavagem (${fmtN(washPct, 1)}%)`;
+  document.getElementById('kpi-dry-pct').textContent = `Secagem (${fmtN(dryPct, 1)}%)`;
+  document.getElementById('mix-bar-wash').style.width = `${washPct.toFixed(1)}%`;
+  document.getElementById('mix-bar-dry').style.width = `${dryPct.toFixed(1)}%`;
+  document.getElementById('kpi-dry-conversion-pill').textContent = `Taxa de Secagem: ${fmtN(dryConversion, 1)}%`;
+
+  // Header Badge: Dia da Semana
   const daysOfWeek = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
   let weekdayText = "", weekdaySub = "";
   if (dtFrom && dtTo) {
     const diffDays = Math.ceil(Math.abs(dtTo.getTime() - dtFrom.getTime()) / (1000 * 3600 * 24));
-    if (diffDays === 0 || dtFrom.toDateString() === dtTo.toDateString()) { weekdayText = daysOfWeek[dtFrom.getDay()]; weekdaySub = `Dia ${dtFrom.getDate().toString().padStart(2, '0')}/${(dtFrom.getMonth()+1).toString().padStart(2, '0')}/${dtFrom.getFullYear()}`; } 
-    else { weekdayText = "Múltiplos"; weekdaySub = `Período de ${diffDays + 1} dias`; }
+    if (diffDays === 0 || dtFrom.toDateString() === dtTo.toDateString()) {
+      weekdayText = daysOfWeek[dtFrom.getDay()];
+      weekdaySub = `• ${dtFrom.getDate().toString().padStart(2, '0')}/${(dtFrom.getMonth()+1).toString().padStart(2, '0')}/${dtFrom.getFullYear()}`;
+    } else {
+      weekdayText = "Período";
+      weekdaySub = `• ${diffDays + 1} dias`;
+    }
   } else {
-    const today = new Date(); weekdayText = daysOfWeek[today.getDay()]; weekdaySub = `Hoje: ${today.getDate().toString().padStart(2, '0')}/${(today.getMonth()+1).toString().padStart(2, '0')}/${today.getFullYear()}`;
+    const today = new Date();
+    weekdayText = daysOfWeek[today.getDay()];
+    weekdaySub = `• ${today.getDate().toString().padStart(2, '0')}/${(today.getMonth()+1).toString().padStart(2, '0')}/${today.getFullYear()}`;
   }
-  document.getElementById('kpi-weekday-val').textContent = weekdayText; document.getElementById('kpi-weekday-sub').querySelector('span').textContent = weekdaySub;
+  document.getElementById('kpi-weekday-val').textContent = weekdayText;
+  document.getElementById('kpi-weekday-sub').querySelector('span').textContent = weekdaySub;
 
-  const numDays = getFilteredDaysCount() || 1, filterPdv = document.getElementById('filter-pdv').value;
-  let dailyGoal = (filterPdv !== 'all' || filterOpType !== 'all') ? (totalTorres * 2) * 2.56 : 200;
-  const periodGoal = Math.round(dailyGoal * numDays), periodSales = filtered.filter(r => !isCredito(r)).length;
+  // Card 3: Vendas no Período + Barra de Progresso + Ritmo
+  let dailyGoal = (filterPdv !== 'all' || filterOpType !== 'all') ? totalMaquinas * 2.56 : 200;
+  const periodGoal = Math.round(dailyGoal * numDays);
+  const periodSales = filtered.filter(r => !isCredito(r)).length;
   const creditos = filtered.filter(isCredito);
+
   const elCred = document.getElementById('kpi-creditos-val');
   if (elCred) {
     elCred.textContent = creditos.length.toLocaleString('pt-BR');
     const pdvsCred = [...new Set(creditos.map(getCanonicalPdvName))];
-    document.getElementById('kpi-creditos-sub').querySelector('span').textContent =
-      creditos.length ? `Ciclos grátis no período · ${pdvsCred.slice(0,2).join(', ')}${pdvsCred.length>2?'…':''}` : 'Nenhum ciclo grátis no período';
+    document.getElementById('kpi-creditos-sub').innerHTML = creditos.length
+      ? `<span>Receita real acumulada • <strong style="color:#0B6B53">${creditos.length} grátis</strong> (${pdvsCred.slice(0,2).join(', ')}${pdvsCred.length>2?'…':''})</span>`
+      : `<span>Receita real acumulada • Créditos: <strong id="kpi-creditos-val">0</strong></span>`;
   }
-  let pctText = "", pctColor = "";
-  if (periodGoal > 0) { const pct = Math.round((periodSales / periodGoal) * 100); pctText = `${pct}% da meta atingida`; pctColor = pct >= 100 ? '#10b981' : '#ef4444'; } 
-  else { pctText = "Sem meta"; pctColor = 'var(--text-muted)'; }
+
+  const pctGoal = periodGoal > 0 ? Math.round((periodSales / periodGoal) * 100) : 0;
+  const barWidth = Math.min(100, Math.max(0, pctGoal));
   document.getElementById('kpi-today-title').textContent = numDays === 1 ? 'Vendas do Dia' : 'Vendas no Período';
   document.getElementById('kpi-today-val').textContent = periodSales.toLocaleString('pt-BR');
-  document.getElementById('kpi-today-sub').innerHTML = `<i class="fas fa-bullseye" style="color:${pctColor}"></i><span>Meta: ${periodGoal} | <strong style="color:${pctColor}">${pctText}</strong></span>`;
+  document.getElementById('kpi-sales-goal-denom').textContent = periodGoal > 0 ? `/ ${periodGoal.toLocaleString('pt-BR')}` : '';
+  document.getElementById('kpi-today-sub').textContent = `Meta: ${periodGoal.toLocaleString('pt-BR')} ciclos`;
+  document.getElementById('kpi-sales-pct-txt').textContent = `${pctGoal}%`;
+  document.getElementById('kpi-sales-bar').style.width = `${barWidth}%`;
 
+  const pillEl = document.getElementById('kpi-sales-pill');
+  pillEl.textContent = periodGoal > 0 ? `${pctGoal}% da Meta Atingida` : 'Sem meta definida';
+  pillEl.className = 'exec-pill ' + (pctGoal >= 90 ? 'mint' : pctGoal >= 65 ? 'amber' : 'red');
+
+  const paceDiff = pctGoal - 100;
+  document.getElementById('kpi-sales-pace-footer').innerHTML = periodGoal > 0
+    ? (paceDiff >= 0
+        ? `<span class="exec-delta-up">Ritmo +${paceDiff}% acima</span><span>da meta do período</span>`
+        : `<span class="exec-delta-down">Ritmo ${paceDiff}% abaixo</span><span>da meta do período</span>`)
+    : `<span>Acompanhamento de volume</span>`;
+
+  // Card 4: Ciclos Hoje vs. Ontem e vs. Média do Mesmo Dia da Semana
   const todayStr = getTodayStr(), yesterdayStr = getYesterdayStr();
-  const todayRows = allRows.filter(r => { if (filterPdv !== 'all') { const custoObj = findCustoPDV((r[C.maquina] || '').trim()); if ((custoObj ? custoObj.pdv : (r[C.maquina] || '').trim()) !== filterPdv) return false; } if (filterOpType !== 'all') { const custoObj = findCustoPDV((r[C.maquina] || '').trim()); if ((custoObj ? custoObj.tipo : 'RUA') !== filterOpType) return false; } if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false; if (!rowPassaNucleo(r)) return false; return r[C.data] === todayStr; });
-  const yesterdayRows = allRows.filter(r => { if (filterPdv !== 'all') { const custoObj = findCustoPDV((r[C.maquina] || '').trim()); if ((custoObj ? custoObj.pdv : (r[C.maquina] || '').trim()) !== filterPdv) return false; } if (filterOpType !== 'all') { const custoObj = findCustoPDV((r[C.maquina] || '').trim()); if ((custoObj ? custoObj.tipo : 'RUA') !== filterOpType) return false; } if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false; if (!rowPassaNucleo(r)) return false; return r[C.data] === yesterdayStr; });
-  document.getElementById('kpi-today-count').textContent = todayRows.filter(r => !isCredito(r)).length.toLocaleString('pt-BR');
-  document.getElementById('kpi-yesterday-count').textContent = yesterdayRows.filter(r => !isCredito(r)).length.toLocaleString('pt-BR');
-  document.getElementById('kpi-today-yesterday-sub').querySelector('span').textContent = `Hoje: ${todayStr}`;
+  const matchActiveFilters = (r) => {
+    if (filterPdv !== 'all') {
+      const custoObj = findCustoPDV((r[C.maquina] || '').trim());
+      if ((custoObj ? custoObj.pdv : (r[C.maquina] || '').trim()) !== filterPdv) return false;
+    }
+    if (filterOpType !== 'all') {
+      const custoObj = findCustoPDV((r[C.maquina] || '').trim());
+      if ((custoObj ? custoObj.tipo : 'RUA') !== filterOpType) return false;
+    }
+    if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false;
+    if (!rowPassaNucleo(r)) return false;
+    return true;
+  };
 
-  const now = new Date(), filterYear = document.getElementById('filter-year').value, filterMonth = document.getElementById('filter-month').value;
+  const todayRows = allRows.filter(r => matchActiveFilters(r) && r[C.data] === todayStr);
+  const yesterdayRows = allRows.filter(r => matchActiveFilters(r) && r[C.data] === yesterdayStr);
+  const todayCount = todayRows.filter(r => !isCredito(r)).length;
+  const yesterdayCount = yesterdayRows.filter(r => !isCredito(r)).length;
+
+  const now = new Date();
+  const todayDow = now.getDay();
+  const dowShort = ['domingos', 'segundas', 'terças', 'quartas', 'quintas', 'sextas', 'sábados'][todayDow];
+  document.getElementById('kpi-today-yesterday-title').textContent = `Ciclos Hoje (vs. ${DOW[todayDow]})`;
+  document.getElementById('kpi-today-count').textContent = todayCount.toLocaleString('pt-BR');
+  document.getElementById('kpi-yesterday-count').textContent = yesterdayCount.toLocaleString('pt-BR');
+
+  // Média das últimas 4 ocorrências do mesmo dia da semana (até o horário atual para comparação justa)
+  const curMinutes = now.getHours() * 60 + now.getMinutes();
+  const sameDowTotals = {};
+  allRows.forEach(r => {
+    if (!matchActiveFilters(r) || isCredito(r)) return;
+    const d = parseDate(r[C.data]);
+    if (!d || d.getDay() !== todayDow) return;
+    const diffDaysAgo = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - d) / 86400000);
+    if (diffDaysAgo >= 7 && diffDaysAgo <= 35) {
+      const hp = (r[C.hora] || '00:00').split(':');
+      const rMins = (parseInt(hp[0] || '0', 10) * 60) + parseInt(hp[1] || '0', 10);
+      if (rMins <= curMinutes) {
+        sameDowTotals[r[C.data]] = (sameDowTotals[r[C.data]] || 0) + 1;
+      }
+    }
+  });
+  const dowSamples = Object.values(sameDowTotals);
+  const dowAvgSameHour = dowSamples.length > 0 ? dowSamples.reduce((a, b) => a + b, 0) / dowSamples.length : 0;
+  if (dowAvgSameHour > 0) {
+    const wowPct = ((todayCount - dowAvgSameHour) / dowAvgSameHour) * 100;
+    const cls = wowPct >= 0 ? 'exec-delta-up' : 'exec-delta-down';
+    const arrow = wowPct >= 0 ? '↗' : '↘';
+    document.getElementById('kpi-wow-compare').innerHTML = `<span class="${cls}">${arrow} ${wowPct >= 0 ? '+' : ''}${fmtN(wowPct, 0)}%</span><span>vs. média das ${dowShort} (até agora)</span>`;
+  } else {
+    document.getElementById('kpi-wow-compare').innerHTML = `<span>Sem histórico recente de ${dowShort}</span>`;
+  }
+
+  // Mini barras dos últimos 12 dias na base do card 4
+  const last12Days = [];
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    last12Days.push(dailyMap[k] ? dailyMap[k].cycles : 0);
+  }
+  const maxBar12 = Math.max(...last12Days, 1);
+  document.getElementById('mini-bars-today-box').innerHTML = last12Days.map((v, idx) => {
+    const hPct = Math.max(8, Math.round((v / maxBar12) * 100));
+    const color = idx === 11 ? '#1AAFD0' : (idx % 2 === 0 ? '#0E2A47' : '#94A3B8');
+    return `<div class="exec-mini-bar" style="height:${hPct}%;background:${color}"></div>`;
+  }).join('');
+
+  // Card 5: Ticket Médio & RevPAM
+  const ticketMedio = totalCycles > 0 ? total / totalCycles : 0;
+  const revpam = (totalMaquinas > 0 && numDays > 0) ? (total / totalMaquinas) / numDays : 0;
+  document.getElementById('kpi-ticket-val').textContent = fmtBRL(ticketMedio);
+  document.getElementById('kpi-revpam-val').textContent = `${fmtBRL(revpam)} / máq / dia`;
+
+  // Card 2: Projeção de Faturamento + Barra de Progresso
+  const filterYear = document.getElementById('filter-year').value, filterMonth = document.getElementById('filter-month').value;
   let isPastPeriod = false;
   if (filterYear !== 'all' && parseInt(filterYear, 10) < now.getFullYear()) isPastPeriod = true;
   else if (filterYear !== 'all' && parseInt(filterYear, 10) === now.getFullYear() && filterMonth !== 'all' && parseInt(filterMonth, 10) < (now.getMonth() + 1)) isPastPeriod = true;
@@ -1960,16 +2307,84 @@ function renderKPIs(){
 
   if (isPastPeriod) {
     document.getElementById('kpi-projection-val').textContent = fmtBRL(total);
-    document.getElementById('kpi-projection-sub').innerHTML = `<span>Período encerrado · Faturamento consolidado</span>`;
+    document.getElementById('kpi-projection-sub').innerHTML = `<span>Período encerrado • Faturamento consolidado</span>`;
+    document.getElementById('proj-meta-label').textContent = 'Consolidado: 100%';
+    document.getElementById('proj-target-label').textContent = 'Fechado';
+    document.getElementById('proj-prog-fill').style.width = '100%';
   } else {
     const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-    const totalAteOntem = filtered.reduce((s, r) => { const d = parseDate(r[C.data]); return (d && new Date(d.getFullYear(), d.getMonth(), d.getDate()) <= yesterday) ? s + toNum(r[C.total]) : s; }, 0);
+    const totalAteOntem = filtered.reduce((s, r) => {
+      const d = parseDate(r[C.data]);
+      return (d && new Date(d.getFullYear(), d.getMonth(), d.getDate()) <= yesterday) ? s + toNum(r[C.total]) : s;
+    }, 0);
     const totalDiasMes = new Date(parseInt(filterYear, 10) || now.getFullYear(), parseInt(filterMonth, 10) || (now.getMonth() + 1), 0).getDate();
-    const diasPassados = now.getDate() - 1, diasRestantes = Math.max(0, totalDiasMes - diasPassados);
-    const mediaDiariaAteOntem = totalAteOntem / Math.max(1, diasPassados);
-    document.getElementById('kpi-projection-val').textContent = fmtBRL(totalAteOntem + (mediaDiariaAteOntem * diasRestantes));
-    document.getElementById('kpi-projection-sub').innerHTML = `<i class="fas fa-calculator" style="color:var(--green)"></i><span>Média: ${fmtBRL(mediaDiariaAteOntem)}/dia | ${diasRestantes} dias rest.</span>`;
+    const diasPassados = Math.max(1, now.getDate() - 1), diasRestantes = Math.max(0, totalDiasMes - diasPassados);
+    const mediaDiariaAteOntem = totalAteOntem / diasPassados;
+    const projVal = totalAteOntem + (mediaDiariaAteOntem * diasRestantes);
+    const pctRealizadoProj = projVal > 0 ? Math.min(100, Math.round((total / projVal) * 100)) : 0;
+
+    document.getElementById('kpi-projection-val').textContent = fmtBRL(projVal);
+    document.getElementById('kpi-projection-sub').innerHTML = `<span>Média: ${fmtBRL(mediaDiariaAteOntem)}/dia • ${diasRestantes} dias rest.</span>`;
+    document.getElementById('proj-meta-label').textContent = `Acumulado: ${pctRealizadoProj}%`;
+    document.getElementById('proj-target-label').textContent = `Target Estimada`;
+    document.getElementById('proj-prog-fill').style.width = `${pctRealizadoProj}%`;
   }
+
+  // Card 9: Saúde da Rede (PDVs com giro nas últimas 24h vs PDVs ativos esperados)
+  const expectedPdvs = CUSTOS_PDV.filter(c => {
+    const nm = c.pdv.toLowerCase();
+    if (PDVS_ENCERRADOS_MANUAL.has(nm)) return false;
+    if (filterOpType !== 'all' && c.tipo !== filterOpType) return false;
+    if (!pdvPassaNucleo(c.pdv)) return false;
+    if (filterPdv !== 'all' && c.pdv !== filterPdv) return false;
+    return true;
+  });
+
+  const cutoff24h = now.getTime() - (24 * 3600 * 1000);
+  const pdvsWithRecentSale = new Set();
+  allRows.forEach(r => {
+    const dt = parseDate(r[C.data]);
+    if (!dt) return;
+    const hp = (r[C.hora] || '00:00').split(':');
+    dt.setHours(parseInt(hp[0] || '0', 10), parseInt(hp[1] || '0', 10), 0);
+    if (dt.getTime() >= cutoff24h) {
+      pdvsWithRecentSale.add(getCanonicalPdvName(r));
+    }
+  });
+
+  const totalExpectedCount = expectedPdvs.length || pdvsAtivos.size;
+  const healthyCount = expectedPdvs.length > 0
+    ? expectedPdvs.filter(c => pdvsWithRecentSale.has(c.pdv)).length
+    : pdvsAtivos.size;
+  const silentPdvs = expectedPdvs.filter(c => !pdvsWithRecentSale.has(c.pdv)).map(c => c.pdv);
+  const healthPct = totalExpectedCount > 0 ? Math.round((healthyCount / totalExpectedCount) * 100) : 100;
+
+  document.getElementById('kpi-health-active').textContent = healthyCount;
+  document.getElementById('kpi-health-total').textContent = `/ ${totalExpectedCount} PDVs Ativos`;
+
+  const healthBadge = document.getElementById('kpi-health-badge');
+  const healthCard = document.getElementById('card-network-health');
+  const healthFooter = document.getElementById('kpi-health-footer');
+
+  if (silentPdvs.length === 0) {
+    healthBadge.textContent = '100% Operacional';
+    healthBadge.className = 'exec-pill mint';
+    healthCard.className = 'exec-card accent-mint';
+    healthFooter.innerHTML = `<span class="status-dot ok"></span><span>Nenhum PDV sem giro &gt; 24h</span>`;
+  } else {
+    healthBadge.textContent = `${healthPct}% Operacional`;
+    healthBadge.className = silentPdvs.length <= 2 ? 'exec-pill amber' : 'exec-pill red';
+    healthCard.className = silentPdvs.length <= 2 ? 'exec-card accent-sun' : 'exec-card';
+    const preview = silentPdvs.slice(0, 2).map(n => n.replace(/^\d+#\s*/, '')).join(', ');
+    const extra = silentPdvs.length > 2 ? ` +${silentPdvs.length - 2}` : '';
+    healthFooter.innerHTML = `<span class="status-dot ${silentPdvs.length <= 2 ? 'warn' : 'danger'}"></span><span>Sem venda &gt;24h: <strong>${preview}${extra}</strong></span>`;
+  }
+
+  document.getElementById('kpi-park-footer').innerHTML = `<span class="status-dot ok"></span><span>${pdvsAtivos.size} PDVs com movimento • Stack médio ${pdvsAtivos.size > 0 ? fmtN(totalTorres / pdvsAtivos.size, 1) : '0,0'}</span>`;
+
+  // Sparkline de eficiência diária para o Card 8
+  const effSeries = sortedDailyKeys.slice(-14).map(k => totalMaquinas > 0 ? dailyMap[k].cycles / totalMaquinas : 0);
+  document.getElementById('spark-efficiency-box').innerHTML = buildSparklineSVG(effSeries, '#0E2A47', 'gradEffSpark');
 }
 
 function renderInsights(){
@@ -2184,7 +2599,6 @@ function updateLastUpdateBadge(rows = null, geradoEm = null) {
     }
   }
 
-  // Prioriza a maior data entre o status gerado e as transações reais encontradas
   let finalDt = statusDt;
   if (!finalDt || (maxTxDt && maxTxDt > finalDt)) {
     finalDt = maxTxDt;
@@ -2302,8 +2716,6 @@ function gerarAlerta(calc, custo) {
   return {cls:'ok', icon:'fa-circle-check', msg:`Operação saudável — margem líquida de ${fmtN(calc.margemLiq,1)}%.`};
 }
 
-// Ciclos por máquina/dia = (lavagens + secagens) ÷ máquinas dos PDVs com venda ÷ dias
-// (cada torre = 1 lavadora + 1 secadora = 2 máquinas; o mesmo número é "pares lav+sec por torre por dia")
 function calcCiclosPorMaquinaDia(rows, dias) {
   const porPdv = {};
   rows.forEach(r => {
@@ -2322,9 +2734,12 @@ function calcCiclosPorMaquinaDia(rows, dias) {
 }
 function renderMachineCycles() {
   const r = calcCiclosPorMaquinaDia(filtered, getFilteredDaysCount());
-  document.getElementById('kpi-machine-cycles-val').textContent = fmtN(r.valor, 1);
+  const valStr = fmtN(r.valor, 1);
+  document.getElementById('kpi-machine-cycles-val').textContent = valStr;
   document.getElementById('kpi-machine-cycles-sub').innerHTML =
-    `<i class="fas fa-calculator" style="color:#6366f1"></i><span>${r.ciclos.toLocaleString('pt-BR')} usos ÷ ${r.maquinas} máquinas (${r.torres} torres) ÷ ${r.dias} dias</span>`;
+    `<span>Meta ideal: 2,5 • ${r.pdvs} PDVs • Stack médio ${r.pdvs > 0 ? fmtN(r.torres / r.pdvs, 1) : '0,0'}</span>`;
+  const refEl = document.getElementById('kpi-ticket-cycles-ref');
+  if (refEl) refEl.textContent = valStr;
 }
 
 const _origRenderKPIs = renderKPIs;
@@ -2354,9 +2769,8 @@ function selectPdvFromModal(pdvName) {
 let currentPage = 'dashboard';
 
 // ══════════════════════════════════════════════════════
-// PÁGINA TENDÊNCIAS (LÓGICA CORRIGIDA COM ALERTA YOY)
+// PÁGINA TENDÊNCIAS
 // ══════════════════════════════════════════════════════
-// PDVs encerrados manualmente (forçado independente dos dados)
 const PDVS_ENCERRADOS_MANUAL = new Set([
   '32# extra sonho do gaucho',
   '39# timbirás - gna',
@@ -2392,7 +2806,6 @@ function renderTrends() {
     const avg2025 = m2025.length > 0 ? val2025 / m2025.length : 0, avg2026 = m2026Closed.length > 0 ? val2026 / m2026Closed.length : 0;
     const yoy = avg2025 > 0 ? ((avg2026 - avg2025) / avg2025 * 100) : (avg2026 > 0 ? 100 : 0);
 
-    // Média mensal de ciclos (todos os ciclos / número de meses com dados)
     const allMonthsWithData = Object.values(months).filter(d => d.count > 0);
     const numMonths = Math.max(allMonthsWithData.length, 1);
     const avgCiclosMes = totalCount / numMonths;
@@ -2402,7 +2815,6 @@ function renderTrends() {
     const ticket = totalCount > 0 ? totalVal / totalCount : 0;
     const spark = closedMonths.slice(-12).map(ym => ({ ym, val: months[ym] ? months[ym].val : 0, count: months[ym] ? months[ym].count : 0 }));
 
-    // Verificar encerramento: manual ou automático
     const pdvLower = pdv.toLowerCase();
     const isManualClosed = PDVS_ENCERRADOS_MANUAL.has(pdvLower);
     const isNew = !isManualClosed && sortedPdvMonths[0] >= '2026-05', isClosed = isManualClosed || (sortedPdvMonths[sortedPdvMonths.length - 1] < closedMonths[closedMonths.length - 2] && val2026 === 0);
@@ -2442,15 +2854,10 @@ function renderTrends() {
     trends.push({ pdv, totalVal, totalCount, totalLav, totalSec, val2025, val2026, avg2025, avg2026, yoy, mom, valLast, valPrev, ticket, spark, status, statusLabel, statusIcon, action, avgCiclosMes, numMonths });
   }
 
-  // Ordenação com os piores (down) no topo, priorizando os que têm a pior variação de YoY
   const statusOrder = {down:0, up:1, new:2, stable:3, closed:4};
   trends.sort((a,b) => {
-    if (statusOrder[a.status] !== statusOrder[b.status]) {
-      return statusOrder[a.status] - statusOrder[b.status];
-    }
-    if (a.status === 'down') {
-      return a.yoy - b.yoy; // Os mais negativos (-50%, -40%) vêm antes
-    }
+    if (statusOrder[a.status] !== statusOrder[b.status]) return statusOrder[a.status] - statusOrder[b.status];
+    if (a.status === 'down') return a.yoy - b.yoy;
     return b.avg2026 - a.avg2026;
   });
 
@@ -2470,7 +2877,6 @@ function renderTrends() {
     const sparkBars = t.spark.map(s => `<div class="trend-spark-bar" style="height:${Math.max((s.val/maxSparkVal*100),3)}%;background:${s.val === 0 ? '#e5e7eb' : (t.status === 'up' ? '#10b981' : t.status === 'down' ? '#ef4444' : t.status === 'new' ? '#8b5cf6' : '#f59e0b')}" data-tip="${s.ym.substring(2).replace('-','/')}: ${fmtBRL(s.val)}"></div>`).join('');
     const yoyStr = t.avg2025 > 0 ? `<span class="trend-yoy" style="color:${t.yoy>=0?'#10b981':'#ef4444'}">${t.yoy>=0?'+':''}${fmtN(t.yoy,1)}%</span>` : '<span class="trend-yoy" style="color:#8b5cf6">Novo</span>';
     const momStr = t.valPrev > 0 ? `<span class="trend-yoy" style="color:${t.mom>=0?'#10b981':'#ef4444'}">${t.mom>=0?'+':''}${fmtN(t.mom,1)}%</span>` : '<span class="trend-yoy" style="color:var(--text-muted)">–</span>';
-
     const avg2025Str = t.avg2025 > 0 ? fmtBRL(t.avg2025) : '<span style="color:var(--text-muted);font-size:10px">—</span>';
     return `<div class="trend-card ${t.status}"><div class="trend-header"><div class="trend-pdv-name">${t.statusIcon} ${t.pdv}</div><span class="trend-badge ${t.status}">${t.statusLabel}</span></div><div class="trend-metrics" style="grid-template-columns:1fr 1fr 1fr 1fr"><div class="trend-metric"><div class="trend-metric-label">Méd/Mês 2025</div><div class="trend-metric-value" style="font-size:12px">${avg2025Str}</div></div><div class="trend-metric"><div class="trend-metric-label">Méd/Mês 2026</div><div class="trend-metric-value" style="font-size:12px">${fmtBRL(t.avg2026)}</div></div><div class="trend-metric"><div class="trend-metric-label">Var. YoY</div><div class="trend-metric-value">${yoyStr}</div></div><div class="trend-metric"><div class="trend-metric-label">Var. MoM</div><div class="trend-metric-value">${momStr}</div></div></div><div class="trend-metrics" style="margin-bottom:6px"><div class="trend-metric"><div class="trend-metric-label">Ticket Médio</div><div class="trend-metric-value">${fmtBRL(t.ticket)}</div></div><div class="trend-metric"><div class="trend-metric-label">Lavagem</div><div class="trend-metric-value">${fmtN(t.totalCount > 0 ? ((t.totalLav / t.totalCount) * 100) : 0,0)}%</div></div><div class="trend-metric"><div class="trend-metric-label">Méd. Ciclos/Mês</div><div class="trend-metric-value">${fmtN(t.avgCiclosMes,0)}</div></div></div><div class="trend-sparkline">${sparkBars}</div><div class="trend-action ${t.status}"><div class="trend-action-title"><i class="fas fa-bullseye"></i> Ação Recomendada</div><div class="trend-action-text">${t.action}</div></div></div>`;
   }).join('');
@@ -2535,7 +2941,6 @@ function renderFinanceiro() {
   const resEl = document.getElementById('fin-kpi-resultado'); resEl.textContent = fmtBRL(totResultado); resEl.className = 'fin-kpi-value ' + (totResultado >= 0 ? 'fin-delta-pos' : 'fin-delta-neg');
   document.getElementById('fin-kpi-resultado-sub').innerHTML = totResultado >= 0 ? `<i class="fas fa-check-circle" style="color:#10b981"></i> Lucro consolidado no período` : `<i class="fas fa-exclamation-triangle" style="color:#ef4444"></i> Prejuízo consolidado no período`;
   
-  // só PDVs que tiveram uso no período (ex.: PDV encerrado não entra no divisor)
   let totalMaquinasConsolidado = 0; result.forEach(({custo, calc}) => { if (calc.washCycles + calc.dryCycles > 0) totalMaquinasConsolidado += custo.stack * 2; });
   document.getElementById('fin-kpi-media-ciclos').textContent = fmtN(totalMaquinasConsolidado > 0 ? (totCiclos / totalMaquinasConsolidado) / (diasPeriodo || 1) : 0, 1);
   document.getElementById('fin-kpi-media-ciclos-sub').textContent = `Total: ${totCiclos.toLocaleString('pt-BR')} ciclos no período`;
@@ -2621,7 +3026,7 @@ async function fetchWeatherData() {
     weatherData = { current: (await resCurr.json()).current_weather, daily: (await resHist.json()).daily };
     const desc = {0:"Céu Limpo",1:"Limpo",2:"Nublado",3:"Encoberto",51:"Garoa",61:"Chuva Leve",63:"Chuva Moderada",80:"Pancadas",95:"Tempestade"}[weatherData.current.weathercode] || "Instável";
     document.getElementById('kpi-weather-temp').textContent = `${Math.round(weatherData.current.temperature)}°C`;
-    document.getElementById('kpi-weather-sub').innerHTML = `<i class="fas fa-cloud-sun" style="color:var(--cyan)"></i> <span>São Paulo: ${desc}</span>`;
+    document.getElementById('kpi-weather-sub').innerHTML = `<span>São Paulo: ${desc}</span>`;
   } catch (err) {}
 }
 function abrirModalClima() { document.getElementById('weather-modal-overlay').classList.add('open'); setTimeout(renderWeatherChart, 120); }
@@ -2633,7 +3038,6 @@ function renderWeatherChart() {
   weatherChart.render();
 }
 document.addEventListener('DOMContentLoaded', () => { fetchWeatherData(); });
-
 </script>
 </body>
-</html>
+</html>

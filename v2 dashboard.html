@@ -1,0 +1,3041 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard LAVAÍ — Consolidado</title>
+
+<!-- Bibliotecas Externas -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+<style>
+/* ── Reset & Tokens ─────────────────────────────── */
+:root{
+  --bg:#f8f9fc; --bg2:#ffffff; --bg3:#f1f4f9; --bg4:#e8edf5;
+  --cyan:#2563eb; --teal:#0ea5e9; --green:#10b981; --amber:#f59e0b;
+  --red:#ef4444; --purple:#8b5cf6;
+  --color-wash:#2563eb; --color-dry:#0ea5e9; --color-revenue:#10b981;
+  --text:#1e293b; --text-muted:#64748b; --border:#e2e8f0;
+  --font-heading:'Inter',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono','Fira Code',monospace;
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{min-height:100%;background:#f8f9fc}
+body{
+  min-height:100%;
+  background:transparent;
+  color:var(--text);
+  font-family:var(--font-body);
+  font-size:14px;
+  box-shadow:none;
+}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font-family:var(--font-body)}
+select,input{font-family:var(--font-body)}
+
+/* ── Loader ─────────────────────────────────────── */
+.loader-overlay{position:fixed;inset:0;background:#f8f9fc;z-index:999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  transition:opacity .4s}
+.loader-overlay.hidden{opacity:0;pointer-events:none}
+.loader-spinner{width:44px;height:44px;border:3px solid #e2e8f0;border-top-color:var(--cyan);
+  border-radius:50%;animation:spin .7s linear infinite}
+.loader-text{font-size:13px;color:#64748b}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── App Container ──────────────────────────────── */
+.app-container{max-width:1400px;margin:0 auto;padding:20px 24px 40px;position:relative;z-index:1}
+
+/* ── Header ─────────────────────────────────────── */
+header{background:#fff;border:1px solid var(--border);border-radius:var(--r);
+  padding:20px 24px;margin-bottom:20px;display:flex;align-items:flex-start;
+  justify-content:space-between;gap:20px;flex-wrap:wrap;
+  box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.brand-section{display:flex;align-items:center;gap:14px}
+.brand-logo{width:44px;height:44px;background:linear-gradient(135deg,var(--cyan),var(--teal));
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:20px;color:#fff;flex-shrink:0}
+.brand-info h1{font-size:20px;font-weight:700;color:#1e293b;letter-spacing:-.3px}
+.brand-info p{font-size:12px;color:var(--text-muted);margin-top:3px}
+
+/* ── Filter Bar ─────────────────────────────────── */
+.filter-bar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.filter-group{display:flex;flex-direction:column;gap:4px}
+.filter-group label{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:600}
+.filter-group select,.filter-group input{
+  background:#fff;border:1px solid var(--border);border-radius:7px;
+  padding:7px 10px;color:var(--text);font-size:12px;outline:none;min-width:130px}
+.filter-group select:focus,.filter-group input:focus{border-color:var(--cyan)}
+.quick-ranges{display:flex;gap:6px;align-items:flex-end}
+.btn-range{background:#fff;border:1px solid var(--border);color:var(--text-muted);
+  padding:7px 14px;border-radius:7px;font-size:12px;font-weight:600;transition:all .15s}
+.btn-range:hover{color:var(--text);border-color:var(--text-muted)}
+.btn-range.active{color:#fff;background:var(--cyan);border-color:var(--cyan)}
+
+/* ── Source Filter Buttons ──────────────────────── */
+.source-filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:10px 20px;background:#fff;border:1px solid var(--border);
+  border-radius:var(--r);margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.source-filter-label{font-size:10px;text-transform:uppercase;letter-spacing:.6px;
+  color:var(--text-muted);font-weight:700;margin-right:4px;white-space:nowrap}
+.btn-source{display:inline-flex;align-items:center;gap:6px;
+  padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;
+  border:2px solid transparent;transition:all .18s;white-space:nowrap}
+.btn-source:hover{opacity:.82;transform:translateY(-1px)}
+.btn-source.all  {background:var(--bg3);color:var(--text-muted);border-color:var(--border)}
+.btn-source.all.active {background:var(--cyan);color:#fff;border-color:var(--cyan)}
+.btn-source.vendtef {background:rgba(37,99,235,.08);color:var(--cyan);border-color:rgba(37,99,235,.25)}
+.btn-source.vendtef.active{background:var(--cyan);color:#fff;border-color:var(--cyan)}
+.btn-source.vmpay  {background:rgba(139,92,246,.08);color:var(--purple);border-color:rgba(139,92,246,.25)}
+.btn-source.vmpay.active  {background:var(--purple);color:#fff;border-color:var(--purple)}
+.btn-source.sqi    {background:rgba(16,185,129,.08);color:var(--green);border-color:rgba(16,185,129,.25)}
+.btn-source.sqi.active    {background:var(--green);color:#fff;border-color:var(--green)}
+.btn-source.payblu {background:rgba(236,72,153,.08);color:#ec4899;border-color:rgba(236,72,153,.25)}
+.btn-source.payblu.active {background:#ec4899;color:#fff;border-color:#ec4899}
+.source-count{font-size:10px;background:rgba(255,255,255,.35);padding:1px 6px;border-radius:10px;font-weight:700}
+
+/* ── Section labels ─────────────────────────────── */
+.section-label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted);
+  font-weight:700;margin-bottom:10px;padding-left:2px}
+
+/* ── KPI Grid (Legacy & Base) ───────────────────── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:14px}
+.kpi-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);
+  padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  position:relative;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kpi-revenue::before{background:linear-gradient(90deg,var(--green),#34d399)}
+.kpi-projection::before{background:linear-gradient(90deg,var(--amber),#fbbf24)}
+.kpi-wash::before{background:linear-gradient(90deg,var(--cyan),var(--teal))}
+.kpi-dry::before{background:linear-gradient(90deg,var(--teal),var(--purple))}
+.kpi-content h3{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);font-weight:600;margin-bottom:6px}
+.kpi-value{font-size:24px;font-weight:700;font-family:var(--font-mono);color:#1e293b;letter-spacing:-.5px;line-height:1}
+.kpi-subtext{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-muted);margin-top:6px}
+.kpi-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:18px;flex-shrink:0}
+
+/* Insight cards (gradient) */
+.kpi-insight{border-radius:var(--r);padding:16px 18px;display:flex;align-items:center;
+  justify-content:space-between;gap:10px;border:1px solid rgba(255,255,255,.06)}
+.kpi-insight .kpi-content h3{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.7);font-weight:600;margin-bottom:4px}
+.kpi-insight .kpi-value{font-size:19px;font-weight:700;font-family:var(--font-mono);color:#fff}
+.kpi-insight .kpi-subtext{color:rgba(255,255,255,.6);font-size:11px;margin-top:5px}
+.kpi-insight .kpi-icon{background:rgba(255,255,255,.12);color:#fff;width:38px;height:38px;border-radius:9px;font-size:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.ins-busiest-day{background:linear-gradient(135deg,#1e3a8a,#1d4ed8)}
+.ins-quiet-day{background:linear-gradient(135deg,#334155,#475569)}
+.ins-busiest-hr{background:linear-gradient(135deg,#1e3a8a,#0ea5e9)}
+.ins-quiet-hr{background:linear-gradient(135deg,#334155,#475569)}
+.ins-best-dow{background:linear-gradient(135deg,#1e3a8a,#0ea5e9)}
+.ins-worst-dow{background:linear-gradient(135deg,#334155,#475569)}
+
+/* ── Dashboard Grid ─────────────────────────────── */
+.dashboard-grid{display:grid;grid-template-columns:1fr 360px;gap:16px;margin-bottom:16px}
+@media(max-width:1000px){.dashboard-grid{grid-template-columns:1fr}}
+.charts-grid-row{display:grid;grid-template-columns:1fr 400px;gap:16px;margin-bottom:16px}
+@media(max-width:1000px){.charts-grid-row{grid-template-columns:1fr}}
+
+/* ── Card Panel ─────────────────────────────────── */
+.card-panel{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.card-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.card-header h2{font-size:14px;font-weight:700;color:#1e293b;display:flex;align-items:center;gap:8px}
+.card-header h2 i{color:var(--text-muted);font-size:13px}
+
+/* ── PDV Ranking ────────────────────────────────── */
+.pdv-ranking-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 230px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+.pdv-ranking-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--bg3);
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  transition: all 0.2s ease;
+}
+.pdv-ranking-item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+  border-color: rgba(37,99,235,0.2);
+}
+.pdv-ranking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pdv-ranking-name {
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+.pdv-ranking-val {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green);
+}
+.pdv-ranking-sub {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.pdv-ranking-bar-bg {
+  height: 4px;
+  background: var(--bg4);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 2px;
+}
+.pdv-ranking-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--teal), var(--green));
+  transition: width 0.6s ease;
+}
+
+/* ── Table ──────────────────────────────────────── */
+.table-panel{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.table-header-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.search-wrapper{position:relative;display:flex;align-items:center}
+.search-wrapper i{position:absolute;left:10px;color:var(--text-muted);font-size:12px}
+.search-input{background:#f1f4f9;border:1px solid var(--border);border-radius:7px;
+  padding:8px 10px 8px 30px;color:var(--text);font-size:12px;outline:none;width:220px}
+.search-input:focus{border-color:var(--cyan)}
+.table-responsive{overflow-x:auto;max-height:420px;border-radius:8px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+thead th{position:sticky;top:0;background:#f1f4f9;padding:9px 12px;text-align:left;
+  font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px;
+  white-space:nowrap;border-bottom:1px solid var(--border);cursor:pointer;user-select:none}
+thead th:hover{color:var(--text)}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+tbody tr:hover{background:#f8faff}
+tbody tr:last-child{border-bottom:none}
+tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
+.td-mono{font-family:var(--font-mono);color:var(--teal)}
+.badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:600}
+.badge-debit{background:rgba(37,99,235,.12);color:var(--cyan)}
+.badge-credit{background:rgba(139,92,246,.12);color:var(--purple)}
+.badge-pix{background:rgba(245,158,11,.12);color:var(--amber)}
+.badge-wash{background:rgba(37,99,235,.1);color:var(--cyan)}
+.badge-dry{background:rgba(14,165,233,.1);color:var(--teal)}
+.badge-credito{background:rgba(16,185,129,.12);color:#059669}
+
+/* ── Pagination ─────────────────────────────────── */
+.pagination-container{display:flex;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap;gap:8px}
+.pagination-info{font-size:11px;color:var(--text-muted)}
+.pagination-buttons{display:flex;gap:4px}
+.pg-btn{background:#fff;border:1px solid var(--border);border-radius:5px;color:var(--text-muted);
+  min-width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:12px}
+.pg-btn:hover{color:var(--text)}
+.pg-btn.active{color:#fff;background:var(--cyan);border-color:var(--cyan)}
+.pg-btn:disabled{opacity:.3;cursor:default}
+
+/* ── Export btn ─────────────────────────────────── */
+.btn-export{background:var(--green);color:#fff;border:none;padding:8px 16px;border-radius:7px;
+  font-size:12px;font-weight:700;display:flex;align-items:center;gap:7px}
+.btn-export:hover{opacity:.85}
+
+/* ── ApexCharts overrides ───────────────────────── */
+.apexcharts-tooltip{background:#fff!important;border-color:var(--border)!important;color:var(--text)!important}
+.apexcharts-tooltip-title{background:#f1f4f9!important;border-color:var(--border)!important;color:var(--text)!important}
+.apexcharts-text{fill:#475569!important}
+
+/* ── Scrollbar ──────────────────────────────────── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+
+/* ══════════════════════════════════════════════════════
+   BOTÃO TIPO DE OPERAÇÃO E MODAIS
+══════════════════════════════════════════════════════ */
+.btn-op-type{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 16px;border-radius:7px;font-size:12px;font-weight:700;
+  border:1px solid rgba(99,102,241,.35);
+  background:rgba(99,102,241,.08);color:#6366f1;
+  transition:all .18s;white-space:nowrap;
+}
+.btn-op-type:hover{background:#6366f1;color:#fff;border-color:#6366f1}
+.btn-gpa{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 16px;border-radius:7px;font-size:12px;font-weight:800;letter-spacing:.3px;
+  border:1px solid rgba(220,38,38,.35);background:rgba(220,38,38,.07);color:#dc2626;
+  transition:all .18s;white-space:nowrap;
+}
+.btn-gpa:hover{background:rgba(220,38,38,.15)}
+.btn-gpa.active{background:#dc2626;color:#fff;border-color:#dc2626;box-shadow:0 2px 8px rgba(220,38,38,.35)}
+
+.op-modal-overlay{
+  position:fixed;inset:0;background:rgba(15,23,42,.55);
+  z-index:900;display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .22s;
+}
+.op-modal-overlay.open{opacity:1;pointer-events:all}
+.op-modal{
+  background:#fff;border-radius:16px;padding:28px 32px;
+  max-width:760px;width:95%;box-shadow:0 24px 60px rgba(0,0,0,.18);
+  transform:translateY(16px);transition:transform .22s;
+}
+.op-modal-overlay.open .op-modal{transform:translateY(0)}
+.op-modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.op-modal-header h2{font-size:17px;font-weight:800;color:#1e293b;display:flex;align-items:center;gap:9px}
+.op-modal-close{background:none;border:none;font-size:20px;color:#94a3b8;cursor:pointer;padding:4px}
+.op-type-tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.op-tab{padding:8px 18px;border-radius:20px;font-size:12px;font-weight:700;
+  border:2px solid var(--border);background:var(--bg3);color:var(--text-muted);cursor:pointer;}
+.op-tab.active.rua{background:#2563eb;color:#fff;border-color:#2563eb}
+.op-tab.active.condo{background:#10b981;color:#fff;border-color:#10b981}
+.op-pdv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;max-height:360px;overflow-y:auto}
+.op-pdv-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.op-pdv-card.rua{border-left:3px solid #2563eb}
+.op-pdv-card.condo{border-left:3px solid #10b981}
+.op-pdv-name{font-size:12px;font-weight:700;color:#1e293b}
+.op-pdv-meta{font-size:11px;color:var(--text-muted)}
+.op-pdv-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;margin-top:2px}
+.op-pdv-badge.rua{background:rgba(37,99,235,.1);color:#2563eb}
+.op-pdv-badge.condo{background:rgba(16,185,129,.1);color:#10b981}
+
+/* ══════════════════════════════════════════════════════
+   NAV TABS — página principal vs resultados vs tendências
+══════════════════════════════════════════════════════ */
+.page-nav{
+  display:flex;gap:4px;background:#fff;border:1px solid var(--border);
+  border-radius:var(--r);padding:6px;margin-bottom:16px;
+  box-shadow:0 1px 3px rgba(0,0,0,.05);width:fit-content;
+}
+.page-tab{
+  padding:8px 20px;border-radius:8px;font-size:13px;font-weight:700;
+  border:none;background:transparent;color:var(--text-muted);cursor:pointer;
+  transition:all .18s;display:flex;align-items:center;gap:8px;
+}
+.page-tab:hover{color:var(--text)}
+.page-tab.active{background:var(--cyan);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.3)}
+.page-tab.active.fin{background:linear-gradient(135deg,#0f172a,#1e3a8a)}
+.page-tab.active.trend{background:linear-gradient(135deg,#7c3aed,#a855f7)}
+
+#page-resultados{display:none}
+#page-resultados.active{display:block}
+#page-dashboard.hidden{display:none}
+#page-tendencias{display:none}
+#page-tendencias.active{display:block}
+
+/* ══════════════════════════════════════════════════════
+   PÁGINA TENDÊNCIAS
+══════════════════════════════════════════════════════ */
+.trend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:16px;margin-bottom:24px}
+.trend-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.trend-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.trend-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.trend-card.up::before{background:linear-gradient(90deg,#10b981,#34d399)}
+.trend-card.stable::before{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.trend-card.down::before{background:linear-gradient(90deg,#ef4444,#f87171)}
+.trend-card.new::before{background:linear-gradient(90deg,#8b5cf6,#a78bfa)}
+.trend-card.closed::before{background:linear-gradient(90deg,#6b7280,#9ca3af)}
+.trend-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.trend-pdv-name{font-size:15px;font-weight:800;color:var(--text);line-height:1.2}
+.trend-badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;text-transform:uppercase;letter-spacing:.5px}
+.trend-badge.up{background:rgba(16,185,129,.12);color:#059669}
+.trend-badge.stable{background:rgba(245,158,11,.12);color:#d97706}
+.trend-badge.down{background:rgba(239,68,68,.12);color:#dc2626}
+.trend-badge.new{background:rgba(139,92,246,.12);color:#7c3aed}
+.trend-badge.closed{background:rgba(107,114,128,.12);color:#6b7280}
+.trend-metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.trend-metric{text-align:center;padding:8px 4px;background:var(--bg);border-radius:8px}
+.trend-metric-label{font-size:9px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);margin-bottom:2px;font-weight:600}
+.trend-metric-value{font-size:14px;font-weight:800;color:var(--text);font-family:'JetBrains Mono',monospace}
+.trend-sparkline{height:40px;margin:10px 0;display:flex;align-items:flex-end;gap:2px}
+.trend-spark-bar{flex:1;border-radius:3px 3px 0 0;min-width:4px;transition:height .3s;position:relative}
+.trend-spark-bar:hover{opacity:.8}
+.trend-spark-bar:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;font-size:9px;padding:2px 6px;border-radius:4px;white-space:nowrap;z-index:10;pointer-events:none}
+.trend-action{background:var(--bg);border-radius:10px;padding:12px 14px;border-left:3px solid var(--cyan)}
+.trend-action-title{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--text-muted);font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:5px}
+.trend-action-text{font-size:12px;color:var(--text);line-height:1.5;font-weight:500}
+.trend-action.up{border-left-color:#10b981}
+.trend-action.stable{border-left-color:#f59e0b}
+.trend-action.down{border-left-color:#ef4444}
+.trend-action.new{border-left-color:#8b5cf6}
+.trend-action.closed{border-left-color:#6b7280}
+.trend-summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:20px}
+.trend-summary-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center}
+.trend-summary-card .val{font-size:22px;font-weight:800;font-family:'JetBrains Mono',monospace}
+.trend-summary-card .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-muted);margin-top:4px;font-weight:600}
+.trend-yoy{font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace}
+
+/* ══════════════════════════════════════════════════════
+   PÁGINA FINANCEIRO ESTILOS
+══════════════════════════════════════════════════════ */
+.fin-section-title{
+  font-size:11px;text-transform:uppercase;letter-spacing:.9px;
+  color:var(--text-muted);font-weight:700;margin-bottom:12px;padding-left:2px;
+  display:flex;align-items:center;gap:8px;
+}
+.fin-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.fin-kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:20px}
+.fin-kpi{
+  background:#fff;border:1px solid var(--border);border-radius:var(--r);
+  padding:16px 18px;position:relative;overflow:hidden;
+  box-shadow:0 1px 4px rgba(0,0,0,.06);
+}
+.fin-kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.fin-kpi.revenue::before{background:linear-gradient(90deg,#10b981,#34d399)}
+.fin-kpi.cost::before{background:linear-gradient(90deg,#ef4444,#f97316)}
+.fin-kpi.margin::before{background:linear-gradient(90deg,#2563eb,#0ea5e9)}
+.fin-kpi.ebitda::before{background:linear-gradient(90deg,#8b5cf6,#a78bfa)}
+.fin-kpi.break::before{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.fin-kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:.6px;
+  color:var(--text-muted);font-weight:700;margin-bottom:8px}
+.fin-kpi-value{font-size:22px;font-weight:800;font-family:var(--font-mono);
+  color:#1e293b;letter-spacing:-.5px;line-height:1}
+.fin-kpi-sub{font-size:11px;color:var(--text-muted);margin-top:5px;display:flex;align-items:center;gap:5px}
+.fin-delta-pos{color:#10b981;font-weight:700}
+.fin-delta-neg{color:#ef4444;font-weight:700}
+.fin-delta-warn{color:#f59e0b;font-weight:700}
+.fin-pdv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;margin-bottom:20px}
+.fin-pdv-card{
+  background:#fff;border:1px solid var(--border);border-radius:var(--r);
+  overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06);
+  transition:box-shadow .18s;
+}
+.fin-pdv-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.1)}
+.fin-pdv-header{
+  padding:14px 18px 12px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.fin-pdv-header-left{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.fin-pdv-name{font-size:13px;font-weight:800;color:#1e293b;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fin-pdv-type-badge{display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700}
+.fin-pdv-type-badge.rua{background:rgba(37,99,235,.1);color:#2563eb}
+.fin-pdv-type-badge.condo{background:rgba(16,185,129,.1);color:#10b981}
+.fin-result-badge{
+  padding:5px 12px;border-radius:8px;font-size:12px;font-weight:800;
+  font-family:var(--font-mono);white-space:nowrap;
+}
+.fin-result-badge.lucro{background:rgba(16,185,129,.12);color:#059669}
+.fin-result-badge.prejuizo{background:rgba(239,68,68,.12);color:#dc2626}
+.fin-result-badge.break-even{background:rgba(245,158,11,.12);color:#d97706}
+.fin-pdv-body{padding:14px 18px}
+.fin-cost-row{display:flex;justify-content:space-between;align-items:center;
+  padding:5px 0;border-bottom:1px solid #f1f4f9;font-size:12px}
+.fin-cost-label{color:var(--text-muted);display:flex;align-items:center;gap:6px}
+.fin-cost-value{font-family:var(--font-mono);font-weight:600;color:#1e293b}
+.fin-cost-value.cmv{color:#f97316}
+.fin-cost-value.opex{color:#8b5cf6}
+.fin-cost-subtotal{display:flex;justify-content:space-between;align-items:center;
+  padding:7px 0;font-size:12px;font-weight:700;border-top:2px solid var(--border);margin-top:4px}
+.fin-margin-bar{height:6px;background:var(--bg4);border-radius:3px;margin:10px 0 4px;overflow:hidden}
+.fin-margin-bar-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.fin-margin-bar-fill.good{background:linear-gradient(90deg,#10b981,#34d399)}
+.fin-margin-bar-fill.warn{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.fin-margin-bar-fill.bad{background:linear-gradient(90deg,#ef4444,#f97316)}
+.fin-margin-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted)}
+.fin-alert{
+  margin-top:10px;padding:8px 12px;border-radius:8px;
+  font-size:11px;font-weight:600;display:flex;align-items:flex-start;gap:7px;line-height:1.5;
+}
+.fin-alert.danger{background:rgba(239,68,68,.08);color:#dc2626;border:1px solid rgba(239,68,68,.2)}
+.fin-alert.warn{background:rgba(245,158,11,.08);color:#b45309;border:1px solid rgba(245,158,11,.2)}
+.fin-alert.ok{background:rgba(16,185,129,.08);color:#059669;border:1px solid rgba(16,185,129,.2)}
+
+.fin-table-wrapper{width:100%;max-width:100%;overflow-x:auto;border-radius:10px;border:1px solid var(--border)}
+.fin-table{width:100%;border-collapse:collapse;font-size:12px}
+.fin-table thead th{
+  background:#f1f4f9;padding:10px 14px;text-align:left;
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+  color:var(--text-muted);border-bottom:1px solid var(--border);white-space:nowrap;
+  position:sticky;top:0;
+}
+.fin-table tbody td{padding:10px 14px;border-bottom:1px solid var(--border);
+  color:var(--text);white-space:nowrap}
+.fin-table .mono{font-family:var(--font-mono)}
+.fin-table .pos{color:#059669;font-weight:700}
+.fin-table .neg{color:#dc2626;font-weight:700}
+.fin-table .warn-txt{color:#d97706;font-weight:700}
+.fin-table tfoot td{
+  background:#f8faff;padding:10px 14px;font-weight:800;
+  border-top:2px solid var(--border);font-size:12px;
+}
+.fin-view-toggle{display:flex;gap:4px;background:var(--bg3);border-radius:8px;padding:3px}
+.fin-view-btn{padding:6px 14px;border-radius:6px;font-size:11px;font-weight:700;
+  border:none;background:transparent;color:var(--text-muted);cursor:pointer;transition:all .15s}
+.fin-view-btn.active{background:#fff;color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+
+/* ══════════════════════════════════════════════════════
+   TEMA LAVAÍ 2026 — camada visual + NOVOS CARDS EXECUTIVOS
+   Tinta #0E2A47 · Água #1AAFD0 · Espuma #F2F7FA · Névoa #DCE6EE
+══════════════════════════════════════════════════════ */
+:root{
+  --ink:#0E2A47; --ink-2:#1F3B5A; --aqua:#1AAFD0; --aqua-d:#0E8FAE;
+  --foam:#F2F7FA; --mist:#DCE6EE; --slate:#5B6E82; --mint:#14A67E; --coral:#E0564A; --sun:#E9A23B;
+  --cyan:var(--aqua); --teal:#3B8FD9; --green:var(--mint); --amber:var(--sun); --red:var(--coral);
+  --text:#14273B; --text-muted:var(--slate); --border:var(--mist);
+  --font-heading:'Sora',system-ui,sans-serif; --font-body:'Figtree',system-ui,sans-serif; --font-mono:'Sora',system-ui,sans-serif;
+  --r:16px;
+}
+html{background:var(--foam)}
+body{font-family:var(--font-body);font-size:14px;color:var(--text);-webkit-font-smoothing:antialiased}
+.app-container{max-width:1440px;padding:24px 28px 56px}
+:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+
+/* Cabeçalho: a porta da máquina */
+header{
+  position:relative;overflow:hidden;border:none;border-radius:22px;padding:26px 30px;margin-bottom:18px;
+  background:var(--ink);color:#fff;box-shadow:0 18px 40px -24px rgba(14,42,71,.55);
+}
+header::after{
+  content:'';position:absolute;right:-120px;top:50%;width:420px;height:420px;transform:translateY(-50%);pointer-events:none;
+  background:
+    radial-gradient(circle, transparent 46%, rgba(26,175,208,.16) 46.5%, rgba(26,175,208,.16) 47.5%, transparent 48%),
+    radial-gradient(circle, transparent 60%, rgba(255,255,255,.07) 60.5%, rgba(255,255,255,.07) 62%, transparent 62.5%),
+    radial-gradient(circle, rgba(26,175,208,.10) 0 30%, transparent 30.5%);
+}
+header > *{position:relative;z-index:1}
+.brand-logo{width:48px;height:48px;border-radius:50%;background:var(--aqua);box-shadow:inset 0 0 0 5px rgba(255,255,255,.22)}
+.brand-info h1{font-family:var(--font-heading);font-size:22px;font-weight:700;color:#fff;letter-spacing:-.4px}
+.brand-info p{color:rgba(255,255,255,.66)}
+.filter-group label{color:rgba(255,255,255,.62);text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:600}
+.filter-group select,.filter-group input{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:8px 11px}
+.filter-group select option{color:var(--text)}
+.filter-group input::placeholder{color:rgba(255,255,255,.45)}
+.filter-group select:focus,.filter-group input:focus{border-color:var(--aqua);background:rgba(255,255,255,.12)}
+.btn-range{background:transparent;border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.82);border-radius:999px;padding:7px 14px}
+.btn-range:hover{color:#fff;border-color:rgba(255,255,255,.5)}
+.btn-range.active{background:var(--aqua);border-color:var(--aqua);color:var(--ink)}
+#elapsed-time-badge{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.18)!important;color:#fff!important}
+
+/* Badges de Clima & Data no Header */
+.header-context-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ctx-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;
+  font-size:11.5px;font-weight:600;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+  color:#fff;transition:all .16s;
+}
+.ctx-pill.clickable{cursor:pointer}
+.ctx-pill.clickable:hover{background:rgba(26,175,208,.22);border-color:var(--aqua)}
+.ctx-pill i{color:var(--aqua);font-size:12px}
+
+/* Navegação e filtros */
+.page-nav{border:1px solid var(--mist);border-radius:14px;box-shadow:none;padding:5px}
+.page-tab{border-radius:10px;font-weight:600;color:var(--slate)}
+.page-tab.active,.page-tab.active.fin,.page-tab.active.trend{background:var(--ink);color:#fff;box-shadow:none}
+.source-filter-bar{border-radius:14px;box-shadow:none;border-color:var(--mist)}
+.source-filter-label{text-transform:none;letter-spacing:0;font-size:12px}
+.btn-source{border-width:1px;font-weight:600}
+.btn-source:hover{transform:none}
+.btn-op-type,.btn-gpa{border-radius:999px}
+
+/* Rótulos de seção */
+.section-label,.fin-section-title{text-transform:none;letter-spacing:-.1px;font-family:var(--font-heading);
+  font-size:15px;font-weight:600;color:var(--text);margin:20px 0 12px}
+.fin-section-title::after{background:var(--mist)}
+
+/* ══════════════════════════════════════════════════════
+   NOVO GRID EXECUTIVO DE 9 CARDS (5 + 4)
+══════════════════════════════════════════════════════ */
+.kpi-exec-row-1{
+  display:grid;
+  grid-template-columns:repeat(5, minmax(0, 1fr));
+  gap:14px;
+  margin-bottom:14px;
+}
+.kpi-exec-row-2{
+  display:grid;
+  grid-template-columns:repeat(4, minmax(0, 1fr));
+  gap:14px;
+  margin-bottom:18px;
+}
+@media(max-width:1240px){
+  .kpi-exec-row-1{grid-template-columns:repeat(3, minmax(0, 1fr))}
+  .kpi-exec-row-2{grid-template-columns:repeat(2, minmax(0, 1fr))}
+}
+@media(max-width:760px){
+  .kpi-exec-row-1,.kpi-exec-row-2{grid-template-columns:1fr}
+}
+
+.exec-card{
+  background:#fff;
+  border:1px solid var(--mist);
+  border-radius:16px;
+  padding:18px 20px 15px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 2px 10px -6px rgba(14,42,71,.12);
+  transition:border-color .18s, transform .18s;
+}
+.exec-card:hover{border-color:#B9CCDA}
+.exec-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3.5px;background:var(--mist);
+}
+.exec-card.accent-mint::before{background:linear-gradient(90deg,#14A67E,#34D399)}
+.exec-card.accent-sun::before{background:linear-gradient(90deg,#E9A23B,#FBBF24)}
+.exec-card.accent-ink::before{background:linear-gradient(90deg,#0E2A47,#2563EB)}
+.exec-card.accent-aqua::before{background:linear-gradient(90deg,#1AAFD0,#3B8FD9)}
+.exec-card.accent-slate::before{background:linear-gradient(90deg,#8FA4B8,#CBD5E1)}
+
+.exec-card-top{display:flex;flex-direction:column;gap:8px}
+.exec-card-title{
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--slate);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+}
+.exec-main-val{
+  font-family:var(--font-heading);
+  font-size:clamp(22px, 1.8vw, 27px);
+  font-weight:700;
+  color:var(--ink);
+  letter-spacing:-.7px;
+  line-height:1.1;
+  font-variant-numeric:tabular-nums;
+  display:flex;
+  align-items:baseline;
+  gap:5px;
+  flex-wrap:wrap;
+}
+.exec-card.accent-mint .exec-main-val{color:#0B6B53}
+.exec-main-unit{
+  font-size:14px;
+  font-weight:600;
+  color:var(--slate);
+  letter-spacing:0;
+}
+.exec-sub-line{
+  font-size:12px;
+  color:var(--slate);
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  line-height:1.35;
+}
+.exec-delta-up{color:#0B6B53;font-weight:700;display:inline-flex;align-items:center;gap:3px}
+.exec-delta-down{color:#DC2626;font-weight:700;display:inline-flex;align-items:center;gap:3px}
+
+/* Pills internos dos cards */
+.exec-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;width:fit-content;
+}
+.exec-pill.mint{background:rgba(20,166,126,.12);color:#0B6B53}
+.exec-pill.amber{background:rgba(233,162,59,.15);color:#B45309}
+.exec-pill.red{background:rgba(224,86,74,.14);color:#DC2626}
+.exec-pill.foam{background:var(--foam);color:var(--ink);border:1px solid var(--mist)}
+.exec-pill-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
+
+/* Barras de progresso e mix */
+.exec-prog-wrap{margin-top:8px}
+.exec-prog-labels{display:flex;justify-content:space-between;font-size:10.5px;color:var(--slate);font-weight:600;margin-bottom:4px}
+.exec-prog-track{height:7px;background:var(--foam);border-radius:999px;overflow:hidden;position:relative;border:1px solid #E5EEF5}
+.exec-prog-fill{height:100%;border-radius:999px;transition:width .5s ease}
+.exec-prog-fill.sun{background:linear-gradient(90deg,#14A67E 0%, #E9A23B 100%)}
+.exec-prog-fill.mint{background:linear-gradient(90deg,#14A67E,#1AAFD0)}
+
+/* Barra dividida Lavagem vs Secagem */
+.exec-mix-bar{display:flex;height:8px;border-radius:999px;overflow:hidden;gap:2px;margin:8px 0 6px;background:var(--foam)}
+.exec-mix-wash{background:#1AAFD0;height:100%;border-radius:999px 0 0 999px;transition:width .5s ease}
+.exec-mix-dry{background:#4F46E5;height:100%;border-radius:0 999px 999px 0;transition:width .5s ease}
+.exec-mix-stats{display:flex;justify-content:space-between;gap:8px;font-size:11px}
+.exec-mix-stat strong{display:block;font-family:var(--font-heading);font-size:13px;font-weight:700}
+.exec-mix-stat.wash strong{color:#0E8FAE}
+.exec-mix-stat.dry{text-align:right}
+.exec-mix-stat.dry strong{color:#4338CA}
+
+/* Mini Sparkline & Mini Bars */
+.exec-spark-box{height:38px;margin-top:8px;width:100%}
+.exec-spark-box svg{width:100%;height:100%;display:block;overflow:visible}
+.exec-mini-bars{display:flex;align-items:flex-end;gap:3px;height:36px;margin-top:8px}
+.exec-mini-bar{flex:1;border-radius:3px 3px 0 0;min-height:3px;transition:height .3s}
+
+/* Rodapé padronizado dos cards */
+.exec-card-footer{
+  margin-top:12px;
+  padding-top:9px;
+  border-top:1px solid #EDF2F7;
+  font-size:11px;
+  color:var(--slate);
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  line-height:1.35;
+}
+.status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+.status-dot.ok{background:#14A67E}
+.status-dot.warn{background:#E9A23B}
+.status-dot.danger{background:#E0564A}
+
+/* Inteligência operacional: melhor em tinta, pior em grafite */
+.kpi-insight{border:none;border-radius:var(--r);padding:18px 20px}
+.ins-busiest-day,.ins-busiest-hr,.ins-best-dow{background:var(--ink)}
+.ins-quiet-day,.ins-quiet-hr,.ins-worst-dow{background:#33475C}
+.kpi-insight .kpi-content h3{text-transform:none;letter-spacing:0;font-size:12.5px;color:rgba(255,255,255,.7)}
+.kpi-insight .kpi-value{font-family:var(--font-heading);font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.ins-busiest-day .kpi-icon,.ins-busiest-hr .kpi-icon,.ins-best-dow .kpi-icon{background:var(--aqua)!important;color:var(--ink)!important}
+.ins-quiet-day .kpi-icon,.ins-quiet-hr .kpi-icon,.ins-worst-dow .kpi-icon{background:rgba(255,255,255,.1)!important;color:#fff!important}
+
+/* Painéis e tabelas */
+.card-panel,.table-panel{border:1px solid var(--mist);border-radius:20px;box-shadow:none;padding:22px}
+.card-header h2{font-family:var(--font-heading);font-size:15px;font-weight:600;color:var(--ink)}
+.pdv-ranking-item{background:#fff;border-color:var(--mist);border-radius:12px}
+.pdv-ranking-item:hover{transform:none;box-shadow:none;border-color:var(--aqua)}
+.pdv-ranking-val{font-family:var(--font-heading);color:#0B6B53;font-variant-numeric:tabular-nums}
+.pdv-ranking-bar-bg{background:var(--foam);height:5px}
+.pdv-ranking-bar-fill{background:var(--aqua)}
+.table-responsive{border-color:var(--mist);border-radius:14px}
+thead th{background:var(--foam);text-transform:none;letter-spacing:0;font-size:12px;color:var(--slate)}
+tbody tr:hover{background:#F7FBFD}
+.td-mono{font-family:var(--font-heading);color:var(--ink);font-variant-numeric:tabular-nums}
+.badge{border-radius:999px;font-weight:600}
+.search-input{background:var(--foam);border-color:var(--mist);border-radius:10px}
+.pg-btn{border-radius:8px}
+.pg-btn.active{background:var(--ink);border-color:var(--ink)}
+.btn-export{border-radius:10px;font-weight:600}
+
+/* Resultados financeiros e tendências */
+.fin-kpi,.fin-pdv-card,.trend-card,.trend-summary-card{border:1px solid var(--mist);border-radius:var(--r);box-shadow:none}
+.fin-kpi::before{top:14px;bottom:14px;left:0;right:auto;width:4px;height:auto;border-radius:0 4px 4px 0}
+.fin-kpi-label,.trend-metric-label{text-transform:none;letter-spacing:0;font-size:12px}
+.fin-kpi-value,.trend-summary-card .val,.trend-metric-value{font-family:var(--font-heading);font-variant-numeric:tabular-nums}
+.fin-pdv-card:hover,.trend-card:hover{transform:none;box-shadow:none;border-color:#B9CCDA}
+.trend-card::before{height:3px}
+
+@media (max-width:760px){
+  .app-container{padding:14px 12px 40px}
+  header{padding:20px 18px;border-radius:18px}
+  header::after{right:-200px;opacity:.6}
+  .page-nav{max-width:100%;overflow-x:auto;flex-wrap:nowrap}
+  .page-tab{white-space:nowrap;flex-shrink:0}
+}
+
+.card-header > span{text-transform:none!important;letter-spacing:0!important}
+#average-cycles-badge{background:var(--foam)!important;color:var(--ink)!important;font-family:var(--font-heading)}
+.apexcharts-text{fill:#5B6E82!important;font-family:'Figtree',system-ui,sans-serif!important}
+.apexcharts-legend-text{font-family:'Figtree',system-ui,sans-serif!important;color:#14273B!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div id="loader" class="loader-overlay">
+  <div class="loader-spinner"></div>
+  <div class="loader-text">Carregando painel de controle LAVAí...</div>
+</div>
+
+<div class="app-container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand-section">
+      <div class="brand-logo"><i class="fas fa-soap"></i></div>
+      <div class="brand-info">
+        <h1>Dashboard LAVAí</h1>
+        <p style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">Todas as Unidades • Dashboard Consolidado <span id="last-update" style="opacity:0.85;font-size:11px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);padding:2px 8px;border-radius:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px"><i class="fas fa-clock" style="font-size:10px"></i> Atualizando...</span></p>
+        <!-- Badges contextuais (Clima & Dia da Semana) movidos dos cards para o cabeçalho -->
+        <div class="header-context-badges">
+          <span class="ctx-pill clickable" id="kpi-weather-card" onclick="abrirModalClima()" title="Clique para ver gráfico de temperatura e chuva">
+            <span id="kpi-weather-icon-box" style="display:inline-flex"><i class="fas fa-cloud-sun"></i></span>
+            <span id="kpi-weather-sub"><span>São Paulo: carregando...</span></span>
+            <strong id="kpi-weather-temp" style="color:var(--aqua);margin-left:2px">--°C</strong>
+          </span>
+          <span class="ctx-pill">
+            <i class="fas fa-calendar-day"></i>
+            <strong id="kpi-weekday-val">Hoje</strong>
+            <span id="kpi-weekday-sub" style="opacity:.8"><span>• carregando...</span></span>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label>Ano</label>
+        <select id="filter-year">
+          <option value="all">Todos</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Mês</label>
+        <select id="filter-month">
+          <option value="all">Todos</option>
+          <option value="1">Janeiro</option>
+          <option value="2">Fevereiro</option>
+          <option value="3">Março</option>
+          <option value="4">Abril</option>
+          <option value="5">Maio</option>
+          <option value="6">Junho</option>
+          <option value="7">Julho</option>
+          <option value="8">Agosto</option>
+          <option value="9">Setembro</option>
+          <option value="10">Outubro</option>
+          <option value="11">Novembro</option>
+          <option value="12">Dezembro</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Núcleo</label>
+        <select id="filter-nucleo">
+          <option value="all">Todos</option>
+          <option value="GPA">GPA</option>
+          <option value="OUTROS">Outros</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>PDV</label>
+        <select id="filter-pdv">
+          <option value="all">Todos</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>De</label>
+        <input type="text" id="date-start" placeholder="dd/mm/aaaa">
+      </div>
+      <div class="filter-group">
+        <label>Até</label>
+        <input type="text" id="date-end" placeholder="dd/mm/aaaa">
+      </div>
+      <div class="quick-ranges" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button class="btn-range active" id="btn-range-all" onclick="setRange('all')">Ver Tudo</button>
+        <button class="btn-range" id="btn-range-hoje" onclick="setRange('hoje')">Hoje</button>
+        <button class="btn-range" id="btn-range-ontem" onclick="setRange('ontem')">Ontem</button>
+        <button class="btn-range" id="btn-range-15" onclick="setRange(15)">Últimos 15d</button>
+        <button class="btn-range" id="btn-range-7" onclick="setRange(7)">Últimos 7d</button>
+        <span id="elapsed-time-badge" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#2563eb;background:rgba(37,99,235,0.08);border:1px solid rgba(37,99,235,0.2);padding:5px 12px;border-radius:20px;margin-left:6px">
+          <i class="fas fa-dollar-sign"></i> última venda há: <span id="time-last-sale">...</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- PAGE NAVIGATION -->
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:4px">
+    <div class="page-nav">
+      <button class="page-tab active" id="tab-dashboard" onclick="switchPage('dashboard')">
+        <i class="fas fa-chart-bar"></i> Painel Operacional
+      </button>
+      <button class="page-tab fin" id="tab-resultados" onclick="switchPage('resultados')">
+        <i class="fas fa-chart-pie"></i> Resultados Financeiros
+      </button>
+      <button class="page-tab trend" id="tab-tendencias" onclick="switchPage('tendencias')">
+        <i class="fas fa-chart-line"></i> Tendências e Ações
+      </button>
+      <a href="repasse_condominios.html" class="page-tab" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,0.12);color:#059669;border:1px solid rgba(16,185,129,0.3);font-weight:700">
+        <i class="fas fa-hand-holding-dollar"></i> Repasse Condomínios
+      </a>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+    <button class="btn-gpa" id="btn-gpa" onclick="toggleGPA()" title="Mostrar só as vendas dos PDVs com 'Extra' no nome">
+      <i class="fas fa-store"></i> GPA <span id="btn-gpa-label" style="font-weight:600;font-size:11px;opacity:.85">(Extra)</span>
+    </button>
+    <button class="btn-op-type" id="btn-op-type-filter" onclick="openOpModal()">
+      <i class="fas fa-building"></i> Tipo de Operação <i class="fas fa-chevron-down" style="font-size:10px"></i>
+    </button>
+    </div>
+  </div>
+
+  <!-- MODAL: CLIMA SÃO PAULO -->
+  <div class="op-modal-overlay" id="weather-modal-overlay" onclick="closeWeatherModal(event)" style="z-index: 1000;">
+    <div class="op-modal" style="max-width: 700px; width: 90%;">
+      <div class="op-modal-header">
+        <h2 id="weather-modal-title"><i class="fas fa-cloud-sun-rain" style="color:var(--cyan)"></i> Clima em São Paulo</h2>
+        <button class="op-modal-close" onclick="closeWeatherModal()">✕</button>
+      </div>
+      <div class="op-modal-body" style="padding-bottom:15px;">
+        <div id="weather-monthly-chart" style="width: 100%; min-height: 320px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TIPO DE OPERAÇÃO -->
+  <div class="op-modal-overlay" id="op-modal-overlay" onclick="closeOpModal(event)">
+    <div class="op-modal">
+      <div class="op-modal-header">
+        <h2><i class="fas fa-building" style="color:#6366f1"></i> Tipo de Operação — PDVs</h2>
+        <button class="op-modal-close" onclick="closeOpModal()">✕</button>
+      </div>
+      <div class="op-type-tabs" id="op-type-tabs">
+        <button class="op-tab active rua" data-tipo="TODOS" onclick="filterOpTab(this,'TODOS')">Todos</button>
+        <button class="op-tab" data-tipo="RUA" onclick="filterOpTab(this,'RUA')">🏪 Rua / Varejo</button>
+        <button class="op-tab" data-tipo="CONDO" onclick="filterOpTab(this,'CONDO')">🏢 Condomínio</button>
+      </div>
+      <div class="op-pdv-grid" id="op-pdv-grid"></div>
+    </div>
+  </div>
+
+  <!-- SOURCE FILTER BAR -->
+  <div class="source-filter-bar">
+    <span class="source-filter-label"><i class="fas fa-filter"></i> Fonte:</span>
+    <button class="btn-source all active" id="btn-fonte-all" onclick="setFonte('all')">
+      <i class="fas fa-globe"></i> Todas as Fontes <span class="source-count" id="cnt-all"></span>
+    </button>
+    <button class="btn-source vendtef" id="btn-fonte-vendtef" onclick="setFonte('vendtef')">
+      <i class="fas fa-terminal"></i> VendTEF <span class="source-count" id="cnt-vendtef"></span>
+    </button>
+    <button class="btn-source vmpay" id="btn-fonte-vmpay" onclick="setFonte('vmpay')">
+      <i class="fas fa-mobile-screen"></i> VMPay <span class="source-count" id="cnt-vmpay"></span>
+    </button>
+    <button class="btn-source sqi" id="btn-fonte-sqi" onclick="setFonte('sqi')">
+      <i class="fas fa-coins"></i> SQInsights <span class="source-count" id="cnt-sqi"></span>
+    </button>
+    <button class="btn-source payblu" id="btn-fonte-payblu" onclick="setFonte('payblu')">
+      <i class="fas fa-credit-card"></i> PayBlu <span class="source-count" id="cnt-payblu"></span>
+    </button>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       KPI MAIN — NOVO LAYOUT CONSOLIDADO (5 + 4 CARDS)
+  ══════════════════════════════════════════════════ -->
+  <div class="section-label">Visão Geral Operacional e Financeira</div>
+
+  <!-- LINHA 1: 5 CARDS (FINANCEIRO, METAS & RITMO) -->
+  <div class="kpi-exec-row-1" id="kpi-main">
+
+    <!-- CARD 1: Valor Total Faturado -->
+    <div class="exec-card accent-mint">
+      <div class="exec-card-top">
+        <div class="exec-card-title"><span>Valor Total Faturado</span></div>
+        <div class="exec-main-val" id="kpi-revenue-val">R$ 0,00</div>
+        <div class="exec-sub-line" id="kpi-revenue-delta">
+          <span class="exec-delta-up"><i class="fas fa-arrow-trend-up"></i> Receita no período</span>
+        </div>
+        <div class="exec-spark-box" id="spark-revenue-box"></div>
+      </div>
+      <div class="exec-card-footer" id="kpi-creditos-sub">
+        <span>Receita real acumulada • Créditos: <strong id="kpi-creditos-val">0</strong></span>
+      </div>
+    </div>
+
+    <!-- CARD 2: Projeção de Faturamento -->
+    <div class="exec-card accent-sun">
+      <div class="exec-card-top">
+        <div class="exec-card-title"><span>Projeção de Faturamento</span></div>
+        <div class="exec-main-val" id="kpi-projection-val">R$ 0,00</div>
+        <div class="exec-sub-line" id="kpi-projection-sub"><span>Calculando...</span></div>
+      </div>
+      <div class="exec-prog-wrap">
+        <div class="exec-prog-labels">
+          <span id="proj-meta-label">Realizado</span>
+          <span id="proj-target-label">Target Estimada</span>
+        </div>
+        <div class="exec-prog-track">
+          <div class="exec-prog-fill sun" id="proj-prog-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 3: Vendas no Período -->
+    <div class="exec-card accent-ink">
+      <div class="exec-card-top">
+        <div class="exec-card-title"><span id="kpi-today-title">Vendas no Período</span></div>
+        <div class="exec-main-val">
+          <span id="kpi-today-val">0</span>
+          <span class="exec-main-unit" id="kpi-sales-goal-denom">/ 0</span>
+        </div>
+        <div id="kpi-sales-pill-wrap">
+          <span class="exec-pill mint" id="kpi-sales-pill">0% da Meta Atingida</span>
+        </div>
+        <div class="exec-prog-wrap" style="margin-top:4px">
+          <div class="exec-prog-labels">
+            <span id="kpi-today-sub">Meta: 0 ciclos</span>
+            <span id="kpi-sales-pct-txt">0%</span>
+          </div>
+          <div class="exec-prog-track">
+            <div class="exec-prog-fill mint" id="kpi-sales-bar" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="exec-card-footer" id="kpi-sales-pace-footer">
+        <span>Calculando ritmo vs. dias decorridos...</span>
+      </div>
+    </div>
+
+    <!-- CARD 4: Ciclos Hoje (vs. Mesmo Dia da Semana) -->
+    <div class="exec-card accent-aqua">
+      <div class="exec-card-top">
+        <div class="exec-card-title"><span id="kpi-today-yesterday-title">Ciclos Hoje</span></div>
+        <div class="exec-main-val">
+          <span id="kpi-today-count">0</span>
+          <span class="exec-main-unit">ciclos</span>
+        </div>
+        <div class="exec-sub-line">
+          <span>Ontem: <strong id="kpi-yesterday-count" style="color:var(--ink)">0</strong> ciclos</span>
+        </div>
+        <div class="exec-sub-line" id="kpi-wow-compare">
+          <span class="exec-delta-up">Calculando comparativo...</span>
+        </div>
+        <div class="exec-mini-bars" id="mini-bars-today-box"></div>
+      </div>
+      <div class="exec-card-footer" id="kpi-today-yesterday-sub" style="display:none">
+        <span>Hoje</span>
+      </div>
+    </div>
+
+    <!-- CARD 5: Ticket Médio & RevPAM -->
+    <div class="exec-card accent-slate">
+      <div class="exec-card-top">
+        <div class="exec-card-title"><span>Ticket Médio &amp; RevPAM</span></div>
+        <div class="exec-main-val">
+          <span id="kpi-ticket-val">R$ 0,00</span>
+          <span class="exec-main-unit">/ ciclo</span>
+        </div>
+        <div class="exec-sub-line" style="font-weight:600;color:var(--ink-2)">
+          <span id="kpi-revpam-val">R$ 0,00 / máq / dia</span>
+        </div>
+      </div>
+      <div class="exec-card-footer">
+        <span>Ciclos por máquina/dia: <strong id="kpi-ticket-cycles-ref" style="color:var(--ink)">0,0</strong></span>
+      </div>
+    </div>
+
+  </div><!-- /kpi-exec-row-1 -->
+
+  <!-- LINHA 2: 4 CARDS (PARQUE, MIX DE CICLOS, GIRO & SAÚDE DA REDE) -->
+  <div class="kpi-exec-row-2">
+
+    <!-- CARD 6: Parque Instalado (Base Ativa) -->
+    <div class="exec-card accent-slate">
+      <div class="exec-card-top">
+        <div class="exec-card-title"><span>Parque Instalado (Base Ativa)</span></div>
+        <div class="exec-main-val">
+          <span id="kpi-maquinas-val">0</span>
+          <span class="exec-main-unit">Máquinas</span>
+        </div>
+        <div class="exec-pill-row">
+          <span class="exec-pill foam"><strong id="kpi-pdvs-val">0</strong> PDVs ativos</span>
+          <span class="exec-pill foam"><strong id="kpi-torres-val">0</strong> Torres</span>
+        </div>
+        <div class="exec-sub-line" style="margin-top:2px">
+          <span>Lavadoras + Secadoras (2 máq/torre)</span>
+        </div>
+      </div>
+      <div class="exec-card-footer" id="kpi-park-footer">
+        <span class="status-dot ok"></span><span>Base ativa no período</span>
+      </div>
+    </div>
+
+    <!-- CARD 7: Mix de Ciclos (Lavagem vs Secagem) -->
+    <div class="exec-card accent-aqua">
+      <div class="exec-card-top">
+        <div class="exec-card-title"><span>Mix de Ciclos (Lavagem vs Secagem)</span></div>
+        <div class="exec-main-val">
+          <span id="kpi-total-cycles-val">0</span>
+          <span class="exec-main-unit">Ciclos Totais</span>
+        </div>
+        <div class="exec-mix-bar">
+          <div class="exec-mix-wash" id="mix-bar-wash" style="width:50%"></div>
+          <div class="exec-mix-dry" id="mix-bar-dry" style="width:50%"></div>
+        </div>
+        <div class="exec-mix-stats">
+          <div class="exec-mix-stat wash">
+            <strong id="kpi-wash-val">0</strong>
+            <span id="kpi-wash-pct">Lavagem (0%)</span>
+          </div>
+          <div class="exec-mix-stat dry">
+            <strong id="kpi-dry-val">0</strong>
+            <span id="kpi-dry-pct">Secagem (0%)</span>
+          </div>
+        </div>
+      </div>
+      <div class="exec-card-footer">
+        <span class="exec-pill foam" id="kpi-dry-conversion-pill">Taxa de Secagem: 0,0%</span>
+      </div>
+    </div>
+
+    <!-- CARD 8: Giro & Eficiência -->
+    <div class="exec-card accent-slate">
+      <div class="exec-card-top">
+        <div class="exec-card-title"><span>Giro &amp; Eficiência</span></div>
+        <div class="exec-main-val">
+          <span id="kpi-machine-cycles-val">0,0</span>
+          <span class="exec-main-unit">ciclos / máq. dia</span>
+        </div>
+        <div class="exec-spark-box" id="spark-efficiency-box"></div>
+      </div>
+      <div class="exec-card-footer" id="kpi-machine-cycles-sub">
+        <span>Meta ideal: 2,5 • Calculando...</span>
+      </div>
+    </div>
+
+    <!-- CARD 9: Saúde da Rede -->
+    <div class="exec-card accent-mint" id="card-network-health">
+      <div class="exec-card-top">
+        <div class="exec-card-title"><span>Saúde da Rede</span></div>
+        <div class="exec-main-val">
+          <span id="kpi-health-active">0</span>
+          <span class="exec-main-unit" id="kpi-health-total">/ 0 PDVs Ativos</span>
+        </div>
+        <div>
+          <span class="exec-pill mint" id="kpi-health-badge">100% Operacional</span>
+        </div>
+      </div>
+      <div class="exec-card-footer" id="kpi-health-footer">
+        <span class="status-dot ok"></span><span>Verificando giro nas últimas 24h...</span>
+      </div>
+    </div>
+
+  </div><!-- /kpi-exec-row-2 -->
+
+  <!-- DASHBOARD PAGE CONTENT -->
+  <div id="page-dashboard">
+
+  <!-- KPI INSIGHTS -->
+  <div class="section-label" style="margin-top:8px">Inteligência Operacional</div>
+  <div class="kpi-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+    <div class="kpi-insight ins-busiest-day">
+      <div class="kpi-content"><h3>Dia de Maior Movimento</h3><div class="kpi-value" id="kpi-busiest-day-val" style="font-size:15px">--/--</div>
+        <div class="kpi-subtext" id="kpi-busiest-day-sub">Carregando...</div></div>
+      <div class="kpi-icon"><i class="fas fa-fire"></i></div>
+    </div>
+    <div class="kpi-insight ins-quiet-day">
+      <div class="kpi-content"><h3>Dia de Menor Movimento</h3><div class="kpi-value" id="kpi-quietest-day-val" style="font-size:15px">--/--</div>
+        <div class="kpi-subtext" id="kpi-quietest-day-sub">Carregando...</div></div>
+      <div class="kpi-icon"><i class="fas fa-snowflake"></i></div>
+    </div>
+    <div class="kpi-insight ins-busiest-hr">
+      <div class="kpi-content"><h3>Horário de Maior Uso</h3><div class="kpi-value" id="kpi-busiest-hour-val">--:--</div>
+        <div class="kpi-subtext" id="kpi-busiest-hour-sub">Carregando...</div></div>
+      <div class="kpi-icon"><i class="fas fa-bolt"></i></div>
+    </div>
+    <div class="kpi-insight ins-quiet-hr">
+      <div class="kpi-content"><h3>Horário de Menor Uso</h3><div class="kpi-value" id="kpi-quietest-hour-val">--:--</div>
+        <div class="kpi-subtext" id="kpi-quietest-hour-sub">Carregando...</div></div>
+      <div class="kpi-icon"><i class="fas fa-moon"></i></div>
+    </div>
+    <div class="kpi-insight ins-best-dow">
+      <div class="kpi-content"><h3>Melhor Dia da Semana</h3><div class="kpi-value" id="kpi-best-dow-val">--</div>
+        <div class="kpi-subtext" id="kpi-best-dow-sub">Carregando...</div></div>
+      <div class="kpi-icon"><i class="fas fa-crown"></i></div>
+    </div>
+    <div class="kpi-insight ins-worst-dow">
+      <div class="kpi-content"><h3>Pior Dia da Semana</h3><div class="kpi-value" id="kpi-worst-dow-val">--</div>
+        <div class="kpi-subtext" id="kpi-worst-dow-sub">Carregando...</div></div>
+      <div class="kpi-icon"><i class="fas fa-triangle-exclamation"></i></div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 1 -->
+  <div class="dashboard-grid" style="margin-top:16px">
+    <div class="card-panel">
+      <div class="card-header">
+        <h2><i class="fas fa-chart-area"></i> Ciclos por Dia (Lavagem + Secagem)</h2>
+        <span id="average-cycles-badge" style="background:rgba(37,99,235,.1);color:var(--teal);font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px">Média: 0,0 ciclos/dia</span>
+      </div>
+      <div id="chart-cycles-daily"></div>
+    </div>
+    <div class="card-panel">
+      <div class="card-header">
+        <h2><i class="fas fa-trophy" style="color: var(--amber);"></i> Faturamento por PDV</h2>
+        <span style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase">Ranking de Vendas</span>
+      </div>
+      <div class="pdv-ranking-container" id="pdv-revenue-list">
+        <!-- Ranking list dynamic generation -->
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW 2 -->
+  <div style="margin-bottom:16px">
+    <div class="card-panel">
+      <div class="card-header">
+        <h2><i class="fas fa-clock"></i> Horários de Pico (Peak Times)</h2>
+        <span style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase">Distribuição por Hora</span>
+      </div>
+      <div id="chart-peak-times"></div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-panel">
+    <div class="table-header-bar">
+      <div class="card-header" style="margin-bottom:0;padding:0">
+        <h2 style="color:#1e293b"><i class="fas fa-list-check"></i> Histórico de Ciclos e Transações</h2>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <button id="btn-sync-api" class="btn-export" style="background-color: var(--cyan);"><i class="fas fa-rotate"></i> Atualizar VMPay</button>
+        <button class="btn-export" onclick="exportExcel()"><i class="fas fa-file-excel"></i> Exportar Excel</button>
+        <div class="search-wrapper">
+          <i class="fas fa-search"></i>
+          <input type="text" id="table-search" class="search-input" placeholder="Buscar transação..." oninput="doSearch(this.value)">
+        </div>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sortTable(0)">Data e Hora <i class="fas fa-sort"></i></th>
+            <th onclick="sortTable(1)">PDV <i class="fas fa-sort"></i></th>
+            <th onclick="sortTable(2)">Máquina <i class="fas fa-sort"></i></th>
+            <th onclick="sortTable(3)" id="th-morador" style="display:none">Morador <i class="fas fa-sort"></i></th>
+            <th onclick="sortTable(4)" id="th-apartamento" style="display:none">Apartamento <i class="fas fa-sort"></i></th>
+            <th onclick="sortTable(5)">Pagamento <i class="fas fa-sort"></i></th>
+            <th onclick="sortTable(6)">Bandeira <i class="fas fa-sort"></i></th>
+            <th onclick="sortTable(7)">Valor <i class="fas fa-sort"></i></th>
+            <th onclick="sortTable(8)" id="th-torre" style="display:none">Torre <i class="fas fa-sort"></i></th>
+          </tr>
+        </thead>
+        <tbody id="tbody-transactions"></tbody>
+      </table>
+    </div>
+    <div class="pagination-container">
+      <div class="pagination-info" id="pg-info">0 transações</div>
+      <div class="pagination-buttons" id="pg-btns"></div>
+    </div>
+  </div>
+
+  </div><!-- /page-dashboard -->
+
+  <!-- ══════════════════════════════════════════════
+       PÁGINA: RESULTADOS FINANCEIROS
+  ══════════════════════════════════════════════ -->
+  <div id="page-resultados">
+    <div class="fin-section-title" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <span><i class="fas fa-chart-pie" style="color:var(--cyan)"></i> Consolidado Financeiro</span>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button class="btn-export" onclick="openReportModal()" style="background:linear-gradient(135deg,#059669,#10b981);font-size:12px;padding:7px 14px;display:flex;align-items:center;gap:6px"><i class="fas fa-file-excel"></i> Relatório Excel por PDV</button>
+        <div class="fin-view-toggle" style="margin:0">
+          <button class="fin-view-btn active" id="finview-cards" onclick="setFinView('cards')"><i class="fas fa-th-large"></i> Cards</button>
+          <button class="fin-view-btn" id="finview-table" onclick="setFinView('table')"><i class="fas fa-table"></i> Tabela</button>
+        </div>
+      </div>
+    </div>
+    <div class="fin-kpi-grid" id="fin-kpi-grid">
+      <div class="fin-kpi revenue">
+        <div class="fin-kpi-label">Receita Total</div>
+        <div class="fin-kpi-value" id="fin-kpi-receita">R$ 0,00</div>
+        <div class="fin-kpi-sub"><i class="fas fa-arrow-trend-up" style="color:#10b981"></i> Faturamento real acumulado</div>
+      </div>
+      <div class="fin-kpi cost">
+        <div class="fin-kpi-label">CMV Total (Produto + Água + Luz)</div>
+        <div class="fin-kpi-value" id="fin-kpi-cmv">R$ 0,00</div>
+        <div class="fin-kpi-sub"><i class="fas fa-box" style="color:#f97316"></i> Custo direto por ciclo</div>
+      </div>
+      <div class="fin-kpi ebitda">
+        <div class="fin-kpi-label">OPEX Total (Aluguel + Internet + Técnico + MP)</div>
+        <div class="fin-kpi-value" id="fin-kpi-opex">R$ 0,00</div>
+        <div class="fin-kpi-sub"><i class="fas fa-building" style="color:#8b5cf6"></i> Custos fixos mensais</div>
+      </div>
+      <div class="fin-kpi margin">
+        <div class="fin-kpi-label">Margem Bruta (Receita − CMV)</div>
+        <div class="fin-kpi-value" id="fin-kpi-margem-bruta">0,0%</div>
+        <div class="fin-kpi-sub" id="fin-kpi-margem-bruta-sub">Antes dos custos fixos</div>
+      </div>
+      <div class="fin-kpi break">
+        <div class="fin-kpi-label">Resultado Líquido (após OPEX)</div>
+        <div class="fin-kpi-value" id="fin-kpi-resultado">R$ 0,00</div>
+        <div class="fin-kpi-sub" id="fin-kpi-resultado-sub">Lucro ou Prejuízo consolidado</div>
+      </div>
+      <div class="fin-kpi margin" style="--before-bg:linear-gradient(90deg,#0ea5e9,#38bdf8)">
+        <div class="fin-kpi-label">EBITDA</div>
+        <div class="fin-kpi-value" id="fin-kpi-margem-liq">0,0%</div>
+        <div class="fin-kpi-sub" id="fin-kpi-margem-liq-sub">Após todos os custos</div>
+      </div>
+      <div class="fin-kpi cycles" style="--before-bg:linear-gradient(90deg,#8b5cf6,#a78bfa)">
+        <div class="fin-kpi-label">Média de Ciclos/Máquina/Dia</div>
+        <div class="fin-kpi-value" id="fin-kpi-media-ciclos">0,0</div>
+        <div class="fin-kpi-sub" id="fin-kpi-media-ciclos-sub">Total: 0 ciclos no período</div>
+      </div>
+    </div>
+
+    <!-- PDV Cards view -->
+    <div id="fin-view-cards">
+      <div class="fin-section-title"><i class="fas fa-store" style="color:#2563eb"></i> Resultado por PDV</div>
+      <div class="fin-pdv-grid" id="fin-pdv-grid"></div>
+    </div>
+
+    <!-- Tabela consolidada view -->
+    <div id="fin-view-table" style="display:none">
+      <div class="fin-section-title" style="display:flex; justify-content:space-between; align-items:center;flex-wrap:wrap;gap:8px">
+        <span><i class="fas fa-table" style="color:#2563eb"></i> Tabela Consolidada por PDV</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-export" onclick="openReportModal()" style="margin-bottom:0; font-size:12px; padding:6px 12px;background:linear-gradient(135deg,#059669,#10b981)"><i class="fas fa-file-excel"></i> Relatório Excel por PDV</button>
+          <button class="btn-export" onclick="exportFinTableExcel()" style="margin-bottom:0; font-size:12px; padding:6px 12px;"><i class="fas fa-table"></i> Exportar Tabela Simples</button>
+        </div>
+      </div>
+      <div class="fin-table-wrapper">
+        <table class="fin-table" id="fin-summary-table">
+          <thead>
+            <tr>
+              <th>PDV</th>
+              <th>Tipo</th>
+              <th>Ciclos Lav.</th>
+              <th>Ciclos Sec.</th>
+              <th>Receita</th>
+              <th>CMV Produto</th>
+              <th>CMV Água</th>
+              <th>CMV Energia</th>
+              <th>Total CMV</th>
+              <th>OPEX</th>
+              <th>Margem Bruta</th>
+              <th>Resultado Líq.</th>
+              <th>EBITDA</th>
+              <th>Ciclos BE</th>
+              <th>Diferença BE</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="fin-table-body"></tbody>
+          <tfoot id="fin-table-foot"></tfoot>
+        </table>
+      </div>
+    </div>
+  </div><!-- /page-resultados -->
+
+  <!-- ══════════════════════════════════════════════
+       PÁGINA: ANÁLISE DE TENDÊNCIAS POR PDV
+  ══════════════════════════════════════════════ -->
+  <div id="page-tendencias">
+    <div class="fin-section-title" style="margin-bottom:16px">
+      <i class="fas fa-chart-line" style="color:#8b5cf6"></i> Análise de Tendências por PDV
+    </div>
+    <div class="trend-summary-grid" id="trend-summary-grid"></div>
+    <div class="trend-grid" id="trend-grid"></div>
+  </div><!-- /page-tendencias -->
+
+  <!-- ══════════════════════════════════════════════
+       MODAL: RELATÓRIO FINANCEIRO POR PDV
+  ══════════════════════════════════════════════ -->
+  <div id="report-modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);z-index:9000;overflow-y:auto;padding:20px" onclick="closeReportModal(event)">
+    <div style="max-width:1100px;margin:0 auto;background:#0f172a;border-radius:20px;border:1px solid rgba(255,255,255,.1);box-shadow:0 32px 80px rgba(0,0,0,.6);overflow:hidden" onclick="event.stopPropagation()">
+      <div style="background:linear-gradient(135deg,#059669 0%,#0ea5e9 100%);padding:24px 28px;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:22px;font-weight:800;color:#fff;display:flex;align-items:center;gap:10px"><i class="fas fa-file-excel"></i> Relatório Financeiro por PDV</div>
+          <div id="report-modal-subtitle" style="font-size:13px;color:rgba(255,255,255,.8);margin-top:4px">Carregando...</div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button onclick="exportRelatorioExcel()" style="background:#fff;color:#059669;border:none;border-radius:10px;padding:10px 20px;font-weight:800;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .2s"><i class="fas fa-download"></i> Baixar Excel Dinâmico</button>
+          <button onclick="closeReportModal()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;width:40px;height:40px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center"><i class="fas fa-times"></i></button>
+        </div>
+      </div>
+      <div id="report-kpi-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:rgba(255,255,255,.05)"></div>
+      <div style="padding:20px 24px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+          <div style="color:#e2e8f0;font-weight:700;font-size:14px"><i class="fas fa-store" style="color:#10b981"></i> Detalhamento por PDV</div>
+          <div style="display:flex;gap:8px">
+            <input id="report-search" type="text" placeholder="Filtrar PDV..." oninput="filterReportTable(this.value)" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 12px;color:#e2e8f0;font-size:12px;outline:none">
+            <select id="report-filter-tipo" onchange="filterReportTable()" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 10px;color:#e2e8f0;font-size:12px;outline:none">
+              <option value="all">Todos os Tipos</option>
+              <option value="RUA">🏪 Rua</option>
+              <option value="CONDO">🏢 Condomínio</option>
+            </select>
+            <select id="report-sort" onchange="sortReportTable(this.value)" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 10px;color:#e2e8f0;font-size:12px;outline:none">
+              <option value="receita">↓ Receita</option>
+              <option value="resultado">↓ Resultado</option>
+              <option value="ebitda">↓ EBITDA%</option>
+              <option value="ciclos">↓ Ciclos</option>
+              <option value="pdv">A→Z PDV</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table id="report-pdv-table" style="width:100%;border-collapse:collapse;font-size:12px">
+            <thead>
+              <tr style="background:rgba(255,255,255,.05)">
+                <th style="padding:10px 12px;text-align:left;color:#94a3b8;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08);white-space:nowrap">PDV</th>
+                <th style="padding:10px 8px;text-align:center;color:#94a3b8;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08)">Tipo</th>
+                <th style="padding:10px 8px;text-align:right;color:#94a3b8;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08)">Lav.</th>
+                <th style="padding:10px 8px;text-align:right;color:#94a3b8;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08)">Sec.</th>
+                <th style="padding:10px 8px;text-align:right;color:#10b981;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08)">Receita</th>
+                <th style="padding:10px 8px;text-align:right;color:#f97316;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08)">CMV</th>
+                <th style="padding:10px 8px;text-align:right;color:#8b5cf6;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08)">OPEX</th>
+                <th style="padding:10px 8px;text-align:right;color:#94a3b8;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08)">M.Bruta</th>
+                <th style="padding:10px 8px;text-align:right;color:#94a3b8;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08)">Resultado</th>
+                <th style="padding:10px 8px;text-align:right;color:#0ea5e9;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08)">EBITDA%</th>
+                <th style="padding:10px 8px;text-align:right;color:#94a3b8;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08)">BE Ciclos</th>
+                <th style="padding:10px 8px;text-align:center;color:#94a3b8;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08)">Status</th>
+              </tr>
+            </thead>
+            <tbody id="report-table-body"></tbody>
+            <tfoot id="report-table-foot"></tfoot>
+          </table>
+        </div>
+      </div>
+      <div style="padding:16px 24px;border-top:1px solid rgba(255,255,255,.07);color:#64748b;font-size:11px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <span><i class="fas fa-info-circle"></i> Valores proporcionalizados ao período filtrado. OPEX fixo ÷ dias no mês × dias no período.</span>
+        <span id="report-footer-date"></span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app-container -->
+
+<script>
+// ══════════════════════════════════════════════════════
+// BLOCO ÚNICO E CONSOLIDADO DE JAVASCRIPT
+// ══════════════════════════════════════════════════════
+const CSV_URL_ORIGINAL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSQ6-Y8FO-Zspn95dDGPARIHVexMJ5foVWU4vsIuq_OdpAr0k6JY2OwrS2VNfygSkJ6dT1aXaPx6uuq/pub?gid=40793617&single=true&output=csv';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwzGx-piTEHw8GdINEU4fFSspAWQU5kh83OrABUsGDBZrd58mOnalEOQxIQNHhs_5GL/exec';
+
+const MOLA_TIPO_MAP = {
+  '1': 'wash', '5931': 'wash', '6673': 'dry', '7008': 'wash', '7009': 'dry',
+  '7038': 'wash', '8872': 'dry', '11538': 'wash', '11539': 'dry', '11546': 'wash',
+  '11547': 'dry', '11551': 'wash', '11552': 'dry', '11553': 'wash', '11554': 'dry',
+  '19973': 'wash', '25004': 'wash', '25005': 'dry', '25006': 'wash', '25007': 'dry',
+  '25343': 'wash', '25344': 'dry', '25345': 'wash', '25469': 'wash', '25472': 'dry', '25474': 'wash', '26489': 'wash', '26490': 'dry'
+};
+
+function isMaqWash(r){
+  const prod = (r[5] || '').trim().toUpperCase();
+  if (prod.includes('LAVADORA') || prod.includes('LAVAGEM') || prod.includes('LAVA')) return true;
+  if (prod.includes('SECADORA') || prod.includes('SECAGEM') || prod.includes('SECA')) return false;
+
+  const op = (r[4] || '').trim().toUpperCase();
+  if (op.includes('LAVADORA') || op.includes('LAVAGEM') || op.includes('LAVA')) return true;
+  if (op.includes('SECADORA') || op.includes('SECAGEM') || op.includes('SECA')) return false;
+
+  const mola = (r[6] || '').trim().toUpperCase();
+  if (mola.includes('LAVA')) return true;
+  if (mola.includes('SECA')) return false;
+  return MOLA_TIPO_MAP[mola] === 'wash';
+}
+
+function isMaqDry(r){
+  const prod = (r[5] || '').trim().toUpperCase();
+  if (prod.includes('SECADORA') || prod.includes('SECAGEM') || prod.includes('SECA')) return true;
+  if (prod.includes('LAVADORA') || prod.includes('LAVAGEM') || prod.includes('LAVA')) return false;
+
+  const op = (r[4] || '').trim().toUpperCase();
+  if (op.includes('SECADORA') || op.includes('SECAGEM') || op.includes('SECA')) return true;
+  if (op.includes('LAVADORA') || op.includes('LAVAGEM') || op.includes('LAVA')) return false;
+
+  const mola = (r[6] || '').trim().toUpperCase();
+  if (mola.includes('SECA')) return true;
+  if (mola.includes('LAVA')) return false;
+  return MOLA_TIPO_MAP[mola] === 'dry';
+}
+
+let isUSDate = false;
+let fpStart = null, fpEnd = null;
+
+function detectDateFormat(rows) { isUSDate = false; }
+
+function parseInputDate(s, isEnd) {
+  if (!s) return null;
+  let year, month, day;
+  if (s.includes('-')) {
+    const parts = s.split('-');
+    year = parseInt(parts[0], 10);
+    month = parseInt(parts[1], 10) - 1;
+    day = parseInt(parts[2], 10);
+  } else {
+    const parts = s.split('/');
+    if (parts.length === 3) {
+      year = parseInt(parts[2], 10);
+      month = parseInt(parts[1], 10) - 1;
+      day = parseInt(parts[0], 10);
+    } else return null;
+  }
+  return isEnd ? new Date(year, month, day, 23, 59, 59) : new Date(year, month, day, 0, 0, 0);
+}
+
+function fmtDate(s){
+  if(!s) return '–';
+  const p=s.split('/');
+  if(p.length===3) {
+    return isUSDate ? `${String(p[1]).padStart(2,'0')}/${String(p[0]).padStart(2,'0')}/${p[2]}` 
+                    : `${String(p[0]).padStart(2,'0')}/${String(p[1]).padStart(2,'0')}/${p[2]}`;
+  }
+  return s;
+}
+
+const C = {maquina:1,pagamento:4,produto:5,total:9,data:11,hora:12,tipo:16,rede:17,bandeira:18,auth:15,nlogico:13,matricula:21,nsu:14,torre:22,usuario:19};
+
+function cleanStrResident(s) {
+  if (!s) return '';
+  return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+function tokenizeResident(name) {
+  const clean = cleanStrResident(name).toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
+  const stopWords = new Set(['de', 'da', 'do', 'dos', 'das', 'e', 'em', 'para', 'com']);
+  return clean.split(/\s+/).filter(t => t.length > 1 && !stopWords.has(t));
+}
+
+function extractDirectUserAndApt(userRaw, nsuRaw) {
+  let user = (userRaw || '').trim();
+  let nsu = (nsuRaw || '').trim();
+  if (!user && !nsu) return { name: '–', apt: '' };
+
+  let morador = user; let apt = '';
+
+  const aptRegex = /[\s\-–,.:]+(?:\b(?:apto|apt|ap|apartamento|unidade|bloco|apot)\b)[\s\-–.:#]*([a-zA-Z0-9]+(?:\s*[a-zA-Z])?)/i;
+  const match = user.match(aptRegex);
+  if (match) {
+    apt = match[1].trim();
+    morador = user.substring(0, match.index).trim();
+  } else {
+    const mHyphen = user.match(/[\s\-–,.:]+\-\s*([0-9]{1,4}[a-zA-Z]?)$/);
+    if (mHyphen) {
+      apt = mHyphen[1].trim();
+      morador = user.substring(0, mHyphen.index).trim();
+    } else {
+      const nsuMatch = nsu.match(/(?:\b(?:apto|apt|ap|apartamento|unidade|bloco|apot)\b)[\s\-–.:#]*([a-zA-Z0-9]+)/i);
+      if (nsuMatch) {
+        apt = nsuMatch[1].trim();
+        morador = user;
+      }
+    }
+  }
+  morador = morador.replace(/[\s\-–,.:]+$/, '').trim();
+  if (apt) apt = apt.replace(/^(?:apto|apt|ap|apartamento|unidade|bloco|apot)[\s\-–.:#]*/i, '').trim();
+  return { name: morador || user || '–', apt: apt || '' };
+}
+
+const MASTER_RESIDENT_APT_MAP = {};
+const MASTER_RESIDENT_TOKENS = [];
+const KNOWN_FIXED_RESIDENTS = {
+  'tabajara tenorio dias': '94', 'tabajara tenorio': '94', 'tabajara': '94',
+  'paulino britto': '87', 'paulino s l bitto neto': '87', 'paulino s l bitto': '87',
+  'kristjan rappu': '82', 'kristjan': '82', 'thamara batista': '14',
+  'bete': '51', 'lpg cultura': '34', 'quadro phigor': '168'
+};
+
+function formatAptNumber(apt) {
+  if (!apt || apt === '–' || apt === 'Não Informado') return '–';
+  const numOnly = String(apt).replace(/^(?:apto|apt|ap|apartamento|unidade|bloco|apot)[\s\-–.:#]*/i, '').trim();
+  return numOnly ? `apto ${numOnly}` : apt;
+}
+
+function buildMasterResidentAptIndex(rows) {
+  if (!Array.isArray(rows)) return;
+  rows.forEach(r => {
+    const { name, apt } = extractDirectUserAndApt(r[C.usuario] || '', r[C.nsu] || '');
+    if (name && apt && name.length > 2 && name !== '–' && name.toLowerCase() !== 'unknown') {
+      const norm = cleanStrResident(name).toLowerCase().replace(/\s+/g, ' ').trim();
+      if (!MASTER_RESIDENT_APT_MAP[norm]) {
+        MASTER_RESIDENT_APT_MAP[norm] = apt;
+        const tokens = tokenizeResident(norm);
+        if (tokens.length > 0) {
+          MASTER_RESIDENT_TOKENS.push({ tokenSet: new Set(tokens), tokens, normName: norm, apt });
+        }
+      }
+    }
+  });
+}
+
+function parseUserAndApt(userRaw, nsuRaw) {
+  let user = (userRaw || '').trim(), nsu = (nsuRaw || '').trim();
+  if (!user && !nsu) return { name: '–', apt: '–' };
+  const direct = extractDirectUserAndApt(user, nsu);
+  if (direct.apt) return { name: direct.name, apt: formatAptNumber(direct.apt) };
+
+  const morador = direct.name;
+  if (!morador || morador === '–' || morador.toLowerCase() === 'unknown' || morador.toLowerCase() === 'morador') {
+    return { name: morador || '–', apt: '–' };
+  }
+
+  const norm = cleanStrResident(morador).toLowerCase().replace(/\s+/g, ' ').trim();
+  if (KNOWN_FIXED_RESIDENTS[norm]) return { name: morador, apt: formatAptNumber(KNOWN_FIXED_RESIDENTS[norm]) };
+  if (MASTER_RESIDENT_APT_MAP[norm]) return { name: morador, apt: formatAptNumber(MASTER_RESIDENT_APT_MAP[norm]) };
+
+  const uTokens = tokenizeResident(norm);
+  if (uTokens.length > 0) {
+    let bestApt = null, bestOverlap = 0;
+    for (const item of MASTER_RESIDENT_TOKENS) {
+      if (uTokens.every(t => item.tokenSet.has(t))) return { name: morador, apt: formatAptNumber(item.apt) };
+      let overlap = 0;
+      for (const t of uTokens) if (item.tokenSet.has(t)) overlap++;
+      if (overlap >= 2 && overlap > bestOverlap) { bestOverlap = overlap; bestApt = item.apt; }
+    }
+    if (bestApt) return { name: morador, apt: formatAptNumber(bestApt) };
+  }
+  return { name: morador || '–', apt: '–' };
+}
+
+const MATRICULA_PDV_MAP = {
+  '359476934': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 1', maquina: 'Lavadora' },
+  '707316858': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 1', maquina: 'Secadora' },
+  '359479550': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 2', maquina: 'Lavadora' },
+  '707317086': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 2', maquina: 'Secadora' },
+  '707317126': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 3', maquina: 'Lavadora' },
+  '707317098': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 3', maquina: 'Secadora' },
+  '707321962': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 2', maquina: 'Lavadora' },
+};
+
+function enrichRowsFromMatricula(rows) {
+  return rows.map(r => {
+    while (r.length < 23) r.push('');
+    const matricula = (r[C.matricula] || '').trim();
+    const info = MATRICULA_PDV_MAP[matricula];
+    if (info) {
+      r[C.maquina] = info.pdv;
+      r[C.produto] = info.maquina; 
+      r[C.torre]   = info.torre;
+    }
+    if (!r[C.torre]) r[C.torre] = '';
+    return r;
+  });
+}
+
+const PDV_MERGE_MAP = [
+  { pattern: /^3#.*inativ/i, canonical: '3# Extra Rio Branco' },
+  { pattern: /^3#\s*extra\s*rio\s*branco$/i, canonical: '3# Extra Rio Branco' },
+];
+
+const PDV_TEMPORAL_REMAP = [
+  {
+    pdvOrigem:   /33#\s*Camila\s*Parais[oó]polis/i,
+    anoInicio: 2026, mesInicio: 8,
+    anoFim:    2026, mesFim:    8,
+    pdvDestino:  '41# Imigrantes 2',
+  },
+];
+
+function applyTemporalPdvRemap(rows) {
+  if (!PDV_TEMPORAL_REMAP.length) return rows;
+  return rows.map(r => {
+    const d = parseDate(r[C.data]);
+    if (!d) return r;
+    const ano = d.getFullYear(), mes = d.getMonth() + 1;
+    for (const regra of PDV_TEMPORAL_REMAP) {
+      const dentroInicio = (ano > regra.anoInicio) || (ano === regra.anoInicio && mes >= regra.mesInicio);
+      const dentroFim    = (ano < regra.anoFim)    || (ano === regra.anoFim    && mes <= regra.mesFim);
+      if (!dentroInicio || !dentroFim) continue;
+      const maqAtual = (r[C.maquina] || '').trim();
+      const cliAtual = (r[0]         || '').trim();
+      if (regra.pdvOrigem.test(maqAtual)) {
+        r = r.slice();
+        r[C.maquina] = regra.pdvDestino;
+      } else if (regra.pdvOrigem.test(cliAtual)) {
+        r = r.slice();
+        r[0]         = regra.pdvDestino;
+        r[C.maquina] = regra.pdvDestino;
+      }
+    }
+    return r;
+  });
+}
+
+const CLIENTES_IGNORADOS = ['elaine cristina dallalibera'];
+
+function isRowIgnorada(r) {
+  const cliente = (r[0] || '').toLowerCase().trim();
+  const maquina = (r[C.maquina] || '').toLowerCase().trim();
+  return CLIENTES_IGNORADOS.some(nome => cliente.includes(nome) || maquina.includes(nome));
+}
+
+function normalizePdvName(name) {
+  if (!name) return name;
+  const n = name.trim();
+  for (const rule of PDV_MERGE_MAP) { if (rule.pattern.test(n)) return rule.canonical; }
+  return n;
+}
+
+const PDV_TORRE_NOME = {
+  '1# Extra Itaquera':              'Itaquera',
+  '2# Extra Rego Freitas':          'Rego Freitas',
+  '3# Extra Rio Branco':            'Rio Branco',
+  '5# Extra Glicério':              'Glicério',
+  '10# Extra Vila Mariana':         'Vila Mariana',
+  '20# Extra Belenzinho':           'Belenzinho',
+  '21# Graça Teotônio':             'Graça Teotônio',
+  '22# Dia - Br. De Limeira':       'Br. De Limeira',
+  '31# Gestão PUQ - Perdizes':      'Perdizes',
+  '34# Gestão You Go Vila Mariana': 'You Go',
+  '37# Mini Extra Rio Branco':      'Mini Rio Branco',
+};
+
+function enrichVendtefMachineStack(rows) {
+  return rows.map(r => {
+    while (r.length < 23) r.push('');
+    if ((r[C.torre] || '').trim()) return r; 
+    const maqField = (r[C.maquina] || '').trim(); 
+    const pdvField = (r[0]         || '').trim(); 
+
+    const m = maqField.match(/^(sec|lav|seca|lava|lavadora|secadora)\w*\s+(\d+)$/i);
+    if (!m || !pdvField) return r;
+
+    const isSeca   = m[1].toLowerCase().startsWith('sec');
+    const stackNum = m[2]; 
+    const pdvNorm  = normalizePdvName(pdvField);
+    const custoPDV = findCustoPDV(pdvNorm);
+    const pdvNome  = custoPDV ? custoPDV.pdv : pdvNorm;
+    const baseNome = PDV_TORRE_NOME[pdvNome];
+
+    if (baseNome) {
+      r[C.maquina] = pdvNome;
+      r[C.torre]   = baseNome + ' ' + stackNum;
+      r[C.produto] = isSeca ? 'Secadora' : 'Lavadora'; 
+    } else if (pdvNorm !== pdvField) {
+      r[C.maquina] = pdvNorm;
+    }
+    return r;
+  });
+}
+
+const VMPAY_LOCATION_MAP = {
+  'rego freitas':          '2# Extra Rego Freitas',
+  'itaquera':              '1# Extra Itaquera',
+  'vila mariana':          '10# Extra Vila Mariana',
+  'barra funda':           '11# Extra Barra Funda',
+  'brooklin':              '12# Dia - Brooklin',
+  'são caetano':           '13# Extra São Caetano',
+  'sao caetano':           '13# Extra São Caetano',
+  'são bernardo':          '14# Extra São Bernardo',
+  'sao bernardo':          '14# Extra São Bernardo',
+  'teotônio':              '17# Merc. Teotônio',
+  'teotonio':              '17# Merc. Teotônio',
+  'são miguel':            '18# Merc. São Miguel',
+  'sao miguel':            '18# Merc. São Miguel',
+  'belenzinho':            '20# Extra Belenzinho',
+  'graça teotônio':        '21# Graça Teotônio',
+  'graca teotonio':        '21# Graça Teotônio',
+  'limeira':               '22# Dia - Br. De Limeira',
+  'br de limeira':         '22# Dia - Br. De Limeira',
+  'grevilia':              '26# Condominio Grevilia',
+  'rio branco mini':       '37# Mini Extra Rio Branco',
+  'mini rio branco':       '37# Mini Extra Rio Branco',
+  'rio branco':            '3# Extra Rio Branco',
+  'perdizes':              '31# Gestão PUQ - Perdizes',
+  'sonho do gaucho':       '32# Extra Sonho do Gaucho',
+  'you go':                '34# Gestão You Go Vila Mariana',
+  'são joão':              '36# Mini Extra São João',
+  'sao joao':              '36# Mini Extra São João',
+  'palmeiras':             '4# Extra Palmeiras',
+  'glicério':              '5# Extra Glicério',
+  'glicerio':              '5# Extra Glicério',
+  'maria luiza':           '7# Dia - Maria Luiza',
+  'jacu pessego':          '8# Lopes - Jacu Pessego',
+  'jacu':                  '8# Lopes - Jacu Pessego',
+  'imigrantes':            '38# Condomínio Imigrantes',
+  'cunha gago':            '40# AHI - Cunha Gago',
+};
+
+function enrichVmpayLocations(rows) {
+  const sortedKeys = Object.keys(VMPAY_LOCATION_MAP).sort((a, b) => b.length - a.length);
+  return rows.map(r => {
+    while (r.length < 23) r.push('');
+    const locRaw  = (r[C.maquina] || '').trim();
+    if (!locRaw) return r;
+
+    const locName = normalizePdvName(locRaw);
+    if (locName !== locRaw) { r[C.maquina] = locName; return r; }
+    if (r[C.torre]) return r;
+
+    const locLower = locName.toLowerCase();
+    if (VMPAY_LOCATION_MAP[locLower]) { r[C.maquina] = VMPAY_LOCATION_MAP[locLower]; return r; }
+
+    const m2 = locName.match(/^(.+?)\s+(\d+)$/);
+    if (m2) {
+      const base = m2[1].trim().toLowerCase();
+      const pdv  = VMPAY_LOCATION_MAP[base];
+      if (pdv) { r[C.maquina] = pdv; r[C.torre] = locName; return r; }
+    }
+
+    for (const key of sortedKeys) {
+      if (locLower.startsWith(key + ' ') || locLower === key) {
+        const pdv = VMPAY_LOCATION_MAP[key];
+        r[C.maquina] = pdv;
+        if (locLower !== key) r[C.torre] = locName;
+        return r;
+      }
+    }
+    return r;
+  });
+}
+
+function getRowCycles(r) {
+  const val = (r[C.maquina] || '').trim();
+  if (/^\d+$/.test(val)) {
+    if (val.length === 4 && val.startsWith('0')) return 1;
+    return parseInt(val, 10) || 1;
+  }
+  return 1;
+}
+
+function desduplicarRows(rows) {
+  const seen = new Set();
+  const merged = [];
+  rows.forEach(r => {
+    if (r.length < 22) return;
+    const nsu = (r[C.nsu] || '').trim(), auth = (r[C.auth] || '').trim(), maq = (r[C.maquina] || '').trim(), dt = (r[C.data] || '').trim(), hr = (r[C.hora] || '').trim(), val = (r[C.total] || '').trim(), matr = (r[C.matricula] || '').trim();
+    const fonte = (r[C.pagamento] || '').trim().substring(0, 8);
+    let key;
+    const isFakeNsu = nsu.startsWith('-') || /^apt/i.test(nsu);
+    if (nsu && nsu !== 'Não Informado' && nsu !== '–' && !isFakeNsu) key = 'nsu:' + fonte + ':' + nsu;
+    else if (auth && auth !== '–') key = 'auth:' + auth;
+    else key = 'dt:' + maq + '|' + dt + '|' + hr + '|' + matr + '|' + val;
+    
+    if (!seen.has(key)) { seen.add(key); merged.push(r); }
+  });
+  return merged;
+}
+
+let allRows=[], filtered=[], tableRows=[];
+let isFirstLoad=true;
+let tableSearch='', tablePage=0; const TABLE_PS=50;
+let tableSortCol=0, tableSortDir=-1;
+let chartCycles=null, chartPeak=null, chartPayment=null;
+let dtFrom=null, dtTo=null;
+let filterFonte='all'; 
+
+const DOW = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const BAND_COLORS = ['#2563eb','#0ea5e9','#8b5cf6','#f59e0b','#10b981','#ef4444','#f97316'];
+
+function getRowSource(r) {
+  const nsu      = (r[C.nsu]      || '').trim();
+  const pag      = (r[C.pagamento]|| '').trim().toUpperCase();
+  const rede     = (r[C.rede]     || '').trim().toUpperCase();
+  const fab      = ((r[2] || '') + ' ' + (r[3] || '')).trim().toUpperCase();
+  const prod     = (r[C.produto]  || '').trim().toUpperCase();
+  const cliente  = (r[0]          || '').trim().toUpperCase();
+  const nlogico  = (r[C.nlogico]  || '').trim().toUpperCase();
+
+  if (nsu.startsWith('SQ-') || pag.includes('FICHA') || pag.includes('MOEDA') || pag.includes('APLICATIVO') || pag === 'APP' || prod.includes('FICHA') || prod.includes('MOEDA') || prod.includes('APP') || nlogico.startsWith('SQ')) return 'sqi';
+  if (fab.includes('PAYBLU') || rede.includes('PAYBLU') || nsu.startsWith('PB-') || pag.includes('PRIVATE LABEL')) return 'payblu';
+  if (fab.includes('VMPAY') || rede.includes('VMPAY') || rede.includes('VERTIPAY') || fab.includes('SPEED QUEEN') || cliente.includes('VMPAY') || (pag.includes('CASHLESS') && !fab.includes('VENDPAGO') && !rede.includes('PAGSEGURO'))) return 'vmpay';
+  return 'vendtef';
+}
+
+function parseCSV(txt){
+  const lines=txt.replace(/\r\n/g,'\n').replace(/\r/g,'\n').trim().split('\n');
+  const delimiter = (lines[0] || '').includes(';') ? ';' : ',';
+  function split(l){
+    const cells=[];let cur='',inQ=false;
+    for(let i=0;i<l.length;i++){
+      const c=l[i];
+      if(c==='"'){inQ=!inQ;continue;}
+      if(c===delimiter&&!inQ){cells.push(cur.trim());cur='';continue;}
+      cur+=c;
+    }
+    cells.push(cur.trim());return cells;
+  }
+  return lines.slice(1).filter(l=>l.trim()).map(split);
+}
+
+function toNum(s){if(!s)return 0;return parseFloat(s.replace(/[R$\s.]/g,'').replace(',','.'))||0;}
+function parseDate(s){
+  if(!s)return null;
+  const p=s.split('/');
+  if(p.length===3) return isUSDate ? new Date(+p[2],+p[0]-1,+p[1]) : new Date(+p[2],+p[1]-1,+p[0]);
+  return null;
+}
+function getTodayStr() {
+  const d = new Date();
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+}
+function getYesterdayStr() {
+  const d = new Date(); d.setDate(d.getDate() - 1);
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+}
+function isCredito(r){
+  const t = (r[C.tipo] || '').toLowerCase();
+  return toNum(r[C.total]) === 0 || t.includes('crédito concedido') || t.includes('credito concedido') || t === 'grátis' || t === 'gratis';
+}
+function fmtBRL(n){return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+function fmtN(n,d=2){return n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});}
+
+async function fetchWithFallback(){
+  const enc = encodeURIComponent(CSV_URL_ORIGINAL);
+  if(APPS_SCRIPT_URL){ try{ const r=await fetch(APPS_SCRIPT_URL+'?gid=40793617&nc='+Date.now()); if(r.ok){ const t=await r.text(); if(t.includes(';') || t.includes(',')) return t; } }catch(e){} }
+  try{ const r=await fetch(`https://api.allorigins.win/raw?url=${enc}&nc=${Date.now()}`); if(r.ok){ const t=await r.text(); if(t.includes(';') || t.includes(',')) return t; } }catch(e){}
+  try{ const r=await fetch(`https://corsproxy.io/?${enc}`); if(r.ok){ const t=await r.text(); if(t.includes(';') || t.includes(',')) return t; } }catch(e){}
+  try{ const r=await fetch(CSV_URL_ORIGINAL+'&nc='+Date.now()); if(r.ok){ const t=await r.text(); if(t.includes(';') || t.includes(',')) return t; } }catch(e){}
+  throw new Error('Não foi possível carregar os dados. Configure o Apps Script para garantir o acesso.');
+}
+
+async function loadData(){
+  await integrarVmpayAPI();
+  if (allRows.length === 0) {
+    try {
+      const txt = await fetchWithFallback();
+      allRows = parseCSV(txt).filter(r => r.length > 10);
+    } catch(e) {
+      document.getElementById('loader').innerHTML = `
+        <div style="max-width:380px;text-align:center;padding:40px 20px">
+          <i class="fas fa-triangle-exclamation" style="font-size:36px;color:#ef4444;margin-bottom:12px;display:block"></i>
+          <strong style="color:#1e293b">Nenhum dado encontrado</strong>
+          <p style="color:#64748b;font-size:12px;margin-top:8px">Execute o robô para gerar os arquivos locais ou configure o Apps Script.</p>
+        </div>`;
+      return;
+    }
+  }
+  allRows = applyTemporalPdvRemap(desduplicarRows(allRows).filter(r => !isRowIgnorada(r)));
+  buildMasterResidentAptIndex(allRows);
+  detectDateFormat(allRows);
+  buildFilters();
+  applyFilter();
+  updateLastUpdateBadge(allRows);
+  document.getElementById('loader').classList.add('hidden');
+}
+
+// ── Filtro GPA (PDVs com "Extra" no nome) ─────────────
+function nucleoAtual(){ const el = document.getElementById('filter-nucleo'); return el ? el.value : 'all'; }
+function pdvPassaNucleo(pdvName){
+  const n = nucleoAtual(); if (n === 'all') return true;
+  const isGpa = String(pdvName || '').toLowerCase().includes('extra');
+  return n === 'GPA' ? isGpa : !isGpa;
+}
+function rowPassaNucleo(r){ return pdvPassaNucleo(getCanonicalPdvName(r)); }
+function syncBotaoGPA(){
+  const b = document.getElementById('btn-gpa'); if (!b) return;
+  b.classList.toggle('active', nucleoAtual() === 'GPA');
+}
+function toggleGPA(){
+  const sel = document.getElementById('filter-nucleo');
+  sel.value = sel.value === 'GPA' ? 'all' : 'GPA';
+  const pdvSel = document.getElementById('filter-pdv'); if (pdvSel) pdvSel.value = 'all';
+  syncBotaoGPA(); applyFilter();
+}
+
+function buildFilters(){
+  const selYear = document.getElementById('filter-year');
+  const years = new Set();
+  allRows.forEach(r => { const d = parseDate(r[C.data]); if (d) years.add(d.getFullYear()); });
+  const prevYearVal = selYear.value;
+  selYear.innerHTML = '<option value="all">Todos os anos</option>';
+  [...years].sort((a,b) => b - a).forEach(y => { const opt = document.createElement('option'); opt.value = y; opt.textContent = y; selYear.appendChild(opt); });
+  if (isFirstLoad) {
+    const now = new Date(), curYearStr = String(now.getFullYear()), curMonthStr = String(now.getMonth() + 1);
+    if ([...years].map(String).includes(curYearStr)) selYear.value = curYearStr; else selYear.value = 'all';
+    document.getElementById('filter-month').value = curMonthStr;
+    isFirstLoad = false;
+  } else {
+    if ([...years].map(String).includes(String(prevYearVal))) selYear.value = prevYearVal; else selYear.value = 'all';
+  }
+  updateSourceCounts();
+}
+
+function updatePdvFilter() {
+  const selPdv = document.getElementById('filter-pdv');
+  if (!selPdv) return;
+  const currentPdv = selPdv.value || 'all', filterYear = document.getElementById('filter-year').value, filterMonth = document.getElementById('filter-month').value;
+  const dateFiltered = allRows.filter(r => {
+    const d = parseDate(r[C.data]); if (!d) return false;
+    if (filterYear !== 'all' && d.getFullYear() !== parseInt(filterYear, 10)) return false;
+    if (filterMonth !== 'all' && d.getMonth() + 1 !== parseInt(filterMonth, 10)) return false;
+    if (dtFrom && d < dtFrom) return false;
+    if (dtTo && d > dtTo) return false;
+    if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false;
+    return true;
+  });
+  const pdvs = new Set(); const filterNucleo = document.getElementById('filter-nucleo').value;
+  dateFiltered.forEach(r => {
+    const maqRaw = (r[C.maquina] || '').trim();
+    if (maqRaw) {
+      const maq = normalizePdvName(maqRaw), c = findCustoPDV(maq);
+      if (filterOpType !== 'all') { const pdvTipo = c ? c.tipo : 'RUA'; if (pdvTipo !== filterOpType) return; }
+      const pdvName = c ? c.pdv : maq;
+      if (filterNucleo !== 'all') { const isGpa = pdvName.toLowerCase().includes('extra'); if (filterNucleo === 'GPA' && !isGpa) return; if (filterNucleo === 'OUTROS' && isGpa) return; }
+      pdvs.add(pdvName);
+    }
+  });
+  selPdv.innerHTML = '<option value="all">Todos os PDVs</option>';
+  const sortedPdvs = [...pdvs].sort();
+  sortedPdvs.forEach(p => { const opt = document.createElement('option'); opt.value = p; opt.textContent = p; selPdv.appendChild(opt); });
+  if (currentPdv === 'all' || sortedPdvs.includes(currentPdv)) selPdv.value = currentPdv; else selPdv.value = 'all';
+}
+
+function updateSourceCounts() {
+  const counts = {all:0, vendtef:0, vmpay:0, sqi:0, payblu:0};
+  allRows.forEach(r => { const src = getRowSource(r); counts[src] = (counts[src] || 0) + 1; counts.all++; });
+  ['all','vendtef','vmpay','sqi','payblu'].forEach(k => { const el = document.getElementById('cnt-' + k); if (el) el.textContent = counts[k] ? counts[k].toLocaleString('pt-BR') : ''; });
+}
+
+function setFonte(fonte) {
+  filterFonte = fonte;
+  document.querySelectorAll('.btn-source').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('btn-fonte-' + fonte);
+  if (btn) btn.classList.add('active');
+  applyFilter();
+}
+
+function clearDateInputs(){
+  if (fpStart) fpStart.clear(false); else document.getElementById('date-start').value='';
+  if (fpEnd) fpEnd.clear(false); else document.getElementById('date-end').value='';
+  dtFrom=null; dtTo=null;
+}
+
+function setRange(r){
+  document.querySelectorAll('.btn-range').forEach(b=>b.classList.remove('active'));
+  document.getElementById('btn-range-'+r).classList.add('active');
+  clearDateInputs(); document.getElementById('filter-year').value='all'; document.getElementById('filter-month').value='all';
+  if(r==='all'){ dtFrom=null; dtTo=null; } 
+  else if(r==='hoje'){
+    dtTo=new Date(); dtFrom=new Date(dtTo.getFullYear(), dtTo.getMonth(), dtTo.getDate(), 0, 0, 0); dtTo = new Date(dtTo.getFullYear(), dtTo.getMonth(), dtTo.getDate(), 23, 59, 59);
+    if (fpStart) fpStart.setDate(dtFrom, false); if (fpEnd) fpEnd.setDate(dtTo, false);
+  } else if(r==='ontem'){
+    dtTo=new Date(); dtTo.setDate(dtTo.getDate() - 1); dtFrom=new Date(); dtFrom.setDate(dtFrom.getDate() - 1);
+    dtFrom = new Date(dtFrom.getFullYear(), dtFrom.getMonth(), dtFrom.getDate(), 0, 0, 0); dtTo = new Date(dtTo.getFullYear(), dtTo.getMonth(), dtTo.getDate(), 23, 59, 59);
+    if (fpStart) fpStart.setDate(dtFrom, false); if (fpEnd) fpEnd.setDate(dtTo, false);
+  } else {
+    dtTo=new Date(); dtFrom=new Date(); dtFrom.setDate(dtFrom.getDate()-r);
+    if (fpStart) fpStart.setDate(dtFrom, false); if (fpEnd) fpEnd.setDate(dtTo, false);
+    dtFrom = new Date(dtFrom.getFullYear(), dtFrom.getMonth(), dtFrom.getDate(), 0, 0, 0); dtTo = new Date(dtTo.getFullYear(), dtTo.getMonth(), dtTo.getDate(), 23, 59, 59);
+  }
+  applyFilter();
+}
+
+function applyFilter(){
+  updatePdvFilter();
+  const filterYear = document.getElementById('filter-year').value, filterMonth = document.getElementById('filter-month').value, filterPdv = document.getElementById('filter-pdv').value;
+  filtered = allRows.filter(r => {
+    const d = parseDate(r[C.data]); if (!d) return false;
+    if (filterYear !== 'all' && d.getFullYear() !== parseInt(filterYear, 10)) return false;
+    if (filterMonth !== 'all' && d.getMonth() + 1 !== parseInt(filterMonth, 10)) return false;
+    if (filterOpType !== 'all') { const maq = (r[C.maquina] || '').trim(); const custoObj = findCustoPDV(maq); const pdvTipo = custoObj ? custoObj.tipo : 'RUA'; if (pdvTipo !== filterOpType) return false; }
+    if (!rowPassaNucleo(r)) return false;
+    if (filterPdv !== 'all') { const maq = (r[C.maquina] || '').trim(); const custoObj = findCustoPDV(maq); const pdvName = custoObj ? custoObj.pdv : maq; if (pdvName !== filterPdv) return false; }
+    if (dtFrom && d < dtFrom) return false; if (dtTo && d > dtTo) return false;
+    if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false;
+    return true;
+  });
+  renderAll();
+  if (typeof getWeatherPeriod === 'function') { const period = getWeatherPeriod(); if (period.start !== lastWeatherStart || period.end !== lastWeatherEnd) fetchWeatherData(); }
+}
+
+function renderAll(){
+  renderKPIs(); renderInsights(); renderChartCycles(); renderChartPeak(); renderChartPayment(); renderPdvList(); renderTable(); updateElapsedTimes();
+  if (typeof renderFinanceiro === 'function') renderFinanceiro();
+  if (currentPage === 'tendencias') renderTrends();
+}
+
+function updateElapsedTimes() {
+  if (!allRows || allRows.length === 0) { document.getElementById('time-last-sale').textContent = '–'; return; }
+  let lastSaleMs = 0;
+  allRows.forEach(r => {
+    const dt = parseDate(r[C.data]);
+    if (dt) {
+      const hrStr = r[C.hora] || '00:00'; const parts = hrStr.split(':');
+      if (parts.length >= 2) { dt.setHours(+parts[0], +parts[1], parts[2] ? +parts[2] : 0); const ms = dt.getTime(); const totalVal = toNum(r[C.total]); if (totalVal > 0 && ms > lastSaleMs) lastSaleMs = ms; }
+    }
+  });
+  const fmtElapsed = (ms) => {
+    if (ms === 0) return '–';
+    const diffMs = new Date().getTime() - ms; if (diffMs < 0) return 'Agora';
+    const diffMin = Math.floor(diffMs / 60000); if (diffMin < 1) return 'menos de 1 min'; if (diffMin < 60) return `${diffMin} min`;
+    const diffHr = Math.floor(diffMin / 60), remainingMin = diffMin % 60; if (diffHr < 24) return `${diffHr}h e ${remainingMin}m`;
+    return `${Math.floor(diffHr / 24)}d`;
+  };
+  document.getElementById('time-last-sale').textContent = fmtElapsed(lastSaleMs);
+}
+
+function getFilteredDaysCount() {
+  const fv = document.getElementById('date-start').value, tv = document.getElementById('date-end').value, filterYear = document.getElementById('filter-year').value, filterMonth = document.getElementById('filter-month').value;
+  let d1 = null, d2 = null;
+  if (fv) d1 = parseInputDate(fv, false); if (tv) d2 = parseInputDate(tv, true);
+  if (!fv && !tv) {
+    const now = new Date();
+    if (filterYear !== 'all' && filterMonth !== 'all') {
+      const year = parseInt(filterYear, 10), month = parseInt(filterMonth, 10);
+      d1 = new Date(year, month - 1, 1); if (month === (now.getMonth() + 1) && year === now.getFullYear()) d2 = now; else d2 = new Date(year, month, 0);
+    } else if (filterYear !== 'all') {
+      const year = parseInt(filterYear, 10); d1 = new Date(year, 0, 1); if (year === now.getFullYear()) d2 = now; else d2 = new Date(year, 12, 0);
+    }
+  }
+  const dates = filtered.map(r => parseDate(r[C.data])).filter(d => d !== null); if (dates.length === 0) return 1;
+  if (!d1) d1 = new Date(Math.min(...dates)); if (!d2) d2 = new Date(Math.max(...dates));
+  return Math.max(1, Math.ceil((new Date(d2.getFullYear(), d2.getMonth(), d2.getDate()) - new Date(d1.getFullYear(), d1.getMonth(), d1.getDate())) / (1000 * 60 * 60 * 24)) + 1);
+}
+
+/* Helper SVG Sparkline suave */
+function buildSparklineSVG(values, strokeColor, fillId) {
+  if (!values || values.length < 2) {
+    return `<svg viewBox="0 0 180 38" preserveAspectRatio="none"><line x1="0" y1="22" x2="180" y2="22" stroke="#DCE6EE" stroke-width="2" stroke-dasharray="4 3"/></svg>`;
+  }
+  const min = Math.min(...values), max = Math.max(...values);
+  const range = (max - min) || 1;
+  const w = 180, h = 38, padY = 4;
+  const pts = values.map((v, i) => {
+    const x = (i / (values.length - 1)) * w;
+    const y = h - padY - ((v - min) / range) * (h - padY * 2);
+    return [x, y];
+  });
+  let d = `M ${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 1; i < pts.length; i++) {
+    const cx = ((pts[i - 1][0] + pts[i][0]) / 2).toFixed(1);
+    d += ` Q ${cx},${pts[i - 1][1].toFixed(1)} ${pts[i][0].toFixed(1)},${pts[i][1].toFixed(1)}`;
+  }
+  const areaD = `${d} L ${w},${h} L 0,${h} Z`;
+  return `
+    <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="${fillId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+      <path d="${areaD}" fill="url(#${fillId})"/>
+      <path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>`;
+}
+
+function renderKPIs(){
+  const total = filtered.reduce((s, r) => s + toNum(r[C.total]), 0);
+  let washCycles = 0, dryCycles = 0;
+  const dailyMap = {};
+
+  filtered.forEach(r => {
+    const cycles = getRowCycles(r);
+    if (isMaqWash(r)) washCycles += cycles;
+    else if (isMaqDry(r)) dryCycles += cycles;
+
+    const dt = parseDate(r[C.data]);
+    if (dt) {
+      const key = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+      if (!dailyMap[key]) dailyMap[key] = { rev: 0, cycles: 0 };
+      dailyMap[key].rev += toNum(r[C.total]);
+      dailyMap[key].cycles += cycles;
+    }
+  });
+
+  const sortedDailyKeys = Object.keys(dailyMap).sort();
+  const revSeries = sortedDailyKeys.slice(-14).map(k => dailyMap[k].rev);
+
+  // Card 1: Valor Total Faturado
+  document.getElementById('kpi-revenue-val').textContent = fmtBRL(total);
+  document.getElementById('spark-revenue-box').innerHTML = buildSparklineSVG(revSeries, '#14A67E', 'gradRevSpark');
+
+  // Comparativo de faturamento com o período anterior equivalente
+  const numDays = getFilteredDaysCount() || 1;
+  const filterPdv = document.getElementById('filter-pdv').value;
+  const datesInFiltered = filtered.map(r => parseDate(r[C.data])).filter(Boolean);
+  let prevDeltaHtml = `<span class="exec-delta-up"><i class="fas fa-arrow-trend-up"></i> Receita acumulada no período</span>`;
+  if (datesInFiltered.length > 0 && numDays <= 90) {
+    const minD = new Date(Math.min(...datesInFiltered));
+    const prevEnd = new Date(minD.getFullYear(), minD.getMonth(), minD.getDate() - 1, 23, 59, 59);
+    const prevStart = new Date(prevEnd.getFullYear(), prevEnd.getMonth(), prevEnd.getDate() - (numDays - 1), 0, 0, 0);
+    const prevTotal = allRows.reduce((s, r) => {
+      const d = parseDate(r[C.data]);
+      if (!d || d < prevStart || d > prevEnd) return s;
+      if (filterOpType !== 'all') { const c = findCustoPDV((r[C.maquina] || '').trim()); if ((c ? c.tipo : 'RUA') !== filterOpType) return s; }
+      if (!rowPassaNucleo(r)) return s;
+      if (filterPdv !== 'all' && getCanonicalPdvName(r) !== filterPdv) return s;
+      if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return s;
+      return s + toNum(r[C.total]);
+    }, 0);
+    if (prevTotal > 0) {
+      const diffPct = ((total - prevTotal) / prevTotal) * 100;
+      const cls = diffPct >= 0 ? 'exec-delta-up' : 'exec-delta-down';
+      const arrow = diffPct >= 0 ? '↗' : '↘';
+      prevDeltaHtml = `<span class="${cls}">${arrow} ${diffPct >= 0 ? '+' : ''}${fmtN(diffPct, 1)}%</span><span>vs. período ant. (${fmtBRL(prevTotal)})</span>`;
+    }
+  }
+  document.getElementById('kpi-revenue-delta').innerHTML = prevDeltaHtml;
+
+  // Card 6 & Card 7: Base Ativa + Mix de Ciclos
+  const pdvsAtivos = new Set(); let totalTorres = 0;
+  filtered.forEach(r => {
+    const pdv = normalizePdvName((r[C.maquina] || '').trim());
+    if (!pdv) return;
+    const custoObj = findCustoPDV(pdv);
+    if (!custoObj) return;
+    if (!pdvsAtivos.has(custoObj.pdv)) { pdvsAtivos.add(custoObj.pdv); totalTorres += custoObj.stack; }
+  });
+  const totalMaquinas = totalTorres * 2;
+  document.getElementById('kpi-pdvs-val').textContent = pdvsAtivos.size.toLocaleString('pt-BR');
+  document.getElementById('kpi-torres-val').textContent = totalTorres.toLocaleString('pt-BR');
+  document.getElementById('kpi-maquinas-val').textContent = totalMaquinas.toLocaleString('pt-BR');
+
+  const totalCycles = washCycles + dryCycles;
+  const washPct = totalCycles > 0 ? (washCycles / totalCycles) * 100 : 50;
+  const dryPct = totalCycles > 0 ? (dryCycles / totalCycles) * 100 : 50;
+  const dryConversion = washCycles > 0 ? (dryCycles / washCycles) * 100 : 0;
+
+  document.getElementById('kpi-total-cycles-val').textContent = totalCycles.toLocaleString('pt-BR');
+  document.getElementById('kpi-wash-val').textContent = washCycles.toLocaleString('pt-BR');
+  document.getElementById('kpi-dry-val').textContent = dryCycles.toLocaleString('pt-BR');
+  document.getElementById('kpi-wash-pct').textContent = `Lavagem (${fmtN(washPct, 1)}%)`;
+  document.getElementById('kpi-dry-pct').textContent = `Secagem (${fmtN(dryPct, 1)}%)`;
+  document.getElementById('mix-bar-wash').style.width = `${washPct.toFixed(1)}%`;
+  document.getElementById('mix-bar-dry').style.width = `${dryPct.toFixed(1)}%`;
+  document.getElementById('kpi-dry-conversion-pill').textContent = `Taxa de Secagem: ${fmtN(dryConversion, 1)}%`;
+
+  // Header Badge: Dia da Semana
+  const daysOfWeek = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+  let weekdayText = "", weekdaySub = "";
+  if (dtFrom && dtTo) {
+    const diffDays = Math.ceil(Math.abs(dtTo.getTime() - dtFrom.getTime()) / (1000 * 3600 * 24));
+    if (diffDays === 0 || dtFrom.toDateString() === dtTo.toDateString()) {
+      weekdayText = daysOfWeek[dtFrom.getDay()];
+      weekdaySub = `• ${dtFrom.getDate().toString().padStart(2, '0')}/${(dtFrom.getMonth()+1).toString().padStart(2, '0')}/${dtFrom.getFullYear()}`;
+    } else {
+      weekdayText = "Período";
+      weekdaySub = `• ${diffDays + 1} dias`;
+    }
+  } else {
+    const today = new Date();
+    weekdayText = daysOfWeek[today.getDay()];
+    weekdaySub = `• ${today.getDate().toString().padStart(2, '0')}/${(today.getMonth()+1).toString().padStart(2, '0')}/${today.getFullYear()}`;
+  }
+  document.getElementById('kpi-weekday-val').textContent = weekdayText;
+  document.getElementById('kpi-weekday-sub').querySelector('span').textContent = weekdaySub;
+
+  // Card 3: Vendas no Período + Barra de Progresso + Ritmo
+  let dailyGoal = (filterPdv !== 'all' || filterOpType !== 'all') ? totalMaquinas * 2.56 : 200;
+  const periodGoal = Math.round(dailyGoal * numDays);
+  const periodSales = filtered.filter(r => !isCredito(r)).length;
+  const creditos = filtered.filter(isCredito);
+
+  const elCred = document.getElementById('kpi-creditos-val');
+  if (elCred) {
+    elCred.textContent = creditos.length.toLocaleString('pt-BR');
+    const pdvsCred = [...new Set(creditos.map(getCanonicalPdvName))];
+    document.getElementById('kpi-creditos-sub').innerHTML = creditos.length
+      ? `<span>Receita real acumulada • <strong style="color:#0B6B53">${creditos.length} grátis</strong> (${pdvsCred.slice(0,2).join(', ')}${pdvsCred.length>2?'…':''})</span>`
+      : `<span>Receita real acumulada • Créditos: <strong id="kpi-creditos-val">0</strong></span>`;
+  }
+
+  const pctGoal = periodGoal > 0 ? Math.round((periodSales / periodGoal) * 100) : 0;
+  const barWidth = Math.min(100, Math.max(0, pctGoal));
+  document.getElementById('kpi-today-title').textContent = numDays === 1 ? 'Vendas do Dia' : 'Vendas no Período';
+  document.getElementById('kpi-today-val').textContent = periodSales.toLocaleString('pt-BR');
+  document.getElementById('kpi-sales-goal-denom').textContent = periodGoal > 0 ? `/ ${periodGoal.toLocaleString('pt-BR')}` : '';
+  document.getElementById('kpi-today-sub').textContent = `Meta: ${periodGoal.toLocaleString('pt-BR')} ciclos`;
+  document.getElementById('kpi-sales-pct-txt').textContent = `${pctGoal}%`;
+  document.getElementById('kpi-sales-bar').style.width = `${barWidth}%`;
+
+  const pillEl = document.getElementById('kpi-sales-pill');
+  pillEl.textContent = periodGoal > 0 ? `${pctGoal}% da Meta Atingida` : 'Sem meta definida';
+  pillEl.className = 'exec-pill ' + (pctGoal >= 90 ? 'mint' : pctGoal >= 65 ? 'amber' : 'red');
+
+  const paceDiff = pctGoal - 100;
+  document.getElementById('kpi-sales-pace-footer').innerHTML = periodGoal > 0
+    ? (paceDiff >= 0
+        ? `<span class="exec-delta-up">Ritmo +${paceDiff}% acima</span><span>da meta do período</span>`
+        : `<span class="exec-delta-down">Ritmo ${paceDiff}% abaixo</span><span>da meta do período</span>`)
+    : `<span>Acompanhamento de volume</span>`;
+
+  // Card 4: Ciclos Hoje vs. Ontem e vs. Média do Mesmo Dia da Semana
+  const todayStr = getTodayStr(), yesterdayStr = getYesterdayStr();
+  const matchActiveFilters = (r) => {
+    if (filterPdv !== 'all') {
+      const custoObj = findCustoPDV((r[C.maquina] || '').trim());
+      if ((custoObj ? custoObj.pdv : (r[C.maquina] || '').trim()) !== filterPdv) return false;
+    }
+    if (filterOpType !== 'all') {
+      const custoObj = findCustoPDV((r[C.maquina] || '').trim());
+      if ((custoObj ? custoObj.tipo : 'RUA') !== filterOpType) return false;
+    }
+    if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false;
+    if (!rowPassaNucleo(r)) return false;
+    return true;
+  };
+
+  const todayRows = allRows.filter(r => matchActiveFilters(r) && r[C.data] === todayStr);
+  const yesterdayRows = allRows.filter(r => matchActiveFilters(r) && r[C.data] === yesterdayStr);
+  const todayCount = todayRows.filter(r => !isCredito(r)).length;
+  const yesterdayCount = yesterdayRows.filter(r => !isCredito(r)).length;
+
+  const now = new Date();
+  const todayDow = now.getDay();
+  const dowShort = ['domingos', 'segundas', 'terças', 'quartas', 'quintas', 'sextas', 'sábados'][todayDow];
+  document.getElementById('kpi-today-yesterday-title').textContent = `Ciclos Hoje (vs. ${DOW[todayDow]})`;
+  document.getElementById('kpi-today-count').textContent = todayCount.toLocaleString('pt-BR');
+  document.getElementById('kpi-yesterday-count').textContent = yesterdayCount.toLocaleString('pt-BR');
+
+  // Média das últimas 4 ocorrências do mesmo dia da semana (até o horário atual para comparação justa)
+  const curMinutes = now.getHours() * 60 + now.getMinutes();
+  const sameDowTotals = {};
+  allRows.forEach(r => {
+    if (!matchActiveFilters(r) || isCredito(r)) return;
+    const d = parseDate(r[C.data]);
+    if (!d || d.getDay() !== todayDow) return;
+    const diffDaysAgo = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - d) / 86400000);
+    if (diffDaysAgo >= 7 && diffDaysAgo <= 35) {
+      const hp = (r[C.hora] || '00:00').split(':');
+      const rMins = (parseInt(hp[0] || '0', 10) * 60) + parseInt(hp[1] || '0', 10);
+      if (rMins <= curMinutes) {
+        sameDowTotals[r[C.data]] = (sameDowTotals[r[C.data]] || 0) + 1;
+      }
+    }
+  });
+  const dowSamples = Object.values(sameDowTotals);
+  const dowAvgSameHour = dowSamples.length > 0 ? dowSamples.reduce((a, b) => a + b, 0) / dowSamples.length : 0;
+  if (dowAvgSameHour > 0) {
+    const wowPct = ((todayCount - dowAvgSameHour) / dowAvgSameHour) * 100;
+    const cls = wowPct >= 0 ? 'exec-delta-up' : 'exec-delta-down';
+    const arrow = wowPct >= 0 ? '↗' : '↘';
+    document.getElementById('kpi-wow-compare').innerHTML = `<span class="${cls}">${arrow} ${wowPct >= 0 ? '+' : ''}${fmtN(wowPct, 0)}%</span><span>vs. média das ${dowShort} (até agora)</span>`;
+  } else {
+    document.getElementById('kpi-wow-compare').innerHTML = `<span>Sem histórico recente de ${dowShort}</span>`;
+  }
+
+  // Mini barras dos últimos 12 dias na base do card 4
+  const last12Days = [];
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    last12Days.push(dailyMap[k] ? dailyMap[k].cycles : 0);
+  }
+  const maxBar12 = Math.max(...last12Days, 1);
+  document.getElementById('mini-bars-today-box').innerHTML = last12Days.map((v, idx) => {
+    const hPct = Math.max(8, Math.round((v / maxBar12) * 100));
+    const color = idx === 11 ? '#1AAFD0' : (idx % 2 === 0 ? '#0E2A47' : '#94A3B8');
+    return `<div class="exec-mini-bar" style="height:${hPct}%;background:${color}"></div>`;
+  }).join('');
+
+  // Card 5: Ticket Médio & RevPAM
+  const ticketMedio = totalCycles > 0 ? total / totalCycles : 0;
+  const revpam = (totalMaquinas > 0 && numDays > 0) ? (total / totalMaquinas) / numDays : 0;
+  document.getElementById('kpi-ticket-val').textContent = fmtBRL(ticketMedio);
+  document.getElementById('kpi-revpam-val').textContent = `${fmtBRL(revpam)} / máq / dia`;
+
+  // Card 2: Projeção de Faturamento + Barra de Progresso
+  const filterYear = document.getElementById('filter-year').value, filterMonth = document.getElementById('filter-month').value;
+  let isPastPeriod = false;
+  if (filterYear !== 'all' && parseInt(filterYear, 10) < now.getFullYear()) isPastPeriod = true;
+  else if (filterYear !== 'all' && parseInt(filterYear, 10) === now.getFullYear() && filterMonth !== 'all' && parseInt(filterMonth, 10) < (now.getMonth() + 1)) isPastPeriod = true;
+  if (dtTo && dtTo < new Date(now.getFullYear(), now.getMonth(), now.getDate())) isPastPeriod = true;
+
+  if (isPastPeriod) {
+    document.getElementById('kpi-projection-val').textContent = fmtBRL(total);
+    document.getElementById('kpi-projection-sub').innerHTML = `<span>Período encerrado • Faturamento consolidado</span>`;
+    document.getElementById('proj-meta-label').textContent = 'Consolidado: 100%';
+    document.getElementById('proj-target-label').textContent = 'Fechado';
+    document.getElementById('proj-prog-fill').style.width = '100%';
+  } else {
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    const totalAteOntem = filtered.reduce((s, r) => {
+      const d = parseDate(r[C.data]);
+      return (d && new Date(d.getFullYear(), d.getMonth(), d.getDate()) <= yesterday) ? s + toNum(r[C.total]) : s;
+    }, 0);
+    const totalDiasMes = new Date(parseInt(filterYear, 10) || now.getFullYear(), parseInt(filterMonth, 10) || (now.getMonth() + 1), 0).getDate();
+    const diasPassados = Math.max(1, now.getDate() - 1), diasRestantes = Math.max(0, totalDiasMes - diasPassados);
+    const mediaDiariaAteOntem = totalAteOntem / diasPassados;
+    const projVal = totalAteOntem + (mediaDiariaAteOntem * diasRestantes);
+    const pctRealizadoProj = projVal > 0 ? Math.min(100, Math.round((total / projVal) * 100)) : 0;
+
+    document.getElementById('kpi-projection-val').textContent = fmtBRL(projVal);
+    document.getElementById('kpi-projection-sub').innerHTML = `<span>Média: ${fmtBRL(mediaDiariaAteOntem)}/dia • ${diasRestantes} dias rest.</span>`;
+    document.getElementById('proj-meta-label').textContent = `Acumulado: ${pctRealizadoProj}%`;
+    document.getElementById('proj-target-label').textContent = `Target Estimada`;
+    document.getElementById('proj-prog-fill').style.width = `${pctRealizadoProj}%`;
+  }
+
+  // Card 9: Saúde da Rede (PDVs com giro nas últimas 24h vs PDVs ativos esperados)
+  const expectedPdvs = CUSTOS_PDV.filter(c => {
+    const nm = c.pdv.toLowerCase();
+    if (PDVS_ENCERRADOS_MANUAL.has(nm)) return false;
+    if (filterOpType !== 'all' && c.tipo !== filterOpType) return false;
+    if (!pdvPassaNucleo(c.pdv)) return false;
+    if (filterPdv !== 'all' && c.pdv !== filterPdv) return false;
+    return true;
+  });
+
+  const cutoff24h = now.getTime() - (24 * 3600 * 1000);
+  const pdvsWithRecentSale = new Set();
+  allRows.forEach(r => {
+    const dt = parseDate(r[C.data]);
+    if (!dt) return;
+    const hp = (r[C.hora] || '00:00').split(':');
+    dt.setHours(parseInt(hp[0] || '0', 10), parseInt(hp[1] || '0', 10), 0);
+    if (dt.getTime() >= cutoff24h) {
+      pdvsWithRecentSale.add(getCanonicalPdvName(r));
+    }
+  });
+
+  const totalExpectedCount = expectedPdvs.length || pdvsAtivos.size;
+  const healthyCount = expectedPdvs.length > 0
+    ? expectedPdvs.filter(c => pdvsWithRecentSale.has(c.pdv)).length
+    : pdvsAtivos.size;
+  const silentPdvs = expectedPdvs.filter(c => !pdvsWithRecentSale.has(c.pdv)).map(c => c.pdv);
+  const healthPct = totalExpectedCount > 0 ? Math.round((healthyCount / totalExpectedCount) * 100) : 100;
+
+  document.getElementById('kpi-health-active').textContent = healthyCount;
+  document.getElementById('kpi-health-total').textContent = `/ ${totalExpectedCount} PDVs Ativos`;
+
+  const healthBadge = document.getElementById('kpi-health-badge');
+  const healthCard = document.getElementById('card-network-health');
+  const healthFooter = document.getElementById('kpi-health-footer');
+
+  if (silentPdvs.length === 0) {
+    healthBadge.textContent = '100% Operacional';
+    healthBadge.className = 'exec-pill mint';
+    healthCard.className = 'exec-card accent-mint';
+    healthFooter.innerHTML = `<span class="status-dot ok"></span><span>Nenhum PDV sem giro &gt; 24h</span>`;
+  } else {
+    healthBadge.textContent = `${healthPct}% Operacional`;
+    healthBadge.className = silentPdvs.length <= 2 ? 'exec-pill amber' : 'exec-pill red';
+    healthCard.className = silentPdvs.length <= 2 ? 'exec-card accent-sun' : 'exec-card';
+    const preview = silentPdvs.slice(0, 2).map(n => n.replace(/^\d+#\s*/, '')).join(', ');
+    const extra = silentPdvs.length > 2 ? ` +${silentPdvs.length - 2}` : '';
+    healthFooter.innerHTML = `<span class="status-dot ${silentPdvs.length <= 2 ? 'warn' : 'danger'}"></span><span>Sem venda &gt;24h: <strong>${preview}${extra}</strong></span>`;
+  }
+
+  document.getElementById('kpi-park-footer').innerHTML = `<span class="status-dot ok"></span><span>${pdvsAtivos.size} PDVs com movimento • Stack médio ${pdvsAtivos.size > 0 ? fmtN(totalTorres / pdvsAtivos.size, 1) : '0,0'}</span>`;
+
+  // Sparkline de eficiência diária para o Card 8
+  const effSeries = sortedDailyKeys.slice(-14).map(k => totalMaquinas > 0 ? dailyMap[k].cycles / totalMaquinas : 0);
+  document.getElementById('spark-efficiency-box').innerHTML = buildSparklineSVG(effSeries, '#0E2A47', 'gradEffSpark');
+}
+
+function renderInsights(){
+  const byDay={}; filtered.forEach(r=>{ const d=r[C.data]; if(!d) return; if(!byDay[d]) byDay[d]={total:0,count:0,date:parseDate(d)}; byDay[d].total+=toNum(r[C.total]); byDay[d].count++; });
+  const dayArr=Object.entries(byDay); if(!dayArr.length) return; dayArr.sort((a,b)=>b[1].total-a[1].total);
+  const busiest=dayArr[0];
+  const now = new Date();
+  const isToday = (d) => d && (d instanceof Date) && !isNaN(d.getTime()) &&
+    d.getDate() === now.getDate() &&
+    d.getMonth() === now.getMonth() &&
+    d.getFullYear() === now.getFullYear();
+  const quietestCandidates = dayArr.filter(([_, item]) => !isToday(item.date));
+  const quietest = quietestCandidates.length > 0 ? quietestCandidates[quietestCandidates.length - 1] : null;
+  const bDate=busiest[1].date, qDate=quietest ? quietest[1].date : null, WEEKDAYS_PT = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+  document.getElementById('kpi-busiest-day-val').textContent=bDate?`${String(bDate.getDate()).padStart(2,'0')}/${String(bDate.getMonth()+1).padStart(2,'0')} - ${WEEKDAYS_PT[bDate.getDay()]}`:'--';
+  document.getElementById('kpi-busiest-day-sub').textContent=`${fmtBRL(busiest[1].total)} · ${busiest[1].count} transações`;
+  document.getElementById('kpi-quietest-day-val').textContent=qDate?`${String(qDate.getDate()).padStart(2,'0')}/${String(qDate.getMonth()+1).padStart(2,'0')} - ${WEEKDAYS_PT[qDate.getDay()]}`:'--';
+  document.getElementById('kpi-quietest-day-sub').textContent=quietest?`${fmtBRL(quietest[1].total)} · ${quietest[1].count} transações`:'--';
+
+  const byHour=Array(24).fill(0); filtered.forEach(r=>{ const h=r[C.hora]; if(h){ const hr=parseInt(h.split(':')[0]); if(!isNaN(hr)) byHour[hr]++; }});
+  const maxHr=Math.max(...byHour), minHr=Math.min(...byHour.filter(v=>v>0)), bHr=byHour.indexOf(maxHr), qHr=byHour.findIndex(v=>v===minHr);
+  document.getElementById('kpi-busiest-hour-val').textContent=`${String(bHr).padStart(2,'0')}h`; document.getElementById('kpi-busiest-hour-sub').textContent=`${maxHr} transações neste horário`;
+  document.getElementById('kpi-quietest-hour-val').textContent=`${String(qHr).padStart(2,'0')}h`; document.getElementById('kpi-quietest-hour-sub').textContent=`${minHr} transações neste horário`;
+
+  const dowTotal=Array(7).fill(0), dowCount=Array(7).fill(0); Object.values(byDay).forEach(d=>{ const dow=d.date.getDay(); dowTotal[dow]+=d.total; dowCount[dow]++; });
+  const dowAvg=dowTotal.map((t,i)=>dowCount[i]?t/dowCount[i]:0), bestDow=dowAvg.indexOf(Math.max(...dowAvg)), worstDow=dowAvg.indexOf(Math.min(...dowAvg.filter(v=>v>0)));
+  document.getElementById('kpi-best-dow-val').textContent=DOW[bestDow]; document.getElementById('kpi-best-dow-sub').textContent=`Média ${fmtBRL(dowAvg[bestDow])}`;
+  document.getElementById('kpi-worst-dow-val').textContent=DOW[worstDow]; document.getElementById('kpi-worst-dow-sub').textContent=`Média ${fmtBRL(dowAvg[worstDow])}`;
+}
+
+function renderChartCycles(){
+  const byDay={}; filtered.forEach(r=>{ const d=r[C.data]; if(!d) return; if(!byDay[d]) byDay[d]={wash:0,dry:0}; const cycles = getRowCycles(r); if(isMaqWash(r)) byDay[d].wash += cycles; else byDay[d].dry += cycles; });
+  const days=Object.keys(byDay).sort((a,b)=>parseDate(a)-parseDate(b)), washData=days.map(d=>byDay[d].wash), dryData=days.map(d=>byDay[d].dry), labels=days.map(d=>{const p=parseDate(d);return p?`${String(p.getDate()).padStart(2,'0')}/${String(p.getMonth()+1).padStart(2,'0')}`:d;});
+  document.getElementById('average-cycles-badge').textContent=`Média: ${((washData.reduce((s,v)=>s+v,0)+dryData.reduce((s,v)=>s+v,0))/getFilteredDaysCount()).toFixed(1)} ciclos/dia`;
+
+  const opts={ series:[{name:'Lavagem',data:washData},{name:'Secagem',data:dryData}], chart:{type:'bar',stacked:true,height:260,toolbar:{show:false},background:'transparent'}, colors:['#1AAFD0','#0E2A47'], xaxis:{categories:labels,labels:{style:{colors:'#64748b',fontSize:'11px'},rotate:-45}}, yaxis:{labels:{style:{colors:'#64748b',fontSize:'11px'}}}, grid:{borderColor:'#e8edf5',strokeDashArray:4}, legend:{labels:{colors:'#475569'},fontSize:'12px'}, plotOptions:{bar:{borderRadius:3,columnWidth:'65%'}}, dataLabels:{enabled:false} };
+  if(chartCycles) chartCycles.updateOptions(opts); else{ chartCycles=new ApexCharts(document.getElementById('chart-cycles-daily'),opts); chartCycles.render(); }
+}
+
+function renderChartPeak(){
+  const byHour=Array(24).fill(0); filtered.forEach(r=>{ const h=r[C.hora]; if(h){ const hr=parseInt(h.split(':')[0]); if(!isNaN(hr)) byHour[hr]++; }});
+  const opts={ series:[{name:'Transações',data:byHour}], chart:{type:'bar',height:240,toolbar:{show:false},background:'transparent'}, colors:['#9FD9E8'], xaxis:{categories:Array.from({length:24},(_,i)=>`${String(i).padStart(2,'0')}h`),labels:{style:{colors:'#64748b',fontSize:'10px'}}}, grid:{borderColor:'#e8edf5',strokeDashArray:4}, plotOptions:{bar:{borderRadius:3,columnWidth:'70%',colors:{ranges:[{from:Math.max(...byHour),to:Math.max(...byHour),color:'#0E2A47'}]}}}, dataLabels:{enabled:false} };
+  if(chartPeak) chartPeak.updateOptions(opts); else{ chartPeak=new ApexCharts(document.getElementById('chart-peak-times'),opts); chartPeak.render(); }
+}
+
+function renderChartPayment(){
+  const byTipo={}; filtered.forEach(r=>{ const t=r[C.tipo]||'Outro'; byTipo[t]=(byTipo[t]||0)+1; });
+  const labels=Object.keys(byTipo), COLORS_TIPO={Debit:'#2563eb',Credit:'#8b5cf6',Pix:'#f59e0b',Outro:'#64748b'}, colors=labels.map(l=>COLORS_TIPO[l]||'#64748b');
+  const opts={ series:Object.values(byTipo),labels, chart:{type:'donut',height:200,background:'transparent',toolbar:{show:false}}, colors, legend:{show:false}, dataLabels:{enabled:false}, plotOptions:{pie:{donut:{size:'65%',labels:{show:true,total:{show:true,label:'Total',formatter:()=>filtered.length.toLocaleString('pt-BR')}}}}} };
+  const chartEl = document.getElementById('chart-payment-methods');
+  if (chartEl) { if(chartPayment) chartPayment.updateOptions(opts); else{ chartPayment=new ApexCharts(chartEl,opts); chartPayment.render(); } }
+}
+
+function renderPdvList(){
+  const pdvs = {};
+  filtered.forEach(r => {
+    let maquina = (r[C.maquina] || '').trim(); const cycles = getRowCycles(r);
+    if (/^\d+$/.test(maquina) && !(maquina.length === 4 && maquina.startsWith('0'))) maquina = (r[0] || 'Desconhecido').trim();
+    if (!maquina) maquina = 'Desconhecido';
+    if (!pdvs[maquina]) pdvs[maquina] = { name: maquina, revenue: 0, wash: 0, dry: 0, totalCycles: 0 };
+    pdvs[maquina].revenue += toNum(r[C.total]);
+    if (isMaqWash(r)) { pdvs[maquina].wash += cycles; pdvs[maquina].totalCycles += cycles; } 
+    else if (isMaqDry(r)) { pdvs[maquina].dry += cycles; pdvs[maquina].totalCycles += cycles; }
+  });
+  const ranked = Object.values(pdvs).sort((a, b) => b.revenue - a.revenue), maxRevenue = ranked.length > 0 ? ranked[0].revenue : 1, container = document.getElementById('pdv-revenue-list');
+  if (!container) return;
+  if (ranked.length === 0) { container.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 20px;">Nenhum dado encontrado</div>'; return; }
+  container.innerHTML = ranked.map((item, index) => {
+    const pct = maxRevenue > 0 ? (item.revenue / maxRevenue) * 100 : 0;
+    return `<div class="pdv-ranking-item"><div class="pdv-ranking-header"><span class="pdv-ranking-name">#${index + 1} ${item.name}</span><span class="pdv-ranking-val">${fmtBRL(item.revenue)}</span></div><div class="pdv-ranking-sub"><span>${item.totalCycles} ciclos (${item.wash} lav / ${item.dry} sec)</span><span>${fmtN(pct, 0)}% do top</span></div><div class="pdv-ranking-bar-bg"><div class="pdv-ranking-bar-fill" style="width: ${pct}%"></div></div></div>`;
+  }).join('');
+}
+
+function getCanonicalPdvName(r) {
+  const maqNorm = normalizePdvName((r[C.maquina] || '').trim()), custoObj = findCustoPDV(maqNorm);
+  return custoObj ? custoObj.pdv : (maqNorm || 'Desconhecido');
+}
+
+function renderTable(){
+  tableRows=[...filtered];
+  if(tableSearch){
+    const q=tableSearch.toLowerCase();
+    tableRows=tableRows.filter(r=>{
+      if (getCanonicalPdvName(r).toLowerCase().includes(q)) return true;
+      const { name, apt } = parseUserAndApt(r[C.usuario]||'', r[C.nsu]||'');
+      if (name.toLowerCase().includes(q) || apt.toLowerCase().includes(q)) return true;
+      return r.some(c=>(c||'').toLowerCase().includes(q));
+    });
+  }
+  if(tableSortCol>=0){
+    const idxMap=[C.data,C.maquina,C.produto,C.usuario,C.usuario,C.tipo,C.bandeira,C.total,C.torre], ci=idxMap[tableSortCol];
+    tableRows.sort((a,b)=>{
+      if(tableSortCol===1) return tableSortDir*getCanonicalPdvName(a).localeCompare(getCanonicalPdvName(b),'pt-BR');
+      const va=a[ci]||'',vb=b[ci]||'';
+      if(tableSortCol===7) return tableSortDir*(toNum(va)-toNum(vb));
+      if(tableSortCol===0){ const diff=((parseDate(va)||0)-(parseDate(vb)||0)); return diff!==0 ? tableSortDir*diff : tableSortDir*(a[C.hora]||'').localeCompare(b[C.hora]||''); }
+      return tableSortDir*va.localeCompare(vb,'pt-BR');
+    });
+  }
+  tablePage=0; paintTable();
+}
+
+function paintTable(){
+  const total=tableRows.length, pages=Math.ceil(total/TABLE_PS)||1;
+  if(tablePage>=pages) tablePage=pages-1;
+  const pageRows=tableRows.slice(tablePage*TABLE_PS,(tablePage+1)*TABLE_PS), hasYouGo = filtered.some(r => getCanonicalPdvName(r).toLowerCase().includes('you go')), colDisplay = hasYouGo ? '' : 'none';
+  document.getElementById('th-morador').style.display = colDisplay; document.getElementById('th-apartamento').style.display = colDisplay; document.getElementById('th-torre').style.display = colDisplay;
+
+  document.getElementById('tbody-transactions').innerHTML=pageRows.map(r=>{
+    const torre = r[C.torre] || '', torreTd = torre ? `<span style="font-size:11px;font-weight:700;color:#8b5cf6;background:rgba(139,92,246,.1);padding:2px 8px;border-radius:8px;display:inline-block;">${torre}</span>` : '<span style="color:var(--text-muted);font-size:11px;">–</span>';
+    let moradorHtml = '', aptHtml = '', torreHtml = '';
+    if (hasYouGo) {
+      const { name, apt } = parseUserAndApt(r[C.usuario]||'', r[C.nsu]||'');
+      moradorHtml = `<td>${(name && name !== '–') ? `<span style="font-weight:600;color:var(--text);font-size:12px;">${name}</span>` : '<span style="color:var(--text-muted);font-size:11px;">–</span>'}</td>`;
+      aptHtml = `<td>${(apt && apt !== '–') ? `<span style="background:rgba(245,158,11,0.15);color:#d97706;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;display:inline-block;">${apt}</span>` : '<span style="color:var(--text-muted);font-size:11px;">–</span>'}</td>`;
+      torreHtml = `<td>${torreTd}</td>`;
+    }
+    return `<tr><td>${fmtDate(r[C.data])} ${r[C.hora]||''}</td><td style="font-weight: 700; color: var(--text);">${getCanonicalPdvName(r)}</td><td>${isMaqWash(r)?'<span class="badge badge-wash">🫧 Lavagem</span>':'<span class="badge badge-dry">💨 Secagem</span>'}</td>${moradorHtml}${aptHtml}<td>${isCredito(r)?'<span class="badge badge-credito">🎁 Crédito concedido</span>':r[C.tipo]&&r[C.tipo].toLowerCase()==='pix'?'<span class="badge badge-pix">PIX</span>':r[C.tipo]&&r[C.tipo].toLowerCase()==='credit'?'<span class="badge badge-credit">Crédito</span>':'<span class="badge badge-debit">Débito</span>'}</td><td>${r[C.bandeira]||(r[C.tipo]==='Pix'?'PIX':'–')}</td><td class="td-mono">${r[C.total]?fmtBRL(toNum(r[C.total])):'–'}</td>${torreHtml}</tr>`;
+  }).join('');
+
+  document.getElementById('pg-info').textContent=`Exibindo ${tablePage*TABLE_PS+1}–${Math.min((tablePage+1)*TABLE_PS,total)} de ${total} transações`;
+  let pgHtml=`<button class="pg-btn" onclick="goPage(${tablePage-1})" ${tablePage===0?'disabled':''}>‹</button>`;
+  for(let i=0;i<Math.min(pages,7);i++) pgHtml+=`<button class="pg-btn ${i===tablePage?'active':''}" onclick="goPage(${i})">${i+1}</button>`;
+  if(pages>7) pgHtml+=`<button class="pg-btn" disabled>…</button>`;
+  pgHtml+=`<button class="pg-btn" onclick="goPage(${tablePage+1})" ${tablePage>=pages-1?'disabled':''}>›</button>`;
+  document.getElementById('pg-btns').innerHTML=pgHtml;
+}
+
+function goPage(p){ const pages=Math.ceil(tableRows.length/TABLE_PS)||1; if(p>=0&&p<pages) { tablePage=p; paintTable(); } }
+function doSearch(v){ tableSearch=v; renderTable(); }
+function sortTable(col){ if(tableSortCol===col) tableSortDir*=-1; else{ tableSortCol=col; tableSortDir=1; } renderTable(); }
+
+function getField(obj, keys, defaultValue = "") {
+  if (!obj || typeof obj !== 'object') return defaultValue;
+  for (let k of Object.keys(obj)) if (keys.includes(k.toLowerCase()) && obj[k] !== null && obj[k] !== undefined) return obj[k];
+  return defaultValue;
+}
+
+function mapVmpayToRow(tx) {
+  const getVal = (obj, keys, def = "") => getField(obj, keys, def);
+  let maquina = (tx.location && tx.location.name) || (tx.machine ? getVal(tx.machine, ["asset_number", "name", "description", "client_name", "location_name"]) : "") || getVal(tx, ["client_name", "client", "local", "location_name", "ponto_de_venda", "pdv"]) || (tx.client ? getVal(tx.client, ["name"]) : "VMPay - Máquina");
+  let pagamento = getVal(tx, ["payment_method", "payment", "meio_pagamento", "pagamento", "kind"]); if (pagamento && typeof pagamento === 'object') pagamento = getVal(pagamento, ["method", "name", "description"]); if (!pagamento) pagamento = "VMPay";
+  let produto = tx.good && tx.good.name ? tx.good.name : getVal(tx, ["product_name", "product", "item", "produto"]); if (produto && typeof produto === 'object') produto = getVal(produto, ["name", "description"]);
+  let mola_id = getVal(tx, ["coil_id", "coil", "canaleta", "mola", "mola_id"]); if (mola_id && typeof mola_id === 'object') mola_id = getVal(mola_id, ["number", "id", "code"]);
+  let amount = tx.transaction_value !== undefined ? tx.transaction_value : getVal(tx, ["amount", "value", "total", "valor", "valor_venda", "valor_total", "price", "preco"], 0.0);
+  let total_r = typeof amount === 'number' ? amount : parseFloat(String(amount).replace("R$", "").replace(/\./g, "").replace(",", ".")) || 0.0; if (total_r >= 100 && Number.isInteger(total_r)) total_r = total_r / 100.0;
+  let data_br = "", hora_br = "", dt_str = getVal(tx, ["created_at", "occurred_at", "date", "sale_date", "data", "data_hora", "data/hora"]);
+  if (dt_str) { const parts = String(dt_str).trim().split(/[T ]/); data_br = parts[0].includes('-') ? parts[0].split('-').reverse().join('/') : parts[0]; hora_br = parts[1] ? parts[1].substring(0, 8) : ""; }
+  let n_logico = getVal(tx, ["logical_number", "serial", "n_logico", "nlogico", "vmbox"]) || (tx.machine ? getVal(tx.machine, ["logical_number", "serial", "vmbox"]) : "");
+  let tipo_cartao = getVal(tx, ["card_type", "type", "tipo_cartao", "tipo de cartão", "eft_card_type"]); if (typeof tipo_cartao === 'object') tipo_cartao = getVal(tipo_cartao, ["name", "description"]);
+  let rede = getVal(tx, ["network", "rede", "provedor", "adquirente", "eft_provider", "eft_authorizer"]); if (typeof rede === 'object') rede = getVal(rede, ["name", "description"]);
+  let bandeira = getVal(tx, ["card_brand", "brand", "bandeira", "cartao", "eft_card_brand"]); if (typeof bandeira === 'object') bandeira = getVal(bandeira, ["name", "description"]);
+  return ["Estoque - LAVAÍ", String(maquina).trim(), "Speed Queen (Nova)", "VMPay", String(pagamento).trim(), String(produto||"Indefinido").trim(), String(mola_id||"").trim(), String(total_r).replace('.', ','), "Não Informado", String(total_r).replace('.', ','), "Não utilizado", String(data_br).trim(), String(hora_br).trim(), String(n_logico).trim(), String(tx.request_number || getVal(tx, ["nsu", "transaction_id", "id", "requisicao", "requisicao_id", "uuid"]) || tx.id || "").trim(), String(getVal(tx, ["authorization_code", "auth", "autorizacao", "codigo_autorizacao", "código de autorização"])).trim(), String(tipo_cartao||"").trim(), String(rede||"").trim(), String(bandeira||"").trim(), String(getVal(tx, ["operator_name", "usuario", "consumidor", "usuario_nome"])).trim(), String(getVal(tx, ["card_number", "no_cartao", "numero_cartao", "número do cartão"])).trim(), ""];
+}
+
+async function syncVmpayAPI() {
+  const loader = document.getElementById('loader'), loaderText = loader.querySelector('.loader-text');
+  loaderText.textContent = "Iniciando atualização da API VMPay..."; loader.classList.remove('hidden');
+  const now = new Date(), pad = n => String(n).padStart(2, '0');
+  let allTransactions = [], page = 1, hasMore = true;
+  try {
+    while (hasMore) {
+      loaderText.textContent = `Buscando página ${page} do VMPay...`;
+      const res = await fetch(`https://vmpay.vertitecnologia.com.br/api/v1/cashless_transactions?access_token=ZCT1YHTYDFnscjy5Kt9AdhmJONuSo7KW7oYe4WcF&start_date=2026-01-01T00:00:00&end_date=${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T23:59:59&per_page=250&page=${page}`);
+      if (!res.ok) throw new Error(`Erro na API VMPay (HTTP ${res.status})`);
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) { allTransactions = allTransactions.concat(data); if (data.length < 250) hasMore = false; else page++; } else hasMore = false;
+    }
+    loaderText.textContent = `Processando ${allTransactions.length} transações...`;
+    await fetch(APPS_SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rows: allTransactions.map(mapVmpayToRow), gid: "40793617" }) });
+    loaderText.textContent = "Sincronização concluída! Recarregando dados..."; await new Promise(r => setTimeout(r, 3000)); await loadData(); alert("VMPay sincronizado com sucesso diretamente via API!");
+  } catch (err) { alert("Erro ao atualizar API VMPay: " + err.message); } finally { loader.classList.add('hidden'); loaderText.textContent = "Carregando painel de controle LAVAí..."; }
+}
+
+function loadScript(src) { return new Promise((resolve, reject) => { const s = document.createElement('script'); s.src = window.location.protocol === 'file:' ? src : (src + '?v=' + Date.now()); s.onload = resolve; s.onerror = reject; document.head.appendChild(s); }); }
+
+let lastKnownGeradoEm = null;
+
+function updateLastUpdateBadge(rows = null, geradoEm = null) {
+  const badge = document.getElementById('last-update');
+  if (!badge) return;
+  const pad = n => String(n).padStart(2, '0');
+
+  if (geradoEm) {
+    lastKnownGeradoEm = geradoEm;
+  } else if (!lastKnownGeradoEm && window.LAVAI_STATUS && window.LAVAI_STATUS.gerado_em) {
+    lastKnownGeradoEm = window.LAVAI_STATUS.gerado_em;
+  }
+
+  let statusDt = null;
+  if (lastKnownGeradoEm) {
+    const dt = new Date(lastKnownGeradoEm);
+    if (!isNaN(dt.getTime())) statusDt = dt;
+  }
+
+  let maxTxDt = null;
+  const sourceRows = (rows && rows.length > 0) ? rows : allRows;
+  if (sourceRows && sourceRows.length > 0) {
+    for (let i = 0; i < sourceRows.length; i++) {
+      const r = sourceRows[i];
+      const dStr = r[C.data];
+      if (!dStr) continue;
+      const d = parseDate(dStr);
+      if (!d || isNaN(d.getTime())) continue;
+      const hStr = r[C.hora] || '00:00:00';
+      const hp = hStr.split(':');
+      const hh = parseInt(hp[0] || '0', 10);
+      const mm = parseInt(hp[1] || '0', 10);
+      const ss = parseInt(hp[2] || '0', 10);
+      const txDt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), isNaN(hh)?0:hh, isNaN(mm)?0:mm, isNaN(ss)?0:ss);
+      if (!maxTxDt || txDt > maxTxDt) maxTxDt = txDt;
+    }
+  }
+
+  let finalDt = statusDt;
+  if (!finalDt || (maxTxDt && maxTxDt > finalDt)) {
+    finalDt = maxTxDt;
+  }
+
+  if (finalDt) {
+    badge.innerHTML = `<i class="fas fa-clock" style="font-size:10px"></i> Atualizado em: ${pad(finalDt.getDate())}/${pad(finalDt.getMonth() + 1)}/${finalDt.getFullYear()} às ${pad(finalDt.getHours())}:${pad(finalDt.getMinutes())}`;
+  }
+}
+
+async function integrarVmpayAPI() {
+  allRows = [];
+  async function tryLoad(varName, src) { if (!window[varName]) { try { await loadScript(src); } catch(e) {} } }
+
+  await tryLoad('LAVAI_STATUS', 'dados_relatorios_local.js');
+  if (window.LAVAI_STATUS && window.LAVAI_STATUS.gerado_em) {
+    updateLastUpdateBadge(null, window.LAVAI_STATUS.gerado_em);
+  }
+
+  try {
+    const res = await fetch('dados_relatorios.json?v=' + Date.now(), { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.gerado_em) {
+        updateLastUpdateBadge(null, data.gerado_em);
+      }
+    }
+  } catch(e){}
+
+  function enrichAll(rows) { return enrichVmpayLocations(enrichVendtefMachineStack(enrichRowsFromMatricula(rows))); }
+
+  await tryLoad('LAVAI_CUSTOS_PDV', 'custos_pdv_local.js'); if (window.LAVAI_CUSTOS_PDV && window.LAVAI_CUSTOS_PDV.length > 0) CUSTOS_PDV = window.LAVAI_CUSTOS_PDV;
+  await tryLoad('LAVAI_VENDTEF_DATA', 'vendtef_local.js'); if (window.LAVAI_VENDTEF_DATA) { try { allRows = allRows.concat(enrichAll(parseCSV(window.LAVAI_VENDTEF_DATA).filter(r => r.length > 10))); } catch(e){} }
+  await tryLoad('LAVAI_VMPAY_DATA', 'vmpay_local.js'); 
+  if (window.LAVAI_VMPAY_DATA) { try { allRows = allRows.concat(enrichAll(parseCSV(window.LAVAI_VMPAY_DATA).filter(r => r.length > 10))); } catch(e){} } 
+  else { await tryLoad('VMPAY_DATA', 'dash_interno/transactions.js'); if (window.VMPAY_DATA) allRows = allRows.concat(enrichAll(window.VMPAY_DATA.map(mapVmpayToRow))); }
+  await tryLoad('LAVAI_PAYBLU_DATA', 'payblu_local.js'); if (window.LAVAI_PAYBLU_DATA) { try { allRows = allRows.concat(enrichAll(parseCSV(window.LAVAI_PAYBLU_DATA).filter(r => r.length > 10))); } catch(e){} }
+  await tryLoad('LAVAI_SQI_DATA', 'sqi_local.js'); if (window.LAVAI_SQI_DATA) { try { allRows = allRows.concat(enrichAll(parseCSV(window.LAVAI_SQI_DATA).filter(r => r.length > 10))); } catch(e){} }
+}
+
+function exportExcel(){
+  const data = [['Data', 'Hora', 'PDV', 'Máquina', 'Morador / Usuário', 'Apartamento', 'Pagamento', 'Total', 'Tipo', 'Bandeira', 'Autorização', 'Torre'], ...filtered.map(r => { const { name, apt } = parseUserAndApt(r[C.usuario] || '', r[C.nsu] || ''); return [fmtDate(r[C.data]), r[C.hora], getCanonicalPdvName(r), isMaqWash(r) ? 'Lavagem' : 'Secagem', name, apt, r[C.pagamento], r[C.total], r[C.tipo], r[C.bandeira], r[C.auth], r[C.torre] || '']; })];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(data), "Transações"); XLSX.writeFile(wb, "relatorio_geral_vendas_lavai.xlsx");
+}
+
+function initFlatpickr() {
+  const cfg = { dateFormat: "d/m/Y", locale: "pt", allowInput: true, defaultDate: null, onChange: (dates, str, inst) => inst.element.dispatchEvent(new Event('change')) };
+  fpStart = flatpickr("#date-start", cfg); fpEnd = flatpickr("#date-end", cfg); fpStart.clear(false); fpEnd.clear(false); document.getElementById('date-start').value = ''; document.getElementById('date-end').value = '';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initFlatpickr();
+  document.getElementById('btn-sync-api').addEventListener('click', syncVmpayAPI);
+  document.getElementById('filter-year').onchange = () => { clearDateInputs(); applyFilter(); };
+  document.getElementById('filter-month').onchange = () => { clearDateInputs(); applyFilter(); };
+  document.getElementById('filter-nucleo').onchange = () => { syncBotaoGPA(); applyFilter(); };
+  document.getElementById('filter-pdv').onchange = () => applyFilter();
+  document.getElementById('date-start').onchange = document.getElementById('date-end').onchange = function() { document.querySelectorAll('.btn-range').forEach(b=>b.classList.remove('active')); dtFrom = parseInputDate(document.getElementById('date-start').value, false); dtTo = parseInputDate(document.getElementById('date-end').value, true); document.getElementById('filter-year').value='all'; document.getElementById('filter-month').value='all'; applyFilter(); };
+  document.getElementById('loader').classList.remove('hidden');
+  loadData(); setInterval(loadData, 15*60*1000);
+});
+
+let CUSTOS_PDV = [
+  {pdv:'1# Extra Itaquera',       stack:2, tipo:'RUA',   internet:80, mp:0.12, aluguel:800,  comissao:0.12, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'10# Extra Vila Mariana',  stack:2, tipo:'RUA',   internet:80, mp:0.00, aluguel:800,  comissao:0.00, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'11# Extra Barra Funda',   stack:1, tipo:'RUA',   internet:80, mp:0.00, aluguel:600,  comissao:0.00, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'12# Dia - Brooklin',      stack:1, tipo:'RUA',   internet:80, mp:0.00, aluguel:540,  comissao:0.00, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'13# Extra São Caetano',   stack:1, tipo:'RUA',   internet:80, mp:0.00, aluguel:600,  comissao:0.00, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'14# Extra São Bernardo',  stack:1, tipo:'RUA',   internet:80, mp:0.00, aluguel:600,  comissao:0.00, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'17# Merc. Teotônio',      stack:1, tipo:'RUA',   internet:80, mp:0.00, aluguel:340,  comissao:0.00, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'18# Merc. São Miguel',    stack:1, tipo:'RUA',   internet:80, mp:0.00, aluguel:340,  comissao:0.00, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'2# Extra Rego Freitas',   stack:2, tipo:'RUA',   internet:80, mp:0.00, aluguel:800,  comissao:0.00, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'20# Extra Belenzinho',    stack:2, tipo:'RUA',   internet:80, mp:0.00, aluguel:800,  comissao:0.00, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'21# Graça Teotônio',      stack:2, tipo:'RUA',   internet:80, mp:0.00, aluguel:1200, comissao:0.00, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'22# Dia - Br. De Limeira',stack:2, tipo:'RUA',   internet:80, mp:0.00, aluguel:540,  comissao:0.00, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'26# Condominio Grevilia', stack:1, tipo:'CONDO', internet:80, mp:0.00, aluguel:0,    comissao:0.12, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'3# Extra Rio Branco',     stack:3, tipo:'RUA',   internet:80, mp:0.00, aluguel:800,  comissao:0.12, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'31# Gestão PUQ - Perdizes',stack:3,tipo:'CONDO', internet:0,  mp:0.00, aluguel:0,    comissao:0.275,produto:0.54, tecnico:400, energiaLav:0,    energiaSec:0,    agua:0},
+  {pdv:'32# Extra Sonho do Gaucho',stack:1,tipo:'RUA',   internet:80, mp:0.00, aluguel:600,  comissao:0.00, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'34# Gestão You Go Vila Mariana',stack:3,tipo:'CONDO',internet:0,mp:0.00,aluguel:0,   comissao:0.275,produto:0.54, tecnico:400, energiaLav:0,    energiaSec:0,    agua:0},
+  {pdv:'36# Mini Extra São João', stack:1, tipo:'RUA',   internet:80, mp:0.00, aluguel:600,  comissao:0.00, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'4# Extra Palmeiras',      stack:1, tipo:'RUA',   internet:80, mp:0.00, aluguel:600,  comissao:0.00, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'5# Extra Glicério',       stack:2, tipo:'RUA',   internet:80, mp:0.00, aluguel:800,  comissao:0.12, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'7# Dia - Maria Luiza',    stack:1, tipo:'RUA',   internet:80, mp:0.00, aluguel:540,  comissao:0.00, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'8# Lopes - Jacu Pessego', stack:1, tipo:'RUA',   internet:80, mp:0.00, aluguel:720,  comissao:0.00, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'37# Mini Extra Rio Branco',stack:2,tipo:'RUA',   internet:80, mp:0.00, aluguel:800,  comissao:0.00, produto:0.54, tecnico:400, energiaLav:0.18, energiaSec:1.65, agua:0.90},
+  {pdv:'38# Condomínio Imigrantes',stack:1,tipo:'CONDO', internet:80, mp:0.00, aluguel:0,    comissao:0.00, produto:0.54, tecnico:400, energiaLav:0,    energiaSec:0,    agua:0},
+  {pdv:'40# AHI - Cunha Gago',    stack:1, tipo:'CONDO', internet:0,  mp:0.00, aluguel:0,    comissao:0.00, produto:0.54, tecnico:400, energiaLav:0,    energiaSec:0,    agua:0},
+];
+
+function findCustoPDV(pdvName) {
+  if (!pdvName) return null;
+  const nome = normalizePdvName(pdvName.trim());
+  let c = CUSTOS_PDV.find(x => x.pdv.toLowerCase() === nome.toLowerCase()); if (c) return c;
+  const numMatch = nome.match(/^(\d+#)/);
+  if (numMatch) { c = CUSTOS_PDV.find(x => x.pdv.toLowerCase().startsWith(numMatch[1].toLowerCase())); if (c) return c; }
+  return CUSTOS_PDV.find(x => nome.toLowerCase().includes(x.pdv.toLowerCase().substring(0, 8)) || x.pdv.toLowerCase().includes(nome.toLowerCase().substring(0, 8))) || null;
+}
+
+function calcCustoPDV(custo, washCycles, dryCycles, receita, diasPeriodo) {
+  const dias = diasPeriodo || 30, fatorMes = dias / 30;
+  const cmvProduto = (washCycles + dryCycles) * custo.produto, cmvAgua = washCycles * custo.agua, cmvEnergia = washCycles * custo.energiaLav + dryCycles * custo.energiaSec, totalCMV = cmvProduto + cmvAgua + cmvEnergia;
+  const opexComissao = custo.comissao > 0 ? receita * custo.comissao : 0, opexAluguel = custo.aluguel * fatorMes, opexInternet = custo.internet * fatorMes, opexTecnico = custo.tecnico * fatorMes, opexMP = custo.mp * fatorMes, totalOPEX = opexAluguel + opexInternet + opexTecnico + opexMP + opexComissao;
+  const totalCustos = totalCMV + totalOPEX, margemBruta = receita > 0 ? ((receita - totalCMV) / receita) * 100 : 0, resultado = receita - totalCustos, margemLiq = receita > 0 ? (resultado / receita) * 100 : 0;
+  const opexFixo = opexAluguel + opexInternet + opexTecnico + opexMP, mc = receita - totalCMV - opexComissao, totalCiclos = washCycles + dryCycles, mcPorCiclo = totalCiclos > 0 ? mc / totalCiclos : 0;
+  let ciclosBE = mcPorCiclo > 0 ? opexFixo / mcPorCiclo : (opexFixo > 0 ? Infinity : 0);
+  return { cmvProduto, cmvAgua, cmvEnergia, totalCMV, opexAluguel, opexInternet, opexTecnico, opexMP, opexComissao, totalOPEX, totalCustos, margemBruta, resultado, margemLiq, receita, washCycles, dryCycles, opexFixo, mc, ciclosBE, varCiclosBE: totalCiclos - ciclosBE };
+}
+
+function gerarAlerta(calc, custo) {
+  if (calc.receita === 0) return {cls:'warn', icon:'fa-circle-pause', msg:'Sem receita no período — PDV inativo ou sem dados de vendas.'};
+  if (calc.resultado < 0) return {cls:'danger', icon:'fa-triangle-exclamation', msg:`Prejuízo de ${fmtBRL(Math.abs(calc.resultado))}. Ação: aumentar ≈ ${custo.produto>0?Math.ceil(Math.abs(calc.resultado)/(custo.produto+custo.agua+custo.energiaLav)):'–'} ciclos/período OU renegociar aluguel.`};
+  if (calc.margemLiq < 10) return {cls:'warn', icon:'fa-circle-exclamation', msg:`Margem líquida baixa (${fmtN(calc.margemLiq,1)}%). Revisar custo fixo ou aumentar ticket médio.`};
+  if (calc.margemLiq < 20) return {cls:'warn', icon:'fa-lightbulb', msg:`Margem razoável (${fmtN(calc.margemLiq,1)}%). Potencial de melhora com aumento de ciclos ou redução de OPEX.`};
+  return {cls:'ok', icon:'fa-circle-check', msg:`Operação saudável — margem líquida de ${fmtN(calc.margemLiq,1)}%.`};
+}
+
+function calcCiclosPorMaquinaDia(rows, dias) {
+  const porPdv = {};
+  rows.forEach(r => {
+    const c = getRowCycles(r);
+    const t = isMaqWash(r) ? 'lav' : isMaqDry(r) ? 'sec' : null; if (!t) return;
+    const nome = getCanonicalPdvName(r);
+    (porPdv[nome] = porPdv[nome] || {lav:0, sec:0})[t] += c;
+  });
+  let lav = 0, sec = 0, torres = 0;
+  Object.entries(porPdv).forEach(([nome, v]) => {
+    const custo = findCustoPDV(nome); lav += v.lav; sec += v.sec; torres += custo ? custo.stack : 1;
+  });
+  const maquinas = torres * 2, d = Math.max(1, dias || 1);
+  return { lav, sec, ciclos: lav + sec, pdvs: Object.keys(porPdv).length, torres, maquinas, dias: d,
+           valor: maquinas > 0 ? (lav + sec) / maquinas / d : 0 };
+}
+function renderMachineCycles() {
+  const r = calcCiclosPorMaquinaDia(filtered, getFilteredDaysCount());
+  const valStr = fmtN(r.valor, 1);
+  document.getElementById('kpi-machine-cycles-val').textContent = valStr;
+  document.getElementById('kpi-machine-cycles-sub').innerHTML =
+    `<span>Meta ideal: 2,5 • ${r.pdvs} PDVs • Stack médio ${r.pdvs > 0 ? fmtN(r.torres / r.pdvs, 1) : '0,0'}</span>`;
+  const refEl = document.getElementById('kpi-ticket-cycles-ref');
+  if (refEl) refEl.textContent = valStr;
+}
+
+const _origRenderKPIs = renderKPIs;
+renderKPIs = function() { _origRenderKPIs(); renderMachineCycles(); };
+
+let opModalTipoAtivo = 'TODOS', filterOpType = 'all';
+function openOpModal() { buildOpModal(opModalTipoAtivo); document.getElementById('op-modal-overlay').classList.add('open'); }
+function closeOpModal(e) { if (!e || e.target === document.getElementById('op-modal-overlay') || !e.target) document.getElementById('op-modal-overlay').classList.remove('open'); }
+function filterOpTab(btn, tipo) {
+  document.querySelectorAll('.op-tab').forEach(b => b.classList.remove('active','rua','condo'));
+  btn.classList.add('active'); if (tipo === 'RUA') btn.classList.add('rua'); else if (tipo === 'CONDO') btn.classList.add('condo'); else btn.classList.add('rua');
+  opModalTipoAtivo = tipo; filterOpType = tipo === 'TODOS' ? 'all' : tipo;
+  const btnTrigger = document.getElementById('btn-op-type-filter');
+  if (btnTrigger) btnTrigger.innerHTML = tipo === 'TODOS' ? `<i class="fas fa-building"></i> Tipo de Operação <i class="fas fa-chevron-down" style="font-size:10px"></i>` : tipo === 'RUA' ? `<i class="fas fa-store"></i> Op: Rua <i class="fas fa-chevron-down" style="font-size:10px"></i>` : `<i class="fas fa-building"></i> Op: Condo <i class="fas fa-chevron-down" style="font-size:10px"></i>`;
+  buildOpModal(tipo); applyFilter();
+}
+function buildOpModal(tipo) {
+  const lista = tipo === 'TODOS' ? CUSTOS_PDV : CUSTOS_PDV.filter(c => c.tipo === tipo);
+  document.getElementById('op-pdv-grid').innerHTML = lista.map(c => `<div class="op-pdv-card ${c.tipo.toLowerCase()}" style="cursor:pointer" onclick="selectPdvFromModal('${c.pdv}')"><div class="op-pdv-name">${c.pdv}</div><div class="op-pdv-meta">${c.stack} stack(s) · Aluguel: ${c.aluguel > 0 ? fmtBRL(c.aluguel)+'/mês' : '–'}</div><div class="op-pdv-meta">Comissão: ${c.comissao > 0 ? (c.comissao*100).toFixed(1)+'%' : '–'} · MP: ${c.mp > 0 ? (c.mp*100).toFixed(1)+'%' : '–'}</div><span class="op-pdv-badge ${c.tipo.toLowerCase()}">${c.tipo === 'RUA' ? '🏪 Rua' : '🏢 Condomínio'}</span></div>`).join('');
+}
+function selectPdvFromModal(pdvName) {
+  const selPdv = document.getElementById('filter-pdv');
+  if (selPdv) { if (!Array.from(selPdv.options).find(o => o.value === pdvName)) { const newOpt = document.createElement('option'); newOpt.value = pdvName; newOpt.textContent = pdvName; selPdv.appendChild(newOpt); } selPdv.value = pdvName; applyFilter(); }
+  closeOpModal();
+}
+
+let currentPage = 'dashboard';
+
+// ══════════════════════════════════════════════════════
+// PÁGINA TENDÊNCIAS
+// ══════════════════════════════════════════════════════
+const PDVS_ENCERRADOS_MANUAL = new Set([
+  '32# extra sonho do gaucho',
+  '39# timbirás - gna',
+  '39# timbaras - gna',
+  'paraisopolis 1',
+  'karina 1',
+]);
+
+function renderTrends() {
+  const pdvMonthly = {}, now = new Date(), curYM = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  allRows.forEach(r => {
+    const dateStr = r[C.data]; if (!dateStr) return; const parts = dateStr.split('/'); if (parts.length !== 3) return;
+    const ym = `${parts[2]}-${parts[1].padStart(2,'0')}`, pdvName = getCanonicalPdvName(r); if (!pdvName || pdvName === 'Desconhecido') return;
+    if (!pdvPassaNucleo(pdvName)) return;
+    if (!pdvMonthly[pdvName]) pdvMonthly[pdvName] = {}; if (!pdvMonthly[pdvName][ym]) pdvMonthly[pdvName][ym] = {val:0, count:0, lav:0, sec:0};
+    pdvMonthly[pdvName][ym].val += toNum(r[C.total]); pdvMonthly[pdvName][ym].count += 1;
+    if (isMaqWash(r)) pdvMonthly[pdvName][ym].lav += 1; else pdvMonthly[pdvName][ym].sec += 1;
+  });
+
+  const trends = [], allMonths = new Set();
+  Object.values(pdvMonthly).forEach(m => Object.keys(m).forEach(ym => allMonths.add(ym)));
+  const sortedMonths = [...allMonths].sort(), closedMonths = sortedMonths.filter(ym => ym < curYM);
+  const lastClosed = closedMonths.length > 0 ? closedMonths[closedMonths.length - 1] : null, prevClosed = closedMonths.length > 1 ? closedMonths[closedMonths.length - 2] : null;
+
+  for (const [pdv, months] of Object.entries(pdvMonthly)) {
+    const sortedPdvMonths = Object.keys(months).sort(); if (sortedPdvMonths.length === 0) continue;
+    let totalVal = 0, totalCount = 0, totalLav = 0, totalSec = 0;
+    Object.values(months).forEach(d => { totalVal += d.val; totalCount += d.count; totalLav += d.lav; totalSec += d.sec; });
+    if (totalVal < 500) continue;
+
+    const m2025 = Object.entries(months).filter(([ym]) => ym.startsWith('2025')), m2026Closed = Object.entries(months).filter(([ym]) => ym.startsWith('2026') && ym < curYM);
+    const val2025 = m2025.reduce((s,[,d]) => s + d.val, 0), val2026 = m2026Closed.reduce((s,[,d]) => s + d.val, 0);
+    const avg2025 = m2025.length > 0 ? val2025 / m2025.length : 0, avg2026 = m2026Closed.length > 0 ? val2026 / m2026Closed.length : 0;
+    const yoy = avg2025 > 0 ? ((avg2026 - avg2025) / avg2025 * 100) : (avg2026 > 0 ? 100 : 0);
+
+    const allMonthsWithData = Object.values(months).filter(d => d.count > 0);
+    const numMonths = Math.max(allMonthsWithData.length, 1);
+    const avgCiclosMes = totalCount / numMonths;
+
+    const valLast = lastClosed && months[lastClosed] ? months[lastClosed].val : 0, valPrev = prevClosed && months[prevClosed] ? months[prevClosed].val : 0;
+    const mom = valPrev > 0 ? ((valLast - valPrev) / valPrev * 100) : 0;
+    const ticket = totalCount > 0 ? totalVal / totalCount : 0;
+    const spark = closedMonths.slice(-12).map(ym => ({ ym, val: months[ym] ? months[ym].val : 0, count: months[ym] ? months[ym].count : 0 }));
+
+    const pdvLower = pdv.toLowerCase();
+    const isManualClosed = PDVS_ENCERRADOS_MANUAL.has(pdvLower);
+    const isNew = !isManualClosed && sortedPdvMonths[0] >= '2026-05', isClosed = isManualClosed || (sortedPdvMonths[sortedPdvMonths.length - 1] < closedMonths[closedMonths.length - 2] && val2026 === 0);
+    let status, statusLabel, statusIcon, action = '';
+
+    if (isClosed) { 
+      status = 'closed'; statusLabel = 'Encerrado'; statusIcon = '⛔'; 
+      action = `PDV encerrado. Avaliar possibilidade de reativação ou realocação de máquinas para pontos ativos.`; 
+    }
+    else if (isNew) { 
+      status = 'new'; statusLabel = 'Novo PDV'; statusIcon = '⭐'; 
+      action = `PDV recém-inaugurado. Acompanhar ramp-up de volume e validar aderência das ações locais.`; 
+    }
+    else if (yoy <= -25 && avg2025 > 0) {
+      status = 'down'; statusLabel = 'Alerta YoY'; statusIcon = '🚨';
+      action = `ALERTA ANUAL: Faturamento despencou ${fmtN(Math.abs(yoy),1)}% em relação à média de 2025. Ação urgente: auditoria física no PDV, verificação de concorrência e plano de marketing para recuperação.`;
+    }
+    else if (mom < -12 || (yoy < -10 && mom <= 0)) {
+      status = 'down'; statusLabel = 'Em Queda'; statusIcon = '🔻';
+      if (valLast === 0 && valPrev === 0) {
+        action = `Sem faturamento nos últimos 2 meses. Verificar status operacional, conectividade, aplicativo ou máquinas fora do ar.`;
+      } else if (mom < -25) {
+        action = `Queda brusca de ${fmtN(Math.abs(mom),1)}% no último mês (${fmtBRL(valPrev)} ➔ ${fmtBRL(valLast)}). Checar manutenção, falta de insumos ou perda de fluxo.`;
+      } else {
+        action = `Tendência de queda (${fmtN(yoy,1)}% YoY / ${fmtN(mom,1)}% MoM). Avaliar concorrência e realizar ação promocional ou cupom.`;
+      }
+    }
+    else if ((mom > 8 || yoy > 15) && mom >= -10) { 
+      status = 'up'; statusLabel = 'Em Alta'; statusIcon = '🚀'; 
+      action = `PDV em crescimento (${fmtN(mom,1)}% MoM / ${fmtN(yoy,1)}% YoY). Avaliar expansão de stack. Média mensal: ${fmtBRL(avg2026)}.`; 
+    } 
+    else { 
+      status = 'stable'; statusLabel = 'Estável'; statusIcon = '⚖️'; 
+      action = `Receita estável (${fmtN(mom,1)}% MoM). Manter rotina de manutenção preventiva e monitorar ticket médio (${fmtBRL(ticket)}).`; 
+    }
+
+    trends.push({ pdv, totalVal, totalCount, totalLav, totalSec, val2025, val2026, avg2025, avg2026, yoy, mom, valLast, valPrev, ticket, spark, status, statusLabel, statusIcon, action, avgCiclosMes, numMonths });
+  }
+
+  const statusOrder = {down:0, up:1, new:2, stable:3, closed:4};
+  trends.sort((a,b) => {
+    if (statusOrder[a.status] !== statusOrder[b.status]) return statusOrder[a.status] - statusOrder[b.status];
+    if (a.status === 'down') return a.yoy - b.yoy;
+    return b.avg2026 - a.avg2026;
+  });
+
+  document.getElementById('trend-summary-grid').innerHTML = `
+    <div class="trend-summary-card"><div class="val" style="color:#ef4444">${trends.filter(t => t.status === 'down').length}</div><div class="lbl">🔻 Em Queda</div></div>
+    <div class="trend-summary-card"><div class="val" style="color:#10b981">${trends.filter(t => t.status === 'up').length}</div><div class="lbl">🚀 Em Alta</div></div>
+    <div class="trend-summary-card"><div class="val" style="color:#f59e0b">${trends.filter(t => t.status === 'stable').length}</div><div class="lbl">⚖️ Estável</div></div>
+    <div class="trend-summary-card"><div class="val" style="color:#8b5cf6">${trends.filter(t => t.status === 'new').length}</div><div class="lbl">⭐ Novos</div></div>
+    <div class="trend-summary-card"><div class="val" style="color:#6b7280">${trends.filter(t => t.status === 'closed').length}</div><div class="lbl">⛔ Encerrados</div></div>
+    <div class="trend-summary-card"><div class="val">${fmtBRL(trends.reduce((s,t) => s + t.val2026, 0))}</div><div class="lbl">Receita 2026 (meses fechados)</div></div>
+    <div class="trend-summary-card"><div class="val">${trends.length}</div><div class="lbl">Total de PDVs</div></div>
+    <div class="trend-summary-card"><div class="val">${fmtBRL(trends.filter(t=>t.totalCount>0).reduce((s,t)=>s+t.ticket,0) / (trends.filter(t=>t.totalCount>0).length||1))}</div><div class="lbl">Ticket Médio Geral</div></div>
+  `;
+
+  document.getElementById('trend-grid').innerHTML = trends.map(t => {
+    const maxSparkVal = Math.max(...t.spark.map(s=>s.val), 1);
+    const sparkBars = t.spark.map(s => `<div class="trend-spark-bar" style="height:${Math.max((s.val/maxSparkVal*100),3)}%;background:${s.val === 0 ? '#e5e7eb' : (t.status === 'up' ? '#10b981' : t.status === 'down' ? '#ef4444' : t.status === 'new' ? '#8b5cf6' : '#f59e0b')}" data-tip="${s.ym.substring(2).replace('-','/')}: ${fmtBRL(s.val)}"></div>`).join('');
+    const yoyStr = t.avg2025 > 0 ? `<span class="trend-yoy" style="color:${t.yoy>=0?'#10b981':'#ef4444'}">${t.yoy>=0?'+':''}${fmtN(t.yoy,1)}%</span>` : '<span class="trend-yoy" style="color:#8b5cf6">Novo</span>';
+    const momStr = t.valPrev > 0 ? `<span class="trend-yoy" style="color:${t.mom>=0?'#10b981':'#ef4444'}">${t.mom>=0?'+':''}${fmtN(t.mom,1)}%</span>` : '<span class="trend-yoy" style="color:var(--text-muted)">–</span>';
+    const avg2025Str = t.avg2025 > 0 ? fmtBRL(t.avg2025) : '<span style="color:var(--text-muted);font-size:10px">—</span>';
+    return `<div class="trend-card ${t.status}"><div class="trend-header"><div class="trend-pdv-name">${t.statusIcon} ${t.pdv}</div><span class="trend-badge ${t.status}">${t.statusLabel}</span></div><div class="trend-metrics" style="grid-template-columns:1fr 1fr 1fr 1fr"><div class="trend-metric"><div class="trend-metric-label">Méd/Mês 2025</div><div class="trend-metric-value" style="font-size:12px">${avg2025Str}</div></div><div class="trend-metric"><div class="trend-metric-label">Méd/Mês 2026</div><div class="trend-metric-value" style="font-size:12px">${fmtBRL(t.avg2026)}</div></div><div class="trend-metric"><div class="trend-metric-label">Var. YoY</div><div class="trend-metric-value">${yoyStr}</div></div><div class="trend-metric"><div class="trend-metric-label">Var. MoM</div><div class="trend-metric-value">${momStr}</div></div></div><div class="trend-metrics" style="margin-bottom:6px"><div class="trend-metric"><div class="trend-metric-label">Ticket Médio</div><div class="trend-metric-value">${fmtBRL(t.ticket)}</div></div><div class="trend-metric"><div class="trend-metric-label">Lavagem</div><div class="trend-metric-value">${fmtN(t.totalCount > 0 ? ((t.totalLav / t.totalCount) * 100) : 0,0)}%</div></div><div class="trend-metric"><div class="trend-metric-label">Méd. Ciclos/Mês</div><div class="trend-metric-value">${fmtN(t.avgCiclosMes,0)}</div></div></div><div class="trend-sparkline">${sparkBars}</div><div class="trend-action ${t.status}"><div class="trend-action-title"><i class="fas fa-bullseye"></i> Ação Recomendada</div><div class="trend-action-text">${t.action}</div></div></div>`;
+  }).join('');
+}
+
+function switchPage(page) {
+  currentPage = page;
+  document.getElementById('page-dashboard').classList.toggle('hidden', page !== 'dashboard');
+  const rPage = document.getElementById('page-resultados'); rPage.classList.toggle('active', page === 'resultados'); rPage.style.display = page === 'resultados' ? 'block' : 'none';
+  const tPage = document.getElementById('page-tendencias'); tPage.classList.toggle('active', page === 'tendencias'); tPage.style.display = page === 'tendencias' ? 'block' : 'none';
+  document.getElementById('tab-dashboard').classList.toggle('active', page === 'dashboard');
+  document.getElementById('tab-resultados').classList.toggle('active', page === 'resultados');
+  document.getElementById('tab-tendencias').classList.toggle('active', page === 'tendencias');
+  if (page === 'resultados') renderFinanceiro();
+  if (page === 'tendencias') renderTrends();
+}
+
+let finViewMode = 'cards';
+function setFinView(mode) {
+  finViewMode = mode; document.getElementById('fin-view-cards').style.display = mode === 'cards' ? 'block' : 'none'; document.getElementById('fin-view-table').style.display = mode === 'table' ? 'block' : 'none';
+  document.getElementById('finview-cards').classList.toggle('active', mode === 'cards'); document.getElementById('finview-table').classList.toggle('active', mode === 'table');
+  if (mode === 'table') renderFinanceiro();
+}
+
+function getFilteredPdvData() {
+  const diasPeriodo = getFilteredDaysCount(), mainPdv = document.getElementById('filter-pdv').value, pdvMap = {};
+  filtered.forEach(r => {
+    let maqName = normalizePdvName((r[C.maquina] || '').trim()); if (/^\d+$/.test(maqName)) maqName = normalizePdvName((r[0] || maqName).trim()); if (!maqName) return;
+    if (!pdvMap[maqName]) pdvMap[maqName] = {wash:0, dry:0, receita:0};
+    const cycles = getRowCycles(r); if (isMaqWash(r)) pdvMap[maqName].wash += cycles; else if (isMaqDry(r)) pdvMap[maqName].dry += cycles; pdvMap[maqName].receita += toNum(r[C.total]);
+  });
+  let result = []; const pdvNomesComDados = new Set(Object.keys(pdvMap)), custosFiltrados = (filterOpType === 'all' ? CUSTOS_PDV : CUSTOS_PDV.filter(c => c.tipo === filterOpType)).filter(c => pdvPassaNucleo(c.pdv));
+  custosFiltrados.forEach(custo => {
+    let dadoKey = pdvMap[custo.pdv] ? custo.pdv : null;
+    if (!dadoKey) { const nm = custo.pdv.match(/^(\d+#)/); if (nm) dadoKey = [...pdvNomesComDados].find(k => k.toLowerCase().startsWith(nm[1].toLowerCase())) || null; }
+    if (!dadoKey) dadoKey = [...pdvNomesComDados].find(k => k.toLowerCase().includes(custo.pdv.toLowerCase().substring(0, 8)) || custo.pdv.toLowerCase().includes(k.toLowerCase().substring(0, 8))) || null;
+    if (dadoKey) pdvNomesComDados.delete(dadoKey);
+    const dados = dadoKey ? pdvMap[dadoKey] : {wash:0, dry:0, receita:0};
+    result.push({custo, calc: calcCustoPDV(custo, dados.wash, dados.dry, dados.receita, diasPeriodo), dadosEncontrados: !!dadoKey});
+  });
+  pdvNomesComDados.forEach(maqName => {
+    const defaultCusto = { pdv: maqName, stack: 1, tipo: 'RUA', internet: 0, mp: 0, aluguel: 0, comissao: 0, produto: 0.54, tecnico: 0, energiaLav: 0.18, energiaSec: 1.65, agua: 0.90 };
+    if (filterOpType !== 'all' && defaultCusto.tipo !== filterOpType) return;
+    const dados = pdvMap[maqName]; result.push({custo: defaultCusto, calc: calcCustoPDV(defaultCusto, dados.wash, dados.dry, dados.receita, diasPeriodo), dadosEncontrados: true});
+  });
+  if (mainPdv !== 'all') result = result.filter(x => x.custo.pdv === mainPdv || (x.custo.pdv.match(/^(\d+#)/) && mainPdv.toLowerCase().startsWith(x.custo.pdv.match(/^(\d+#)/)[1].toLowerCase())));
+  result.sort((a,b) => b.calc.receita - a.calc.receita); return {result, diasPeriodo};
+}
+
+function renderFinanceiro() {
+  if (currentPage !== 'resultados') return;
+  const {result, diasPeriodo} = getFilteredPdvData();
+  let totReceita=0, totCMV=0, totOPEX=0, totResultado=0, totOpexFixo=0, totMC=0, totCiclos=0;
+  result.forEach(({calc}) => { totReceita += calc.receita; totCMV += calc.totalCMV; totOPEX += calc.totalOPEX; totResultado += calc.resultado; totOpexFixo += calc.opexFixo; totMC += calc.mc; totCiclos += (calc.washCycles + calc.dryCycles); });
+  const margemBruta = totReceita > 0 ? ((totReceita - totCMV) / totReceita)*100 : 0, margemLiq = totReceita > 0 ? (totResultado / totReceita)*100 : 0;
+  const totMcPorCiclo = totCiclos > 0 ? totMC / totCiclos : 0, totCiclosBE = totMcPorCiclo > 0 ? totOpexFixo / totMcPorCiclo : (totOpexFixo > 0 ? Infinity : 0), totVarCiclosBE = totCiclos - totCiclosBE;
+
+  document.getElementById('fin-kpi-receita').textContent = fmtBRL(totReceita); document.getElementById('fin-kpi-cmv').textContent = fmtBRL(totCMV); document.getElementById('fin-kpi-opex').textContent = fmtBRL(totOPEX);
+  const mbEl = document.getElementById('fin-kpi-margem-bruta'); mbEl.textContent = fmtN(margemBruta,1) + '%'; mbEl.className = 'fin-kpi-value ' + (margemBruta >= 40 ? 'fin-delta-pos' : margemBruta >= 20 ? 'fin-delta-warn' : 'fin-delta-neg');
+  const resEl = document.getElementById('fin-kpi-resultado'); resEl.textContent = fmtBRL(totResultado); resEl.className = 'fin-kpi-value ' + (totResultado >= 0 ? 'fin-delta-pos' : 'fin-delta-neg');
+  document.getElementById('fin-kpi-resultado-sub').innerHTML = totResultado >= 0 ? `<i class="fas fa-check-circle" style="color:#10b981"></i> Lucro consolidado no período` : `<i class="fas fa-exclamation-triangle" style="color:#ef4444"></i> Prejuízo consolidado no período`;
+  
+  let totalMaquinasConsolidado = 0; result.forEach(({custo, calc}) => { if (calc.washCycles + calc.dryCycles > 0) totalMaquinasConsolidado += custo.stack * 2; });
+  document.getElementById('fin-kpi-media-ciclos').textContent = fmtN(totalMaquinasConsolidado > 0 ? (totCiclos / totalMaquinasConsolidado) / (diasPeriodo || 1) : 0, 1);
+  document.getElementById('fin-kpi-media-ciclos-sub').textContent = `Total: ${totCiclos.toLocaleString('pt-BR')} ciclos no período`;
+  const mlEl = document.getElementById('fin-kpi-margem-liq'); mlEl.textContent = fmtN(margemLiq,1) + '%'; mlEl.className = 'fin-kpi-value ' + (margemLiq >= 20 ? 'fin-delta-pos' : margemLiq >= 5 ? 'fin-delta-warn' : 'fin-delta-neg');
+  document.getElementById('fin-kpi-margem-liq-sub').textContent = `CMV: ${fmtBRL(totCMV)} · OPEX: ${fmtBRL(totOPEX)} · Período: ${diasPeriodo} dias`;
+
+  document.getElementById('fin-pdv-grid').innerHTML = result.map(({custo, calc}) => {
+    const mediaCiclos = custo.stack * 2 > 0 ? ((calc.washCycles + calc.dryCycles) / (custo.stack * 2)) / (diasPeriodo || 1) : 0, alerta = gerarAlerta(calc, custo);
+    const barClass = calc.margemLiq >= 20 ? 'good' : calc.margemLiq >= 5 ? 'warn' : 'bad', resClass = calc.resultado >= 0 ? 'lucro' : 'prejuizo';
+    return `<div class="fin-pdv-card"><div class="fin-pdv-header"><div class="fin-pdv-header-left"><div class="fin-pdv-name">${custo.pdv}</div><div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap"><span class="fin-pdv-type-badge ${custo.tipo.toLowerCase()}">${custo.tipo === 'RUA' ? '🏪 Rua' : '🏢 Condomínio'}</span><span class="fin-pdv-type-badge cycles" style="background:rgba(139,92,246,.08);color:#8b5cf6;border:1px solid rgba(139,92,246,.25)">🔄 Média: ${fmtN(mediaCiclos, 1)}/maq/dia</span><span style="font-size:10px;color:var(--text-muted);padding:2px 0">${custo.stack} stack · ${calc.washCycles} lav · ${calc.dryCycles} sec</span></div></div><span class="fin-result-badge ${resClass}">${calc.resultado >= 0 ? `Lucro ${fmtBRL(calc.resultado)}` : `Prejuízo ${fmtBRL(Math.abs(calc.resultado))}`}</span></div><div class="fin-pdv-body"><div class="fin-cost-row" style="background:rgba(16,185,129,.04);border-radius:6px;padding:6px 8px;margin-bottom:6px"><span class="fin-cost-label"><i class="fas fa-wallet" style="color:#10b981"></i> <strong>Receita</strong></span><span class="fin-cost-value" style="color:#059669;font-size:13px">${fmtBRL(calc.receita)}</span></div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin:8px 0 4px">CMV — Custo Direto</div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-box" style="color:#f97316"></i> Produto</span><span class="fin-cost-value cmv">${fmtBRL(calc.cmvProduto)}</span></div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-droplet" style="color:#0ea5e9"></i> Água</span><span class="fin-cost-value water">${fmtBRL(calc.cmvAgua)}</span></div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-bolt" style="color:#f59e0b"></i> Energia</span><span class="fin-cost-value energy">${fmtBRL(calc.cmvEnergia)}</span></div><div class="fin-cost-subtotal"><span class="lbl">Total CMV</span><span style="color:#f97316;font-family:var(--font-mono)">${fmtBRL(calc.totalCMV)}</span></div><div class="fin-margin-bar"><div class="fin-margin-bar-fill ${barClass}" style="width:${Math.max(0, Math.min(100, calc.margemBruta))}%"></div></div><div class="fin-margin-labels"><span>Margem Bruta</span><span>${fmtN(calc.margemBruta,1)}%</span></div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin:10px 0 4px">OPEX — Custo Fixo / Proporcional</div>${custo.aluguel > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-building" style="color:#8b5cf6"></i> Aluguel</span><span class="fin-cost-value opex">${fmtBRL(calc.opexAluguel)}</span></div>` : ''}${custo.internet > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-wifi" style="color:#8b5cf6"></i> Internet</span><span class="fin-cost-value opex">${fmtBRL(calc.opexInternet)}</span></div>` : ''}<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-wrench" style="color:#8b5cf6"></i> Custo Técnico</span><span class="fin-cost-value opex">${fmtBRL(calc.opexTecnico)}</span></div>${calc.opexMP > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-credit-card" style="color:#8b5cf6"></i> MP</span><span class="fin-cost-value opex">${fmtBRL(calc.opexMP)}</span></div>` : ''}${calc.opexComissao > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-percent" style="color:#8b5cf6"></i> Comissão</span><span class="fin-cost-value opex">${fmtBRL(calc.opexComissao)}</span></div>` : ''}<div class="fin-cost-subtotal"><span class="lbl">Total OPEX</span><span style="color:#8b5cf6;font-family:var(--font-mono)">${fmtBRL(calc.totalOPEX)}</span></div><div class="fin-margin-bar" style="margin-top:10px"><div class="fin-margin-bar-fill ${barClass}" style="width:${Math.max(0, Math.min(100, calc.margemLiq))}%"></div></div><div class="fin-margin-labels"><span>EBITDA</span><span>${fmtN(calc.margemLiq,1)}%</span></div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);margin:12px 0 4px">Break-Even Operacional</div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-bullseye" style="color:var(--cyan)"></i> Ciclos (BE)</span><span class="fin-cost-value" style="font-family:var(--font-mono)">${calc.ciclosBE === Infinity ? 'Impossível' : Math.ceil(calc.ciclosBE).toLocaleString('pt-BR')}</span></div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-scale-balanced" style="color:#64748b"></i> vs BE</span><span class="fin-cost-value ${calc.varCiclosBE >= 0 ? 'pos' : 'neg'}" style="font-weight:700">${calc.ciclosBE === Infinity ? '🔴 Abaixo' : calc.varCiclosBE >= 0 ? `+${Math.floor(calc.varCiclosBE)} (Acima)` : `${Math.ceil(calc.varCiclosBE)} (Abaixo)`}</span></div><div class="fin-alert ${alerta.cls}"><i class="fas ${alerta.icon}"></i><span>${alerta.msg}</span></div></div></div>`;
+  }).join('');
+
+  const tbody = document.getElementById('fin-table-body');
+  if (tbody) {
+    tbody.innerHTML = result.map(({custo, calc}) => `<tr><td style="font-weight:700">${custo.pdv}</td><td><span class="op-pdv-badge ${custo.tipo.toLowerCase()}">${custo.tipo === 'RUA' ? '🏪 Rua' : '🏢 Condo'}</span></td><td class="mono">${calc.washCycles.toLocaleString('pt-BR')}</td><td class="mono">${calc.dryCycles.toLocaleString('pt-BR')}</td><td class="mono">${fmtBRL(calc.receita)}</td><td class="mono warn-txt">${fmtBRL(calc.cmvProduto)}</td><td class="mono" style="color:#0ea5e9">${fmtBRL(calc.cmvAgua)}</td><td class="mono" style="color:#f59e0b">${fmtBRL(calc.cmvEnergia)}</td><td class="mono" style="color:#f97316;font-weight:700">${fmtBRL(calc.totalCMV)}</td><td class="mono" style="color:#8b5cf6;font-weight:700">${fmtBRL(calc.totalOPEX)}</td><td class="mono ${calc.margemBruta >= 30 ? 'pos' : 'warn-txt'}">${fmtN(calc.margemBruta,1)}%</td><td class="mono ${calc.resultado >= 0 ? 'pos' : 'neg'}">${fmtBRL(calc.resultado)}</td><td class="mono ${calc.margemLiq >= 15 ? 'pos' : calc.margemLiq >= 0 ? 'warn-txt' : 'neg'}">${fmtN(calc.margemLiq,1)}%</td><td class="mono">${calc.ciclosBE === Infinity ? 'Impossível' : Math.ceil(calc.ciclosBE).toLocaleString('pt-BR')}</td><td class="mono ${calc.ciclosBE === Infinity ? 'neg' : calc.varCiclosBE > 0 ? 'pos' : calc.varCiclosBE < 0 ? 'neg' : 'warn-txt'}">${calc.ciclosBE === Infinity ? 'N/A' : (calc.varCiclosBE > 0 ? '+' : '') + Math.round(calc.varCiclosBE).toLocaleString('pt-BR')}</td><td>${calc.resultado >= 0 ? '✅ Lucro' : '🔴 Prejuízo'}</td></tr>`).join('');
+    const foot = document.getElementById('fin-table-foot');
+    if (foot) foot.innerHTML = `<tr><td colspan="4" style="font-weight:800">TOTAL CONSOLIDADO</td><td class="mono">${fmtBRL(totReceita)}</td><td colspan="3"></td><td class="mono" style="color:#f97316">${fmtBRL(totCMV)}</td><td class="mono" style="color:#8b5cf6">${fmtBRL(totOPEX)}</td><td class="mono ${margemBruta>=30?'pos':'warn-txt'}">${fmtN(margemBruta,1)}%</td><td class="mono ${totResultado>=0?'pos':'neg'}">${fmtBRL(totResultado)}</td><td class="mono ${margemLiq>=15?'pos':margemLiq>=0?'warn-txt':'neg'}">${fmtN(margemLiq,1)}%</td><td class="mono">${totCiclosBE === Infinity ? 'Impossível' : Math.ceil(totCiclosBE).toLocaleString('pt-BR')}</td><td class="mono ${totCiclosBE === Infinity ? 'neg' : totVarCiclosBE > 0 ? 'pos' : totVarCiclosBE < 0 ? 'warn-txt' : 'neg'}">${totCiclosBE === Infinity ? 'N/A' : (totVarCiclosBE > 0 ? '+' : '') + Math.round(totVarCiclosBE).toLocaleString('pt-BR')}</td><td></td></tr>`;
+  }
+}
+
+let _reportData = null;
+function openReportModal() {
+  const rawData = getFilteredPdvData(), result = rawData.result || rawData, diasPeriodo = rawData.diasPeriodo || getFilteredDaysCount();
+  _reportData = {result, diasPeriodo};
+  const fv = document.getElementById('date-start').value, tv = document.getElementById('date-end').value, fy = document.getElementById('filter-year').value, fm = document.getElementById('filter-month').value;
+  const periodoLabel = (fv && tv) ? `${fv} a ${tv}` : (fy !== 'all' && fm !== 'all') ? `${['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][parseInt(fm)-1]}/${fy}` : (fy !== 'all') ? `Ano ${fy}` : 'Todo o período';
+  document.getElementById('report-modal-subtitle').textContent = `${result.length} PDVs · ${diasPeriodo} dias · Período: ${periodoLabel} · Gerado em ${new Date().toLocaleString('pt-BR')}`;
+  
+  let totR=0, totCMV=0, totOPEX=0, totRes=0, totCic=0;
+  result.forEach(({calc}) => { totR += calc.receita; totCMV += calc.totalCMV; totOPEX += calc.totalOPEX; totRes += calc.resultado; totCic += (calc.washCycles + calc.dryCycles); });
+  const mBruta = totR > 0 ? ((totR - totCMV) / totR) * 100 : 0, mLiq = totR > 0 ? (totRes / totR) * 100 : 0;
+  
+  document.getElementById('report-kpi-row').innerHTML = [
+    {label:'Receita Total', value: fmtBRL(totR), color:'#10b981', icon:'fa-wallet'}, {label:'CMV Total', value: fmtBRL(totCMV), color:'#f97316', icon:'fa-box'}, {label:'OPEX Total', value: fmtBRL(totOPEX), color:'#8b5cf6', icon:'fa-building'}, {label:'Margem Bruta', value: fmtN(mBruta,1)+'%', color: mBruta>=40?'#10b981':mBruta>=20?'#f59e0b':'#ef4444', icon:'fa-percent'}, {label:'Resultado Líquido', value: fmtBRL(totRes), color: totRes>=0?'#10b981':'#ef4444', icon: totRes>=0?'fa-arrow-trend-up':'fa-arrow-trend-down'}, {label:'EBITDA', value: fmtN(mLiq,1)+'%', color: mLiq>=20?'#10b981':mLiq>=5?'#f59e0b':'#ef4444', icon:'fa-chart-pie'}, {label:'Total de Ciclos', value: totCic.toLocaleString('pt-BR'), color:'#0ea5e9', icon:'fa-rotate'}, {label:'PDVs Analisados', value: result.length, color:'#64748b', icon:'fa-store'}
+  ].map(k => `<div style="padding:16px 20px;text-align:center"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#64748b;margin-bottom:4px"><i class="fas ${k.icon}" style="color:${k.color}"></i> ${k.label}</div><div style="font-size:17px;font-weight:800;color:${k.color}">${k.value}</div></div>`).join('');
+  
+  _renderReportTable(result);
+  document.getElementById('report-modal-overlay').style.display = 'block'; document.body.style.overflow = 'hidden';
+}
+
+function closeReportModal(e) { if (e && e.target !== document.getElementById('report-modal-overlay')) return; document.getElementById('report-modal-overlay').style.display = 'none'; document.body.style.overflow = ''; }
+
+function _renderReportTable(result) {
+  let totR=0, totCMV=0, totOPEX=0, totRes=0, totWash=0, totDry=0;
+  result.forEach(({calc}) => { totR += calc.receita; totCMV += calc.totalCMV; totOPEX += calc.totalOPEX; totRes += calc.resultado; totWash += calc.washCycles; totDry += calc.dryCycles; });
+  document.getElementById('report-table-body').innerHTML = result.map(({custo, calc}) => `<tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="padding:10px 12px;color:#e2e8f0;font-weight:600">${custo.pdv}</td><td style="text-align:center"><span style="font-size:10px;padding:2px 6px;border-radius:10px;background:${custo.tipo==='RUA'?'rgba(37,99,235,.2)':'rgba(139,92,246,.2)'};color:${custo.tipo==='RUA'?'#60a5fa':'#c4b5fd'}">${custo.tipo==='RUA'?'🏪 Rua':'🏢 Condo'}</span></td><td style="text-align:right;color:#94a3b8;font-family:monospace">${calc.washCycles}</td><td style="text-align:right;color:#94a3b8;font-family:monospace">${calc.dryCycles}</td><td style="text-align:right;color:#10b981;font-family:monospace;font-weight:700">${fmtBRL(calc.receita)}</td><td style="text-align:right;color:#f97316;font-family:monospace">${fmtBRL(calc.totalCMV)}</td><td style="text-align:right;color:#8b5cf6;font-family:monospace">${fmtBRL(calc.totalOPEX)}</td><td style="text-align:right;color:#94a3b8;font-family:monospace">${fmtN(calc.margemBruta,1)}%</td><td style="text-align:right;color:${calc.resultado>=0?'#10b981':'#ef4444'};font-family:monospace;font-weight:700">${fmtBRL(calc.resultado)}</td><td style="text-align:right;color:${calc.margemLiq>=20?'#10b981':calc.margemLiq>=5?'#f59e0b':'#ef4444'};font-family:monospace;font-weight:700">${fmtN(calc.margemLiq,1)}%</td><td style="text-align:right;color:#64748b;font-family:monospace">${calc.ciclosBE === Infinity ? '∞' : Math.ceil(calc.ciclosBE)}</td><td style="text-align:center">${calc.resultado>=0?`<span style="background:rgba(16,185,129,.15);color:#10b981;padding:3px 8px;border-radius:20px;font-size:10px">✅ Lucro</span>`:`<span style="background:rgba(239,68,68,.15);color:#ef4444;padding:3px 8px;border-radius:20px;font-size:10px">🔴 Prejuízo</span>`}</td></tr>`).join('');
+  document.getElementById('report-table-foot').innerHTML = `<tr style="background:rgba(255,255,255,.06);font-weight:800"><td style="padding:12px;color:#fff;" colspan="2">TOTAL CONSOLIDADO</td><td style="text-align:right;color:#e2e8f0;font-family:monospace">${totWash}</td><td style="text-align:right;color:#e2e8f0;font-family:monospace">${totDry}</td><td style="text-align:right;color:#10b981;font-family:monospace">${fmtBRL(totR)}</td><td style="text-align:right;color:#f97316;font-family:monospace">${fmtBRL(totCMV)}</td><td style="text-align:right;color:#8b5cf6;font-family:monospace">${fmtBRL(totOPEX)}</td><td style="text-align:right;color:${((totR-totCMV)/totR)*100>=30?'#10b981':'#f59e0b'};font-family:monospace">${fmtN(((totR-totCMV)/totR)*100,1)}%</td><td style="text-align:right;color:${totRes>=0?'#10b981':'#ef4444'};font-family:monospace">${fmtBRL(totRes)}</td><td style="text-align:right;color:${((totRes/totR)*100)>=20?'#10b981':((totRes/totR)*100)>=5?'#f59e0b':'#ef4444'};font-family:monospace">${fmtN((totRes/totR)*100,1)}%</td><td colspan="2"></td></tr>`;
+}
+
+function filterReportTable(val) {
+  if (!_reportData) return; const search = (val !== undefined ? val : document.getElementById('report-search').value).toLowerCase(), tipoSel = document.getElementById('report-filter-tipo').value;
+  _renderReportTable(_reportData.result.filter(({custo}) => custo.pdv.toLowerCase().includes(search) && (tipoSel === 'all' || custo.tipo === tipoSel)));
+}
+
+function sortReportTable(key) {
+  if (!_reportData) return; const search = document.getElementById('report-search').value.toLowerCase(), tipoSel = document.getElementById('report-filter-tipo').value;
+  let res = _reportData.result.filter(({custo}) => custo.pdv.toLowerCase().includes(search) && (tipoSel === 'all' || custo.tipo === tipoSel));
+  res.sort((a, b) => key === 'receita' ? b.calc.receita - a.calc.receita : key === 'resultado' ? b.calc.resultado - a.calc.resultado : key === 'ebitda' ? b.calc.margemLiq - a.calc.margemLiq : key === 'ciclos' ? (b.calc.washCycles+b.calc.dryCycles) - (a.calc.washCycles+a.calc.dryCycles) : a.custo.pdv.localeCompare(b.custo.pdv, 'pt-BR'));
+  _renderReportTable(res);
+}
+
+function exportRelatorioExcel() {
+  if (typeof XLSX === 'undefined') { alert('Biblioteca Excel ainda não carregou.'); return; }
+  const result = _reportData ? _reportData.result : getFilteredPdvData().result;
+  const wb = XLSX.utils.book_new();
+  const rowsPdv = result.map(({custo, calc}) => [custo.pdv, custo.tipo === 'RUA' ? 'Rua' : 'Condomínio', custo.stack, calc.washCycles, calc.dryCycles, calc.washCycles + calc.dryCycles, calc.receita, calc.cmvProduto, calc.cmvAgua, calc.cmvEnergia, calc.totalCMV, calc.opexAluguel, calc.opexInternet, calc.opexTecnico, calc.opexMP, calc.opexComissao, calc.totalOPEX, calc.receita - calc.totalCMV, calc.margemBruta / 100, calc.resultado, calc.margemLiq / 100, calc.ciclosBE === Infinity ? 'Impossível' : Math.ceil(calc.ciclosBE), calc.ciclosBE === Infinity ? 'N/A' : Math.round(calc.varCiclosBE), calc.resultado >= 0 ? 'LUCRO' : 'PREJUÍZO']);
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['PDV', 'Tipo', 'Stacks', 'Ciclos Lav.', 'Ciclos Sec.', 'Total Ciclos', 'Receita (R$)', 'CMV Produto (R$)', 'CMV Água (R$)', 'CMV Energia (R$)', 'Total CMV (R$)', 'Aluguel (R$)', 'Internet (R$)', 'Técnico (R$)', 'MP (R$)', 'Comissão (R$)', 'Total OPEX (R$)', 'Margem Bruta (R$)', 'Margem Bruta (%)', 'Resultado Líq. (R$)', 'EBITDA (%)', 'BE - Ciclos Necessários', 'Diferença vs BE', 'Status'], ...rowsPdv]), '📋 Resultado por PDV');
+  XLSX.writeFile(wb, `LAVAI_Relatorio_Financeiro_${Date.now()}.xlsx`);
+}
+
+function exportFinTableExcel() { exportRelatorioExcel(); }
+
+// Clima São Paulo
+let weatherData = null, weatherChart = null, lastWeatherStart = "", lastWeatherEnd = "";
+function getWeatherPeriod() {
+  const format = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  return { start: dtFrom ? format(dtFrom) : format(new Date(new Date().getFullYear(), new Date().getMonth(), 1)), end: dtTo ? format(dtTo) : format(new Date()) };
+}
+async function fetchWeatherData() {
+  try {
+    const {start, end} = getWeatherPeriod(); lastWeatherStart = start; lastWeatherEnd = end;
+    const [resCurr, resHist] = await Promise.all([fetch('https://api.open-meteo.com/v1/forecast?latitude=-23.5505&longitude=-46.6333&current_weather=true&timezone=America/Sao_Paulo'), fetch(`https://api.open-meteo.com/v1/forecast?latitude=-23.5505&longitude=-46.6333&start_date=${start}&end_date=${end}&daily=temperature_2m_max,temperature_2m_min,rain_sum&timezone=America/Sao_Paulo`)]);
+    weatherData = { current: (await resCurr.json()).current_weather, daily: (await resHist.json()).daily };
+    const desc = {0:"Céu Limpo",1:"Limpo",2:"Nublado",3:"Encoberto",51:"Garoa",61:"Chuva Leve",63:"Chuva Moderada",80:"Pancadas",95:"Tempestade"}[weatherData.current.weathercode] || "Instável";
+    document.getElementById('kpi-weather-temp').textContent = `${Math.round(weatherData.current.temperature)}°C`;
+    document.getElementById('kpi-weather-sub').innerHTML = `<span>São Paulo: ${desc}</span>`;
+  } catch (err) {}
+}
+function abrirModalClima() { document.getElementById('weather-modal-overlay').classList.add('open'); setTimeout(renderWeatherChart, 120); }
+function closeWeatherModal(e) { if (!e || e.target === document.getElementById('weather-modal-overlay')) document.getElementById('weather-modal-overlay').classList.remove('open'); }
+function renderWeatherChart() {
+  if (!weatherData || !weatherData.daily) return;
+  if (weatherChart) weatherChart.destroy();
+  weatherChart = new ApexCharts(document.querySelector("#weather-monthly-chart"), { series: [{name: 'Temp Máx', data: weatherData.daily.temperature_2m_max}, {name: 'Chuva (mm)', type: 'column', data: weatherData.daily.rain_sum}], chart: {height: 320, type: 'line', toolbar: {show:false}}, stroke: {width: [3, 0]}, xaxis: {categories: weatherData.daily.time.map(d=>d.substring(5).replace('-','/'))} });
+  weatherChart.render();
+}
+document.addEventListener('DOMContentLoaded', () => { fetchWeatherData(); });
+</script>
+</body>
+</html>
