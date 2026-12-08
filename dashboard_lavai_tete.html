@@ -859,7 +859,7 @@ tbody tr:hover{background:#F7FBFD}
         <div class="kpi-value" id="kpi-machine-cycles-val">0,0</div>
         <div class="kpi-subtext" id="kpi-machine-cycles-sub">
           <i class="fas fa-calculator" style="color:#6366f1"></i>
-          <span>(Lav+Sec) ÷ PDVs ÷ Stacks ÷ 2 ÷ dias</span>
+          <span>(Lavagens + Secagens) ÷ máquinas ÷ dias</span>
         </div>
       </div>
       <div class="kpi-icon"><i class="fas fa-gears"></i></div>
@@ -2302,21 +2302,29 @@ function gerarAlerta(calc, custo) {
   return {cls:'ok', icon:'fa-circle-check', msg:`Operação saudável — margem líquida de ${fmtN(calc.margemLiq,1)}%.`};
 }
 
+// Ciclos por máquina/dia = (lavagens + secagens) ÷ máquinas dos PDVs com venda ÷ dias
+// (cada torre = 1 lavadora + 1 secadora = 2 máquinas; o mesmo número é "pares lav+sec por torre por dia")
+function calcCiclosPorMaquinaDia(rows, dias) {
+  const porPdv = {};
+  rows.forEach(r => {
+    const c = getRowCycles(r);
+    const t = isMaqWash(r) ? 'lav' : isMaqDry(r) ? 'sec' : null; if (!t) return;
+    const nome = getCanonicalPdvName(r);
+    (porPdv[nome] = porPdv[nome] || {lav:0, sec:0})[t] += c;
+  });
+  let lav = 0, sec = 0, torres = 0;
+  Object.entries(porPdv).forEach(([nome, v]) => {
+    const custo = findCustoPDV(nome); lav += v.lav; sec += v.sec; torres += custo ? custo.stack : 1;
+  });
+  const maquinas = torres * 2, d = Math.max(1, dias || 1);
+  return { lav, sec, ciclos: lav + sec, pdvs: Object.keys(porPdv).length, torres, maquinas, dias: d,
+           valor: maquinas > 0 ? (lav + sec) / maquinas / d : 0 };
+}
 function renderMachineCycles() {
-  const filterPdv = document.getElementById('filter-pdv').value, diasPeriodo = getFilteredDaysCount();
-  let totalWash = 0, totalDry = 0; filtered.forEach(r => { const cycles = getRowCycles(r); if (isMaqWash(r)) totalWash += cycles; else if (isMaqDry(r)) totalDry += cycles; });
-  const totalCiclos = totalWash + totalDry;
-  let cicloPorMaq = 0, subText = '';
-  if (filterPdv !== 'all') {
-    const custo = findCustoPDV(filterPdv), stacks = custo ? custo.stack : 1;
-    cicloPorMaq = (totalCiclos / stacks / 2) / diasPeriodo; subText = `PDV: ${stacks} stack(s) · ${diasPeriodo} dias`;
-  } else {
-    const pdvsAtivos = new Set(); filtered.forEach(r => { let maq = (r[C.maquina] || '').trim(); if (maq) pdvsAtivos.add(maq); });
-    let totalStacks = 0; pdvsAtivos.forEach(pdvNome => { const c = findCustoPDV(pdvNome); totalStacks += c ? c.stack : 1; });
-    const numPDVs = pdvsAtivos.size || 1; if (totalStacks === 0) totalStacks = numPDVs;
-    const stackMedio = totalStacks / numPDVs; cicloPorMaq = (totalCiclos / numPDVs / stackMedio / 2) / diasPeriodo; subText = `${numPDVs} PDVs · stack médio ${fmtN(stackMedio,1)} · ${diasPeriodo} dias`;
-  }
-  document.getElementById('kpi-machine-cycles-val').textContent = fmtN(cicloPorMaq, 1); document.getElementById('kpi-machine-cycles-sub').innerHTML = `<i class="fas fa-calculator" style="color:#6366f1"></i><span>${subText}</span>`;
+  const r = calcCiclosPorMaquinaDia(filtered, getFilteredDaysCount());
+  document.getElementById('kpi-machine-cycles-val').textContent = fmtN(r.valor, 1);
+  document.getElementById('kpi-machine-cycles-sub').innerHTML =
+    `<i class="fas fa-calculator" style="color:#6366f1"></i><span>${r.ciclos.toLocaleString('pt-BR')} usos ÷ ${r.maquinas} máquinas (${r.torres} torres) ÷ ${r.dias} dias</span>`;
 }
 
 const _origRenderKPIs = renderKPIs;
@@ -2334,7 +2342,7 @@ function filterOpTab(btn, tipo) {
   buildOpModal(tipo); applyFilter();
 }
 function buildOpModal(tipo) {
-  const lista = tipo === 'TODOS' ? CUSTOS_PDV : CUSTOS_PDV.filter(c => c.tipo === tipo);
+  const lista = (tipo === 'TODOS' ? CUSTOS_PDV : CUSTOS_PDV.filter(c => c.tipo === tipo)).filter(c => !PDVS_ENCERRADOS_MANUAL.has(c.pdv.toLowerCase()));
   document.getElementById('op-pdv-grid').innerHTML = lista.map(c => `<div class="op-pdv-card ${c.tipo.toLowerCase()}" style="cursor:pointer" onclick="selectPdvFromModal('${c.pdv}')"><div class="op-pdv-name">${c.pdv}</div><div class="op-pdv-meta">${c.stack} stack(s) · Aluguel: ${c.aluguel > 0 ? fmtBRL(c.aluguel)+'/mês' : '–'}</div><div class="op-pdv-meta">Comissão: ${c.comissao > 0 ? (c.comissao*100).toFixed(1)+'%' : '–'} · MP: ${c.mp > 0 ? (c.mp*100).toFixed(1)+'%' : '–'}</div><span class="op-pdv-badge ${c.tipo.toLowerCase()}">${c.tipo === 'RUA' ? '🏪 Rua' : '🏢 Condomínio'}</span></div>`).join('');
 }
 function selectPdvFromModal(pdvName) {
@@ -2499,6 +2507,8 @@ function getFilteredPdvData() {
     let dadoKey = pdvMap[custo.pdv] ? custo.pdv : null;
     if (!dadoKey) { const nm = custo.pdv.match(/^(\d+#)/); if (nm) dadoKey = [...pdvNomesComDados].find(k => k.toLowerCase().startsWith(nm[1].toLowerCase())) || null; }
     if (!dadoKey) dadoKey = [...pdvNomesComDados].find(k => k.toLowerCase().includes(custo.pdv.toLowerCase().substring(0, 8)) || custo.pdv.toLowerCase().includes(k.toLowerCase().substring(0, 8))) || null;
+    // PDV encerrado (lista PDVS_ENCERRADOS_MANUAL) só aparece se teve venda no período filtrado
+    if (!dadoKey && PDVS_ENCERRADOS_MANUAL.has(custo.pdv.toLowerCase())) return;
     if (dadoKey) pdvNomesComDados.delete(dadoKey);
     const dados = dadoKey ? pdvMap[dadoKey] : {wash:0, dry:0, receita:0};
     result.push({custo, calc: calcCustoPDV(custo, dados.wash, dados.dry, dados.receita, diasPeriodo), dadosEncontrados: !!dadoKey});
@@ -2525,7 +2535,8 @@ function renderFinanceiro() {
   const resEl = document.getElementById('fin-kpi-resultado'); resEl.textContent = fmtBRL(totResultado); resEl.className = 'fin-kpi-value ' + (totResultado >= 0 ? 'fin-delta-pos' : 'fin-delta-neg');
   document.getElementById('fin-kpi-resultado-sub').innerHTML = totResultado >= 0 ? `<i class="fas fa-check-circle" style="color:#10b981"></i> Lucro consolidado no período` : `<i class="fas fa-exclamation-triangle" style="color:#ef4444"></i> Prejuízo consolidado no período`;
   
-  let totalMaquinasConsolidado = 0; result.forEach(({custo}) => { totalMaquinasConsolidado += custo.stack * 2; });
+  // só PDVs que tiveram uso no período (ex.: PDV encerrado não entra no divisor)
+  let totalMaquinasConsolidado = 0; result.forEach(({custo, calc}) => { if (calc.washCycles + calc.dryCycles > 0) totalMaquinasConsolidado += custo.stack * 2; });
   document.getElementById('fin-kpi-media-ciclos').textContent = fmtN(totalMaquinasConsolidado > 0 ? (totCiclos / totalMaquinasConsolidado) / (diasPeriodo || 1) : 0, 1);
   document.getElementById('fin-kpi-media-ciclos-sub').textContent = `Total: ${totCiclos.toLocaleString('pt-BR')} ciclos no período`;
   const mlEl = document.getElementById('fin-kpi-margem-liq'); mlEl.textContent = fmtN(margemLiq,1) + '%'; mlEl.className = 'fin-kpi-value ' + (margemLiq >= 20 ? 'fin-delta-pos' : margemLiq >= 5 ? 'fin-delta-warn' : 'fin-delta-neg');
