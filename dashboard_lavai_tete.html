@@ -110,7 +110,25 @@ header > *{position:relative;z-index:1}
 .qa-hero-ex button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.9);border-radius:999px;padding:4px 10px;font-size:11.5px;cursor:pointer}
 .qa-hero-ex button:hover{background:rgba(26,175,208,.25);border-color:var(--aqua)}
 .filter-bar{flex-basis:100%;margin-top:4px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1)}
-header{align-items:center;row-gap:16px}
+header{display:grid;grid-template-columns:minmax(290px,360px) 1fr;column-gap:28px;row-gap:16px;align-items:center}
+header > .brand-section{grid-column:1;min-width:0}
+header > .brand-section .brand-info{min-width:0}
+header > .qa-hero{grid-column:2;width:100% !important;margin-left:0 !important;max-width:none}
+header > .filter-bar{grid-column:1/-1}
+.qa-hero .qa-hero-txt{max-width:none}
+.qa-hero-ex{align-items:center}
+.qa-hero-ex .rot{font-size:11.5px;color:rgba(255,255,255,.6);margin-right:2px}
+.qa-hero-ex button i{color:var(--aqua);margin-right:5px;font-size:10.5px}
+@media (max-width:760px){
+  header{grid-template-columns:1fr}
+  header > .brand-section,header > .qa-hero,header > .filter-bar{grid-column:1}
+  .qa-hero-form input{font-size:16px !important}
+  .qa-painel{left:0 !important;right:0 !important;bottom:0 !important;top:auto !important;width:100% !important;max-height:85vh;max-height:85dvh;border-radius:22px 22px 0 0 !important}
+  .qa-form input{font-size:16px}
+  body:has(.qa-painel.aberto) .ticker,body:has(.qa-painel.aberto) .mn-fab{display:none !important}
+  .qa-sugs button{padding:11px 10px}
+  .qa-sugs button small{display:none}
+}
 .qa-mic{flex-shrink:0;width:44px;border:none;border-radius:12px;background:#fff;color:var(--ink);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .qa-form .qa-mic{background:var(--foam);border:1px solid var(--mist)}
 .qa-mic:hover{color:var(--aqua-d)}
@@ -415,6 +433,24 @@ header{align-items:center;row-gap:16px}
 }
 .hm-cell:hover{transform:scale(1.06);outline:1.5px solid var(--ink)}
 .hm-legend{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--slate)}
+.hm-ctrl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hm-pdv{display:flex;align-items:center;gap:7px;border:1px solid var(--mist);border-radius:10px;padding:0 4px 0 10px;background:#fff}
+.hm-pdv i{color:var(--aqua-d);font-size:12px}
+.hm-pdv select{border:none;background:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);padding:7px 4px;outline:none;max-width:240px}
+.hm-periodos{min-width:640px !important;border-spacing:6px;table-layout:fixed}
+.hm-periodos col.c-dia{width:92px}.hm-periodos col.c-tot{width:16%}
+.hm-periodos thead th{font-size:12px;color:var(--ink);font-weight:700;text-align:center;padding:4px}
+.hm-periodos thead th i{color:var(--aqua-d);font-size:11px;margin-right:3px}
+.hm-periodos thead th small{display:block;font-weight:500;color:var(--slate);font-size:10.5px}
+.hm-periodos .hm-dow-col{width:84px !important;font-size:12.5px}
+.hm-cel-p{height:auto !important;min-height:52px;padding:7px 4px;display:flex !important;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:10px !important;line-height:1.15 !important}
+.hm-cel-p b{font-family:var(--font-heading);font-size:15px}
+.hm-cel-p span{font-size:11px;opacity:.85}
+.hm-periodos td.hm-tot,.hm-periodos th.hm-tot{text-align:center;background:var(--foam);border-radius:10px;padding:6px 8px}
+.hm-periodos td.hm-tot b{display:block;font-family:var(--font-heading);font-size:14px;color:var(--ink)}
+.hm-periodos td.hm-tot span{font-size:11px;color:var(--slate)}
+.hm-periodos tfoot th,.hm-periodos tfoot td{padding-top:6px}
+.hm-nota{font-size:11.5px;color:var(--slate);margin-top:8px}
 .hm-legend-swatch{width:14px;height:14px;border-radius:4px;display:inline-block}
 
 /* ── Ranking Turbinado de PDVs ──────────────────── */
@@ -503,6 +539,8 @@ tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
   transform:translateY(16px);transition:transform .22s;
 }
 .op-modal-overlay.open .op-modal{transform:translateY(0)}
+.clima-diag{background:#F2FAFC;border:1px solid #CBEBF3;border-left:4px solid var(--aqua);border-radius:12px;padding:11px 14px;font-size:13px;line-height:1.55;color:var(--text);margin-bottom:12px}
+.clima-diag b{color:var(--ink)}
 .op-modal{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
 body:has(.op-modal-overlay.open) .ticker,body:has(.rel-overlay[style*="block"]) .ticker{display:none}
 @media (max-width:640px){
@@ -527,6 +565,10 @@ body:has(.op-modal-overlay.open) .ticker,body:has(.rel-overlay[style*="block"]) 
   .rel-ferr-ctrl > *{flex:1 1 140px}
   .rel-tabela-wrap{max-height:none}
   .heatmap-table{min-width:980px}
+  .hm-periodos{min-width:540px !important;border-spacing:4px}
+  .hm-periodos col.c-dia{width:70px}
+  .hm-cel-p b{font-size:14px}
+  .hm-pdv select{max-width:180px}
   .ticker{height:36px;font-size:12px}.tk{line-height:36px;padding:0 14px}.ticker-marca{padding:0 10px}
   body{padding-bottom:40px}
 }
@@ -962,7 +1004,7 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
         <h1>Dashboard LAVAÍ</h1>
         <p style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">Todas as Unidades • Dashboard Consolidado <span id="last-update" style="opacity:0.9;font-size:11px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);padding:2px 8px;border-radius:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px"><i class="fas fa-clock" style="font-size:10px"></i> Atualizando...</span></p>
         <div class="header-context-badges">
-          <span class="ctx-pill clickable" id="kpi-weather-card" onclick="abrirModalClima()" title="Clique para ver gráfico de temperatura e chuva">
+          <span class="ctx-pill clickable" id="kpi-weather-card" onclick="abrirModalClima()" title="Clique para ver frio e chuva × giro no período filtrado">
             <span id="kpi-weather-icon-box" style="display:inline-flex"><i class="fas fa-cloud-sun"></i></span>
             <span id="kpi-weather-sub"><span>São Paulo: carregando...</span></span>
             <strong id="kpi-weather-temp" style="color:var(--aqua);margin-left:2px">--°C</strong>
@@ -984,6 +1026,14 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
         <button type="button" class="qa-mic" data-alvo="qa-hero-input" onclick="ouvirPergunta(this)" aria-label="Perguntar falando" title="Perguntar falando" hidden><i class="fas fa-microphone"></i></button>
         <button type="submit" aria-label="Perguntar"><i class="fas fa-paper-plane"></i><span class="txt"> Perguntar</span></button>
       </form>
+      <div class="qa-hero-ex" aria-label="Atalhos de perguntas">
+        <span class="rot">Atalhos:</span>
+        <button type="button" onclick="perguntarDoTopo('Quantas fichas vendemos este mês?')"><i class="fas fa-coins"></i>Fichas este mês</button>
+        <button type="button" onclick="perguntarDoTopo('Onde tem mais secagens do que lavagens?')"><i class="fas fa-scale-unbalanced"></i>Mais secagem que lavagem</button>
+        <button type="button" onclick="perguntarDoTopo('Quais PDVs estão no prejuízo?')"><i class="fas fa-triangle-exclamation"></i>PDVs no prejuízo</button>
+        <button type="button" onclick="perguntarDoTopo('Quais PDVs estão sem venda há mais de 24h?')"><i class="fas fa-plug-circle-xmark"></i>Sem venda &gt;24h</button>
+        <button type="button" onclick="perguntarDoTopo('Qual PDV tem o menor giro?')"><i class="fas fa-gauge"></i>Menor giro</button>
+      </div>
     </div>
 
     <div class="filter-bar">
@@ -1093,9 +1143,10 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
         <button class="op-modal-close" onclick="closeWeatherModal()">✕</button>
       </div>
       <div class="op-modal-body" style="padding-bottom:15px;">
+        <div class="clima-diag" id="weather-diagnostico"></div>
         <div class="drill-resumo" id="weather-resumo" style="margin:0 0 10px"></div>
         <div id="weather-monthly-chart" style="width:100%;min-height:340px;"></div>
-        <div class="drill-rodape">Ciclos do período e filtros selecionados no painel. Giro = ciclos do dia ÷ máquinas dos PDVs com movimento no período. "Com chuva" = dia com 1 mm ou mais; hoje fica de fora das médias por ser um dia incompleto.</div>
+        <div class="drill-rodape" id="weather-nota"></div>
       </div>
     </div>
   </div>
@@ -1367,7 +1418,9 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
     <div style="margin-bottom:16px">
       <div class="card-panel">
         <div class="card-header">
-          <h2><i class="fas fa-fire"></i> Mapa de Calor de Ocupação (Dia da Semana × Hora)</h2>
+          <h2><i class="fas fa-fire"></i> Mapa de Calor de Ocupação (Dia da Semana × Período)</h2>
+          <div class="hm-ctrl">
+          <label class="hm-pdv"><i class="fas fa-store"></i><select id="heatmap-pdv-select" onchange="hmTrocarPdv(this.value)" aria-label="Filtrar mapa por PDV"><option value="all">Todos os PDVs</option></select></label>
           <div class="hm-legend">
             <span>Menos uso</span>
             <span class="hm-legend-swatch" style="background:#F2F7FA;border:1px solid #DCE6EE"></span>
@@ -1376,6 +1429,7 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
             <span class="hm-legend-swatch" style="background:#1AAFD0"></span>
             <span class="hm-legend-swatch" style="background:#0E2A47"></span>
             <span>Pico</span>
+          </div>
           </div>
         </div>
         <div class="heatmap-wrapper" id="heatmap-container"></div>
@@ -2809,50 +2863,61 @@ function renderInsights(){
   document.getElementById('strip-best-day').textContent = bDate ? `${String(bDate.getDate()).padStart(2,'0')}/${String(bDate.getMonth()+1).padStart(2,'0')} (${fmtBRL(busiest[1].total)})` : '--';
 }
 
+const HM_PERIODOS = [
+  { rot: 'Madrugada', faixa: '00h–05h', de: 0, ate: 5, ic: 'fa-moon' },
+  { rot: 'Manhã', faixa: '06h–11h', de: 6, ate: 11, ic: 'fa-sun' },
+  { rot: 'Tarde', faixa: '12h–17h', de: 12, ate: 17, ic: 'fa-cloud-sun' },
+  { rot: 'Noite', faixa: '18h–23h', de: 18, ate: 23, ic: 'fa-star-and-crescent' }
+];
+function _hmSincronizarSeletor() {
+  const sel = document.getElementById('heatmap-pdv-select'), top = document.getElementById('filter-pdv');
+  if (!sel || !top) return;
+  const opts = [...top.options].map(o => `<option value="${o.value.replace(/"/g, '&quot;')}">${o.value === 'all' ? 'Todos os PDVs' : o.textContent}</option>`).join('');
+  if (sel.dataset.assinatura !== opts) { sel.innerHTML = opts; sel.dataset.assinatura = opts; }
+  sel.value = top.value;
+}
+function hmTrocarPdv(v) {
+  const top = document.getElementById('filter-pdv'); if (!top) return;
+  if (![...top.options].some(o => o.value === v)) { const o = document.createElement('option'); o.value = o.textContent = v; top.appendChild(o); }
+  top.value = v; applyFilter();
+}
 function renderHeatmap() {
   const container = document.getElementById('heatmap-container');
   if (!container) return;
-
+  _hmSincronizarSeletor();
   const dowOrder = [1, 2, 3, 4, 5, 6, 0];
-  const dowNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-  const hours = Array.from({length: 19}, (_, i) => i + 5);
-
-  const matrix = Array.from({length: 7}, () => Array(24).fill(0));
-  let maxVal = 0;
+  const dowNames = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  const m = Array.from({ length: 7 }, () => Array(4).fill(0)), datas = Array.from({ length: 7 }, () => new Set());
   filtered.forEach(r => {
-    const dt = parseDate(r[C.data]);
-    if (!dt) return;
-    const hp = (r[C.hora] || '').split(':');
-    const hr = parseInt(hp[0], 10);
-    if (!isNaN(hr) && hr >= 0 && hr < 24) {
-      const c = getRowCycles(r);
-      matrix[dt.getDay()][hr] += c;
-      if (matrix[dt.getDay()][hr] > maxVal) maxVal = matrix[dt.getDay()][hr];
-    }
+    const dt = parseDate(r[C.data]); if (!dt) return;
+    const hr = parseInt((r[C.hora] || '').split(':')[0], 10); if (isNaN(hr) || hr < 0 || hr > 23) return;
+    const p = HM_PERIODOS.findIndex(x => hr >= x.de && hr <= x.ate);
+    m[dt.getDay()][p] += getRowCycles(r); datas[dt.getDay()].add(r[C.data]);
   });
-
-  const getCellStyle = (val) => {
-    if (val === 0 || maxVal === 0) return 'background:#F2F7FA;color:#94A3B8;';
-    const ratio = val / maxVal;
-    if (ratio < 0.25) return 'background:#CBEBF3;color:#0E2A47;';
-    if (ratio < 0.50) return 'background:#63CCE3;color:#0E2A47;';
-    if (ratio < 0.78) return 'background:#1AAFD0;color:#fff;';
+  let maxVal = 0; m.forEach(l => l.forEach(v => { if (v > maxVal) maxVal = v; }));
+  const totCol = HM_PERIODOS.map((_, p) => m.reduce((s, l) => s + l[p], 0)), totGeral = totCol.reduce((a, b) => a + b, 0);
+  const estilo = v => {
+    if (!v || !maxVal) return 'background:#F2F7FA;color:#94A3B8;';
+    const r = v / maxVal;
+    if (r < 0.25) return 'background:#CBEBF3;color:#0E2A47;';
+    if (r < 0.50) return 'background:#63CCE3;color:#0E2A47;';
+    if (r < 0.78) return 'background:#1AAFD0;color:#fff;';
     return 'background:#0E2A47;color:#fff;';
   };
-
-  let html = `<table class="heatmap-table"><thead><tr><th class="hm-dow-col">Dia</th>`;
-  hours.forEach(h => { html += `<th>${String(h).padStart(2,'0')}h</th>`; });
-  html += `</tr></thead><tbody>`;
-
-  dowOrder.forEach(dIdx => {
-    html += `<tr><th class="hm-dow-col">${dowNames[dIdx]}</th>`;
-    hours.forEach(h => {
-      const v = matrix[dIdx][h];
-      html += `<td><div class="hm-cell" style="${getCellStyle(v)};line-height:28px" title="${dowNames[dIdx]} ${String(h).padStart(2,'0')}h: ${v} ciclos">${v > 0 ? v : ''}</div></td>`;
-    });
-    html += `</tr>`;
+  const pdvSel = document.getElementById('filter-pdv').value;
+  let html = `<table class="heatmap-table hm-periodos"><colgroup><col class="c-dia"><col><col><col><col><col class="c-tot"></colgroup><thead><tr><th class="hm-dow-col">Dia</th>` +
+    HM_PERIODOS.map(p => `<th><i class="fas ${p.ic}"></i> ${p.rot}<small>${p.faixa}</small></th>`).join('') +
+    `<th class="hm-tot">Total<small>média/dia</small></th></tr></thead><tbody>`;
+  dowOrder.forEach(d => {
+    const tot = m[d].reduce((a, b) => a + b, 0), nDias = datas[d].size, media = nDias ? tot / nDias : 0;
+    html += `<tr><th class="hm-dow-col">${dowNames[d]}</th>` + m[d].map((v, p) => {
+      const pc = tot ? v / tot * 100 : 0;
+      return `<td><div class="hm-cell hm-cel-p" style="${estilo(v)}" title="${dowNames[d]} · ${HM_PERIODOS[p].rot} (${HM_PERIODOS[p].faixa}): ${v} ciclos, ${fmtN(pc, 1)}% do dia"><b>${v ? v.toLocaleString('pt-BR') : '—'}</b>${v ? `<span>${fmtN(pc, 0)}%</span>` : ''}</div></td>`;
+    }).join('') + `<td class="hm-tot"><b>${tot.toLocaleString('pt-BR')}</b><span>${nDias ? fmtN(media, 1) + ' por dia' : '—'}</span></td></tr>`;
   });
-  html += `</tbody></table>`;
+  html += `</tbody><tfoot><tr><th class="hm-dow-col">Total</th>` + totCol.map(v => `<td class="hm-tot"><b>${v.toLocaleString('pt-BR')}</b><span>${totGeral ? fmtN(v / totGeral * 100, 0) + '%' : '—'}</span></td>`).join('') +
+    `<td class="hm-tot"><b>${totGeral.toLocaleString('pt-BR')}</b><span>ciclos</span></td></tr></tfoot></table>` +
+    `<div class="hm-nota">${pdvSel === 'all' ? 'Todos os PDVs' : pdvSel} · cada célula mostra os ciclos do período do dia e quanto ele representa daquele dia da semana. "Média/dia" divide o total pelos dias com movimento.</div>`;
   container.innerHTML = html;
 }
 
@@ -4105,8 +4170,9 @@ function mostrarSugestoes() {
   if (!lista.length) { esconderSugestoes(); return; }
   box.innerHTML = `<div class="cab">${q ? 'Sugestões parecidas — ou aperte Enter para perguntar' : 'Perguntas que o painel responde'}</div>` +
     lista.map(([ic, t, c], i) => `<button type="button" role="option" data-i="${i}" onmousedown="event.preventDefault()" onclick="escolherSugestao(this.dataset.t)" data-t="${t.replace(/"/g, '&quot;')}"><i class="fas ${ic}"></i>${t}<small>${c}</small></button>`).join('');
-  const r = inp.getBoundingClientRect(), largura = Math.max(r.width + 120, 380);
-  box.style.top = (r.bottom + 6) + 'px'; box.style.left = Math.max(8, Math.min(r.left, window.innerWidth - largura - 12)) + 'px'; box.style.width = largura + 'px';
+  const r = inp.getBoundingClientRect(), cel = window.innerWidth <= 760, largura = cel ? window.innerWidth - 16 : Math.max(r.width + 120, 380);
+  box.style.top = (r.bottom + 6) + 'px'; box.style.left = (cel ? 8 : Math.max(8, Math.min(r.left, window.innerWidth - largura - 12))) + 'px'; box.style.width = largura + 'px';
+  box.style.maxHeight = Math.max(180, window.innerHeight - r.bottom - 20) + 'px';
   box.classList.add('aberto'); inp.setAttribute('aria-expanded', 'true');
 }
 function esconderSugestoes() { const b = document.getElementById('qa-sugestoes'); if (b) b.classList.remove('aberto'); const i = document.getElementById('qa-hero-input'); if (i) i.setAttribute('aria-expanded', 'false'); }
@@ -4121,7 +4187,7 @@ function navegarSugestoes(e) {
   else if (e.key === 'Escape') esconderSugestoes();
 }
 window.addEventListener('scroll', () => { if (document.getElementById('qa-sugestoes')?.classList.contains('aberto')) mostrarSugestoes(); }, { passive: true });
-window.addEventListener('resize', esconderSugestoes);
+let _qaLarg = window.innerWidth; window.addEventListener('resize', () => { if (window.innerWidth !== _qaLarg) { _qaLarg = window.innerWidth; esconderSugestoes(); } });
 // ── Perguntar falando (microfone) ── usa o reconhecimento de voz do próprio navegador
 const _QA_VOZ = window.SpeechRecognition || window.webkitSpeechRecognition;
 let _qaRec = null;
@@ -4560,11 +4626,11 @@ let weatherData = null, weatherChart = null, lastWeatherStart = "", lastWeatherE
 async function fetchWeatherData() {
   try {
     const {start, end} = getWeatherPeriod(); lastWeatherStart = start; lastWeatherEnd = end;
-    const [resCurr, resHist] = await Promise.all([
+    const [resCurr, daily] = await Promise.all([
       fetch('https://api.open-meteo.com/v1/forecast?latitude=-23.5505&longitude=-46.6333&current_weather=true&timezone=America/Sao_Paulo'),
-      fetch(`https://api.open-meteo.com/v1/forecast?latitude=-23.5505&longitude=-46.6333&start_date=${start}&end_date=${end}&daily=temperature_2m_max,temperature_2m_min,rain_sum&timezone=America/Sao_Paulo`)
+      _buscarClimaDiario(start, end).catch(() => null)
     ]);
-    weatherData = { current: (await resCurr.json()).current_weather, daily: (await resHist.json()).daily };
+    weatherData = { current: (await resCurr.json()).current_weather, daily };
     const desc = {0:"Céu Limpo",1:"Limpo",2:"Nublado",3:"Encoberto",51:"Garoa",61:"Chuva Leve",63:"Chuva Moderada",80:"Pancadas",95:"Tempestade"}[weatherData.current.weathercode] || "Instável";
     document.getElementById('kpi-weather-temp').textContent = `${Math.round(weatherData.current.temperature)}°C`;
     document.getElementById('kpi-weather-sub').innerHTML = `<span>São Paulo: ${desc}</span>`;
@@ -4572,76 +4638,130 @@ async function fetchWeatherData() {
   } catch (err) {}
 }
 function closeWeatherModal(e) { if (!e || e.target === document.getElementById('weather-modal-overlay')) document.getElementById('weather-modal-overlay').classList.remove('open'); }
+// ══════════════════════════════════════════════════════
+// CLIMA × GIRO — segue o filtro de datas do painel (De/Até, Ano/Mês, 7d/15d, Este mês, Mês anterior, Ver Tudo)
+// histórico em archive-api.open-meteo.com (até ~6 dias atrás) + previsão/recente em api.open-meteo.com
+// ══════════════════════════════════════════════════════
+let _primeiraDataDados = null;
+function _primeiraData() {
+  if (_primeiraDataDados && _primeiraDataDados._n === allRows.length) return _primeiraDataDados;
+  let min = null; allRows.forEach(r => { const d = parseDate(r[C.data]); if (d && (!min || d < min)) min = d; });
+  _primeiraDataDados = min || new Date(); _primeiraDataDados._n = allRows.length; return _primeiraDataDados;
+}
+function _isoData(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function getWeatherPeriod() {
-  const f = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const hoje = new Date(), fy = document.getElementById('filter-year').value, fm = document.getElementById('filter-month').value;
   let ini, fim;
-  if (dtFrom || dtTo) { ini = dtFrom || new Date(hoje.getFullYear(), hoje.getMonth(), 1); fim = dtTo || hoje; }
-  else if (fy !== 'all' && fm !== 'all') { ini = new Date(+fy, +fm - 1, 1); fim = new Date(+fy, +fm, 0); }
-  else if (fy !== 'all') { ini = new Date(+fy, 0, 1); fim = new Date(+fy, 11, 31); }
-  else { ini = new Date(hoje.getFullYear(), hoje.getMonth(), 1); fim = hoje; }
+  if (dtFrom || dtTo) { ini = dtFrom || _primeiraData(); fim = dtTo || hoje; }                       // De/Até, Hoje, Ontem, 7d, 15d
+  else if (fy !== 'all' && fm !== 'all') { ini = new Date(+fy, +fm - 1, 1); fim = new Date(+fy, +fm, 0); } // Este mês, Mês anterior, Ano+Mês
+  else if (fy !== 'all') { ini = new Date(+fy, 0, 1); fim = new Date(+fy, 11, 31); }                  // só o ano
+  else if (fm !== 'all') { ini = new Date(hoje.getFullYear(), +fm - 1, 1); fim = new Date(hoje.getFullYear(), +fm, 0); }
+  else { ini = _primeiraData(); fim = hoje; }                                                          // Ver Tudo
   if (fim > hoje) fim = hoje;
-  if ((fim - ini) / 86400000 > 400) ini = new Date(fim.getFullYear(), fim.getMonth() - 12, 1);
-  return { start: f(ini), end: f(fim) };
+  if (ini > fim) ini = new Date(fim);
+  const limite = new Date(fim); limite.setFullYear(limite.getFullYear() - 3); if (ini < limite) ini = limite; // no máximo 3 anos
+  return { start: _isoData(ini), end: _isoData(fim) };
 }
 async function _buscarClimaDiario(start, end) {
-  const antigo = (Date.now() - new Date(start + 'T12:00:00').getTime()) / 86400000 > 80;
-  const base = antigo ? 'https://archive-api.open-meteo.com/v1/archive' : 'https://api.open-meteo.com/v1/forecast';
-  const r = await fetch(`${base}?latitude=-23.5505&longitude=-46.6333&start_date=${start}&end_date=${end}&daily=temperature_2m_max,temperature_2m_min,rain_sum&timezone=America/Sao_Paulo`);
-  return (await r.json()).daily;
+  const P = 'latitude=-23.5505&longitude=-46.6333&daily=temperature_2m_max,temperature_2m_min,rain_sum&timezone=America/Sao_Paulo';
+  const corte = new Date(); corte.setDate(corte.getDate() - 6); const corteIso = _isoData(corte);
+  const pedacos = [];
+  if (start <= corteIso) { const fimA = end < corteIso ? end : corteIso;
+    pedacos.push(fetch(`https://archive-api.open-meteo.com/v1/archive?${P}&start_date=${start}&end_date=${fimA}`).then(r => r.json())); }
+  if (end > corteIso) { const d = new Date(corte); d.setDate(d.getDate() + 1); const iniF = start > _isoData(d) ? start : _isoData(d);
+    pedacos.push(fetch(`https://api.open-meteo.com/v1/forecast?${P}&start_date=${iniF}&end_date=${end}`).then(r => r.json())); }
+  const res = await Promise.all(pedacos);
+  const out = { time: [], temperature_2m_max: [], temperature_2m_min: [], rain_sum: [] };
+  res.forEach(j => { const d = j && j.daily; if (!d || !d.time) return;
+    d.time.forEach((t, i) => { if (out.time.includes(t)) return; out.time.push(t); out.temperature_2m_max.push(d.temperature_2m_max[i]); out.temperature_2m_min.push(d.temperature_2m_min[i]); out.rain_sum.push(d.rain_sum[i]); }); });
+  if (!out.time.length) throw new Error('clima indisponível');
+  return out;
 }
 async function abrirModalClima() {
   document.getElementById('weather-modal-overlay').classList.add('open');
   const { start, end } = getWeatherPeriod();
-  if (weatherData && (start !== lastWeatherStart || end !== lastWeatherEnd)) {
-    document.getElementById('weather-resumo').innerHTML = '<div class="drill-chip"><strong>…</strong>Carregando o clima do período</div>';
-    try { weatherData.daily = await _buscarClimaDiario(start, end); lastWeatherStart = start; lastWeatherEnd = end; } catch (e) {}
+  if (!weatherData) weatherData = {};
+  if (!weatherData.daily || start !== lastWeatherStart || end !== lastWeatherEnd) {
+    document.getElementById('weather-diagnostico').textContent = 'Buscando o clima do período…';
+    document.getElementById('weather-resumo').innerHTML = '';
+    try { weatherData.daily = await _buscarClimaDiario(start, end); lastWeatherStart = start; lastWeatherEnd = end; }
+    catch (e) { weatherData.daily = null; }
   }
   setTimeout(renderWeatherChart, 120);
 }
 function renderWeatherChart() {
-  const resumo = document.getElementById('weather-resumo');
-  if (!weatherData || !weatherData.daily || !weatherData.daily.time) { if (resumo) resumo.innerHTML = '<div class="drill-chip"><strong>—</strong>Clima indisponível no momento</div>'; return; }
-  const D = weatherData.daily, pad = n => String(n).padStart(2, '0');
-  const ciclosDia = {};
-  filtered.forEach(r => { const d = parseDate(r[C.data]); if (!d) return; const k = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; ciclosDia[k] = (ciclosDia[k] || 0) + getRowCycles(r); });
-  const maqRede = Math.max(1, calcCiclosPorMaquinaDia(filtered, getFilteredDaysCount()).maquinas);
-  const ciclos = D.time.map(t => ciclosDia[t] || 0), giro = ciclos.map(c => Math.round(c / maqRede * 100) / 100), chuva = D.rain_sum.map(v => v == null ? 0 : v), tmax = D.temperature_2m_max.map(v => v == null ? null : Math.round(v * 10) / 10);
-  const hojeK = (() => { const n = new Date(); return `${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`; })();
-  const fechados = D.time.map((t, i) => ({ t, c: ciclos[i], g: giro[i], r: chuva[i], tx: tmax[i] })).filter(x => x.t !== hojeK);
-  const giroMed = fechados.length ? fechados.reduce((s, x) => s + x.g, 0) / fechados.length : 0;
-  const med = a => a.length ? a.reduce((s, x) => s + x.c, 0) / a.length : 0;
-  const comChuva = fechados.filter(x => x.r >= 1), semChuva = fechados.filter(x => x.r < 1);
-  const mC = med(comChuva), mS = med(semChuva), dif = mS > 0 ? (mC / mS - 1) * 100 : 0;
-  const totC = ciclos.reduce((s, v) => s + v, 0), maisChuva = fechados.reduce((a, x) => (!a || x.r > a.r) ? x : a, null);
-  const fmtD = t => `${t.slice(8, 10)}/${t.slice(5, 7)}`;
+  const resumo = document.getElementById('weather-resumo'), diag = document.getElementById('weather-diagnostico');
+  const D = weatherData && weatherData.daily;
+  if (!D || !D.time || !D.time.length) { diag.textContent = 'Não foi possível buscar o clima agora. Tente de novo em instantes.'; resumo.innerHTML = ''; if (weatherChart) { weatherChart.destroy(); weatherChart = null; } return; }
+  const pad = n => String(n).padStart(2, '0'), fmtD = t => `${t.slice(8, 10)}/${t.slice(5, 7)}`, fmtDA = t => `${t.slice(8, 10)}/${t.slice(5, 7)}/${t.slice(2, 4)}`;
   const nd = n => `${n} dia${n === 1 ? '' : 's'}`;
+  const maqRede = Math.max(1, calcCiclosPorMaquinaDia(filtered, getFilteredDaysCount()).maquinas);
+  const ciclosDia = {};
+  filtered.forEach(r => { const d = parseDate(r[C.data]); if (!d) return; const k = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; ciclosDia[k] = (ciclosDia[k] || 0) + getRowCycles(r); });
+  const hojeK = _isoData(new Date());
+  const dias = D.time.map((t, i) => ({ t, g: Math.round((ciclosDia[t] || 0) / maqRede * 100) / 100, r: D.rain_sum[i] == null ? 0 : D.rain_sum[i],
+    tmin: D.temperature_2m_min[i], tmax: D.temperature_2m_max[i], temDado: (ciclosDia[t] || 0) > 0 }));
+  // médias: só dias fechados e com movimento
+  const base = dias.filter(x => x.t !== hojeK && x.temDado);
+  const FRIO = 17, CHUVA = 1;
+  const med = a => a.length ? a.reduce((s, x) => s + x.g, 0) / a.length : null;
+  const frios = base.filter(x => x.tmin != null && x.tmin < FRIO), chuvosos = base.filter(x => x.r >= CHUVA);
+  let ref = base.filter(x => x.r < CHUVA && x.tmin != null && x.tmin >= FRIO), refRot = 'dias secos e amenos';
+  if (!ref.length) { ref = base.filter(x => x.r < CHUVA); refRot = 'dias secos'; }
+  const gTot = med(base), gFrio = med(frios), gChuva = med(chuvosos), gRef = med(ref);
+  const dif = (a, b) => (a == null || !b) ? null : (a / b - 1) * 100;
+  const dFrio = dif(gFrio, gRef), dChuva = dif(gChuva, gRef);
+  const maisFrio = base.filter(x => x.tmin != null).reduce((a, x) => (!a || x.tmin < a.tmin) ? x : a, null);
+  const maisChuva = base.reduce((a, x) => (!a || x.r > a.r) ? x : a, null);
+  const cor = v => v == null ? 'var(--slate)' : v >= 0 ? '#0B8A66' : 'var(--coral)';
+  const pct = v => v == null ? '—' : `${v >= 0 ? '+' : ''}${fmtN(v, 0)}%`;
   const ch = (v, l) => `<div class="drill-chip"><strong>${v}</strong>${l}</div>`;
-  resumo.innerHTML = ch(fmtN(med(fechados), 0), `ciclos por dia em média (${nd(fechados.length)})`) +
-    ch(`<span style="color:${giroMed >= 2.5 ? '#0B8A66' : 'var(--ink)'}">${fmtN(giroMed, 1)}</span>`, `giro médio por dia (ciclos/máq · ${maqRede} máquinas)`) +
-    ch(fmtN(mS, 0), `ciclos/dia sem chuva (${nd(semChuva.length)})`) +
-    ch(comChuva.length ? fmtN(mC, 0) : '—', `ciclos/dia com chuva (${nd(comChuva.length)})`) +
-    (comChuva.length && semChuva.length ? ch(`<span style="color:${dif >= 0 ? '#0B8A66' : 'var(--coral)'}">${dif >= 0 ? '+' : ''}${fmtN(dif, 0)}%</span>`, 'efeito da chuva no movimento') : '') +
-    (maisChuva && maisChuva.r > 0 ? ch(`${fmtN(maisChuva.r, 0)} mm`, `dia mais chuvoso: ${fmtD(maisChuva.t)} (${maisChuva.c} ciclos)`) : '');
-  document.getElementById('weather-modal-title').innerHTML = `<i class="fas fa-cloud-sun-rain" style="color:var(--aqua)"></i> Clima × ciclos — ${fmtD(D.time[0])} a ${fmtD(D.time[D.time.length - 1])}`;
-  if (weatherChart) weatherChart.destroy();
+  // diagnóstico automático
+  const frase = [];
+  if (gTot != null) frase.push(`Giro médio de <b>${fmtN(gTot, 2)}</b> ciclos por máquina por dia (meta 2,5).`);
+  if (dFrio != null && frios.length) frase.push(`Nos ${nd(frios.length)} frios (mín. abaixo de ${FRIO}°C) o giro foi <b style="color:${cor(dFrio)}">${pct(dFrio)}</b> em relação aos ${refRot}.`);
+  else frase.push(`Nenhum dia frio (mín. abaixo de ${FRIO}°C) no período.`);
+  if (dChuva != null && chuvosos.length) frase.push(`Com chuva (${nd(chuvosos.length)}), o giro ficou <b style="color:${cor(dChuva)}">${pct(dChuva)}</b>.`);
+  else frase.push('Nenhum dia com chuva no período.');
+  if (!base.length) frase.splice(0, frase.length, 'Sem movimento registrado no período para comparar com o clima.');
+  diag.innerHTML = frase.join(' ');
+  resumo.innerHTML =
+    ch(gTot == null ? '—' : fmtN(gTot, 2), `giro médio por dia (${maqRede} máquinas)`) +
+    ch(gFrio == null ? '—' : `${fmtN(gFrio, 2)} <span style="font-size:12px;color:${cor(dFrio)}">${pct(dFrio)}</span>`, `giro em dias frios (${nd(frios.length)})`) +
+    ch(gChuva == null ? '—' : `${fmtN(gChuva, 2)} <span style="font-size:12px;color:${cor(dChuva)}">${pct(dChuva)}</span>`, `giro em dias com chuva (${nd(chuvosos.length)})`) +
+    ch(gRef == null ? '—' : fmtN(gRef, 2), `giro em ${refRot} (${nd(ref.length)})`) +
+    (maisFrio ? ch(`${fmtN(maisFrio.tmin, 1)}°C`, `dia mais frio: ${fmtD(maisFrio.t)} (giro ${fmtN(maisFrio.g, 2)})`) : '') +
+    (maisChuva && maisChuva.r > 0 ? ch(`${fmtN(maisChuva.r, 0)} mm`, `dia mais chuvoso: ${fmtD(maisChuva.t)} (giro ${fmtN(maisChuva.g, 2)})`) : '');
+  document.getElementById('weather-modal-title').innerHTML = `<i class="fas fa-cloud-sun-rain" style="color:var(--aqua)"></i> Frio e chuva × giro — ${fmtDA(D.time[0])} a ${fmtDA(D.time[D.time.length - 1])}`;
+  // períodos longos: agrupa por semana para o gráfico ficar legível
+  let serie = dias, rotX = dias.map(x => fmtD(x.t)), agrupado = '';
+  if (dias.length > 120) {
+    const sem = {}; dias.forEach(x => { const d = new Date(x.t + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const k = _isoData(d);
+      const o = sem[k] || (sem[k] = { t: k, g: 0, n: 0, r: 0, tmin: 0, tmax: 0, nt: 0 }); o.g += x.g; o.n++; o.r += x.r; if (x.tmin != null) { o.tmin += x.tmin; o.tmax += x.tmax; o.nt++; } });
+    serie = Object.values(sem).sort((a, b) => a.t < b.t ? -1 : 1).map(o => ({ t: o.t, g: Math.round(o.g / o.n * 100) / 100, r: Math.round(o.r * 10) / 10, tmin: o.nt ? Math.round(o.tmin / o.nt * 10) / 10 : null, tmax: o.nt ? Math.round(o.tmax / o.nt * 10) / 10 : null }));
+    rotX = serie.map(x => fmtDA(x.t)); agrupado = 'Período longo: cada ponto é a média de uma semana (chuva somada na semana). ';
+  }
+  document.getElementById('weather-nota').textContent = `${agrupado}Giro = ciclos do dia ÷ máquinas dos PDVs com movimento no período. Dia frio = mínima abaixo de ${FRIO}°C; com chuva = 1 mm ou mais. Hoje fica fora das médias por estar incompleto.`;
+  const temps = serie.flatMap(x => [x.tmin, x.tmax]).filter(v => v != null), tMin = Math.floor(Math.min(...temps, 30) - 2), tMax = Math.ceil(Math.max(...temps, 0) + 2);
   const cel = window.innerWidth < 640;
+  if (weatherChart) weatherChart.destroy();
   weatherChart = new ApexCharts(document.querySelector('#weather-monthly-chart'), {
-    series: [{ name: 'Ciclos', type: 'column', data: ciclos }, { name: 'Chuva (mm)', type: 'area', data: chuva }, { name: 'Temp. máx. (°C)', type: 'line', data: tmax }, { name: 'Giro (ciclos/máq)', type: 'line', data: giro }],
-    chart: { height: cel ? 300 : 340, type: 'line', toolbar: { show: false }, fontFamily: 'Figtree, sans-serif', background: 'transparent', parentHeightOffset: 0 },
-    colors: ['#0E2A47', '#1AAFD0', '#E9A23B', '#14A67E'], stroke: { width: [0, 2, 2, 3], curve: 'straight', dashArray: [0, 0, 4, 0] }, markers: { size: [0, 0, 0, 4], strokeWidth: 0 },
-    fill: { opacity: [0.9, 0.18, 1, 1] }, plotOptions: { bar: { columnWidth: '60%', borderRadius: 3 } },
+    series: [{ name: 'Giro (ciclos/máq/dia)', type: 'column', data: serie.map(x => x.g) }, { name: 'Chuva (mm)', type: 'area', data: serie.map(x => x.r) },
+             { name: 'Frio · mín. (°C)', type: 'line', data: serie.map(x => x.tmin) }, { name: 'Máx. (°C)', type: 'line', data: serie.map(x => x.tmax) }],
+    chart: { height: cel ? 300 : 350, type: 'line', toolbar: { show: false }, fontFamily: 'Figtree, sans-serif', background: 'transparent', parentHeightOffset: 0, animations: { enabled: serie.length < 200 } },
+    colors: ['#0E2A47', '#1AAFD0', '#4F46E5', '#E9A23B'], stroke: { width: [0, 2, 2.5, 2], curve: 'straight', dashArray: [0, 0, 0, 4] },
+    fill: { opacity: [0.88, 0.18, 1, 1] }, plotOptions: { bar: { columnWidth: serie.length > 60 ? '85%' : '60%', borderRadius: 3 } }, markers: { size: 0 },
     dataLabels: { enabled: false }, legend: { position: 'top', horizontalAlign: 'left', fontSize: cel ? '11px' : '12px', labels: { colors: '#475569' } },
-    xaxis: { categories: D.time.map(fmtD), labels: { style: { colors: '#5B6E82', fontSize: '10px' }, rotate: -45, hideOverlappingLabels: true }, tickAmount: Math.min(D.time.length, cel ? 6 : 16) },
+    xaxis: { categories: rotX, labels: { style: { colors: '#5B6E82', fontSize: '10px' }, rotate: -45, hideOverlappingLabels: true }, tickAmount: Math.min(rotX.length, cel ? 6 : 16) },
     yaxis: [
-      { seriesName: 'Ciclos', title: { text: cel ? undefined : 'Ciclos', style: { color: '#0E2A47', fontWeight: 600 } }, labels: { style: { colors: '#5B6E82' }, formatter: v => Math.round(v) } },
-      { seriesName: 'Chuva (mm)', opposite: true, show: !cel, title: { text: 'Chuva (mm)', style: { color: '#0E8FAE', fontWeight: 600 } }, labels: { style: { colors: '#5B6E82' }, formatter: v => Math.round(v) } },
-      { seriesName: 'Temp. máx. (°C)', opposite: true, show: false },
-      { seriesName: 'Giro (ciclos/máq)', opposite: true, min: 0, title: { text: cel ? undefined : 'Giro', style: { color: '#0B8A66', fontWeight: 600 } }, labels: { style: { colors: '#5B6E82' }, formatter: v => fmtN(v, 1) } }
+      { seriesName: 'Giro (ciclos/máq/dia)', min: 0, title: { text: cel ? undefined : 'Giro (ciclos/máq/dia)', style: { color: '#0E2A47', fontWeight: 600 } }, labels: { style: { colors: '#5B6E82' }, formatter: v => fmtN(v, 1) } },
+      { seriesName: 'Chuva (mm)', opposite: true, min: 0, show: !cel, title: { text: 'Chuva (mm)', style: { color: '#0E8FAE', fontWeight: 600 } }, labels: { style: { colors: '#5B6E82' }, formatter: v => Math.round(v) } },
+      { seriesName: 'Frio · mín. (°C)', opposite: true, show: false, min: tMin, max: tMax },
+      { seriesName: 'Máx. (°C)', opposite: true, show: false, min: tMin, max: tMax }
     ],
-    annotations: { yaxis: [{ y: 2.5, yAxisIndex: 3, borderColor: '#14A67E', strokeDashArray: 4, label: { text: 'meta de giro 2,5', borderColor: 'transparent', style: { background: 'transparent', color: '#0B8A66', fontSize: '10px' } } }] },
+    annotations: { yaxis: [{ y: 2.5, yAxisIndex: 0, borderColor: '#14A67E', strokeDashArray: 4, label: { text: 'meta de giro 2,5', borderColor: 'transparent', style: { background: 'transparent', color: '#0B8A66', fontSize: '10px' } } }] },
     grid: { borderColor: '#E8EDF5', strokeDashArray: 4 },
-    tooltip: { shared: true, intersect: false, y: { formatter: (v, o) => v == null ? '—' : o.seriesIndex === 0 ? `${v} ciclos` : o.seriesIndex === 1 ? `${fmtN(v, 1)} mm` : o.seriesIndex === 3 ? `${fmtN(v, 2)} ciclos por máquina` : `${fmtN(v, 1)} °C` } }
+    tooltip: { shared: true, intersect: false, y: { formatter: (v, o) => v == null ? '—' : o.seriesIndex === 0 ? `${fmtN(v, 2)} ciclos por máquina` : o.seriesIndex === 1 ? `${fmtN(v, 1)} mm` : `${fmtN(v, 1)} °C` } }
   });
   weatherChart.render();
 }
