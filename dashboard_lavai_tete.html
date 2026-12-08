@@ -729,6 +729,41 @@ body.pag-resultados .so-painel{display:none !important}
 .rel-sit.prejuizo{background:rgba(224,86,74,.12);color:#B8382D}
 .rel-rodape{padding:12px 22px;border-top:1px solid var(--mist);color:var(--slate);font-size:11.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#FBFDFE}
 
+
+/* ══ Perguntas ao painel ══ */
+.qa-fab{position:fixed;right:22px;bottom:58px;z-index:95;display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border:none;border-radius:999px;
+  padding:12px 18px;font-weight:600;font-size:13.5px;box-shadow:0 12px 28px -10px rgba(14,42,71,.6);cursor:pointer}
+.qa-fab i{color:var(--aqua)}
+.qa-fab:hover{background:#163A5E}
+.qa-painel{position:fixed;right:22px;bottom:58px;z-index:96;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 120px);display:none;flex-direction:column;
+  background:#fff;border:1px solid var(--mist);border-radius:20px;box-shadow:0 30px 60px -20px rgba(14,42,71,.45);overflow:hidden}
+.qa-painel.aberto{display:flex}
+.qa-cab{background:var(--ink);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.qa-cab h3{font-family:var(--font-heading);font-size:15px;display:flex;align-items:center;gap:8px}
+.qa-cab h3 i{color:var(--aqua)}
+.qa-cab .qa-per{font-size:11.5px;color:rgba(255,255,255,.7)}
+.qa-x{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;width:32px;height:32px;border-radius:9px;cursor:pointer}
+.qa-hist{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px;background:var(--foam)}
+.qa-q{align-self:flex-end;max-width:85%;background:var(--ink);color:#fff;border-radius:14px 14px 4px 14px;padding:8px 12px;font-size:13px}
+.qa-a{align-self:stretch;background:#fff;border:1px solid var(--mist);border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:13px;color:var(--text);line-height:1.5}
+.qa-a .qa-tit{font-weight:600;color:var(--ink);margin-bottom:8px}
+.qa-a .qa-nota{font-size:11.5px;color:var(--slate);margin-top:8px}
+.qa-tab{width:100%;border-collapse:collapse;font-size:12.5px}
+.qa-tab th{text-align:right;color:var(--slate);font-weight:600;padding:5px 6px;border-bottom:1px solid var(--mist);white-space:nowrap}
+.qa-tab td{text-align:right;padding:6px;border-bottom:1px solid #EDF2F6;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qa-tab th:first-child,.qa-tab td:first-child{text-align:left;white-space:normal}
+.qa-tab tbody tr{cursor:pointer}.qa-tab tbody tr:hover td{background:#F7FBFD}
+.qa-tab td.pos{color:#0B8A66;font-weight:600}.qa-tab td.neg{color:var(--coral);font-weight:600}
+.qa-sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.qa-sug button{border:1px solid var(--mist);background:#fff;color:var(--ink);border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer}
+.qa-sug button:hover{border-color:var(--aqua);background:#F2FAFC}
+.qa-form{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--mist);background:#fff}
+.qa-form input{flex:1;border:1px solid var(--mist);border-radius:12px;padding:11px 14px;font-size:13.5px;outline:none;color:var(--ink)}
+.qa-form input:focus{border-color:var(--aqua);box-shadow:0 0 0 3px rgba(26,175,208,.15)}
+.qa-form button{background:var(--aqua);border:none;color:#fff;border-radius:12px;padding:0 16px;font-weight:700;cursor:pointer}
+.qa-form button:hover{background:var(--aqua-d)}
+@media print{.qa-fab,.qa-painel{display:none!important}}
+
 /* ══ Faixa de cotações no rodapé (estilo terminal financeiro) ══ */
 body{padding-bottom:44px}
 .insight-strip{display:none !important}
@@ -3659,6 +3694,227 @@ function exportResultadosExcel() {
 const _renderFinanceiroBase = renderFinanceiro;
 renderFinanceiro = function () { _renderFinanceiroBase(); try { renderResultados(); } catch (e) { console.error('resultados', e); } };
 
+// ══════════════════════════════════════════════════════
+// PERGUNTE AO PAINEL — entende perguntas em português e responde com os dados
+// (roda no próprio navegador, sem enviar dados para fora)
+// ══════════════════════════════════════════════════════
+const QA_SUGESTOES = ['Onde tem mais secagens do que lavagens?', 'Quais PDVs estão no prejuízo?', 'Top 5 em faturamento no mês passado',
+  'Qual PDV tem o menor giro?', 'Quais PDVs estão sem venda?', 'Como está o Rio Branco?', 'Horário de pico nos condomínios', 'Giro abaixo de 1,5', 'Quanto faturamos hoje?'];
+function _qaNorm(t) { return (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[?!.;]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function _qaFmtD(d) { return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; }
+const _QA_MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+function _qaPeriodo(q) {
+  const h = new Date(), ini = (y, m, d) => new Date(y, m, d, 0, 0, 0), fim = (y, m, d) => new Date(y, m, d, 23, 59, 59);
+  const hj = [h.getFullYear(), h.getMonth(), h.getDate()];
+  if (/\bhoje\b/.test(q)) return { a: ini(...hj), b: fim(...hj), rot: 'hoje' };
+  if (/\bontem\b/.test(q)) return { a: ini(hj[0], hj[1], hj[2] - 1), b: fim(hj[0], hj[1], hj[2] - 1), rot: 'ontem' };
+  if (/(ultim[oa]s? 7 dias|essa semana|esta semana|na semana|ultima semana)/.test(q)) return { a: ini(hj[0], hj[1], hj[2] - 6), b: fim(...hj), rot: 'últimos 7 dias' };
+  if (/(ultim[oa]s? 30 dias)/.test(q)) return { a: ini(hj[0], hj[1], hj[2] - 29), b: fim(...hj), rot: 'últimos 30 dias' };
+  if (/(mes passado|mes anterior|ultimo mes)/.test(q)) return { a: ini(hj[0], hj[1] - 1, 1), b: fim(hj[0], hj[1], 0), rot: 'mês passado' };
+  if (/(este mes|esse mes|mes atual|neste mes|nesse mes)/.test(q)) return { a: ini(hj[0], hj[1], 1), b: fim(...hj), rot: 'este mês' };
+  const anoM = q.match(/\b(20\d\d)\b/);
+  for (let i = 0; i < 12; i++) if (new RegExp(`\\b${_QA_MESES[i]}\\b`).test(q)) {
+    const y = anoM ? +anoM[1] : (i > hj[1] ? hj[0] - 1 : hj[0]);
+    return { a: ini(y, i, 1), b: fim(y, i + 1, 0), rot: `${_QA_MESES[i].replace('marco', 'março')}/${y}` };
+  }
+  if (/(este ano|esse ano|no ano)/.test(q)) return { a: ini(hj[0], 0, 1), b: fim(...hj), rot: `ano de ${hj[0]}` };
+  if (anoM) return { a: ini(+anoM[1], 0, 1), b: fim(+anoM[1], 11, 31), rot: `ano de ${anoM[1]}` };
+  return null;
+}
+function _qaRotuloFiltro() {
+  const ds = document.getElementById('date-start').value, de = document.getElementById('date-end').value;
+  const fy = document.getElementById('filter-year').value, fm = document.getElementById('filter-month').value;
+  if (ds || de) return `${ds || 'início'} a ${de || 'hoje'}`;
+  if (fy !== 'all' && fm !== 'all') return `${_QA_MESES[+fm - 1].replace('marco', 'março')}/${fy}`;
+  if (fy !== 'all') return `ano de ${fy}`;
+  return 'todo o período';
+}
+function _qaSegmento(q) {
+  if (/\b(gpa|extras?)\b/.test(q)) return 'GPA';
+  if (/condomini/.test(q)) return 'CONDO';
+  if (/\b(rua|varejo)\b/.test(q)) return 'RUA';
+  return null;
+}
+function _qaTipoPdv(nome) { const c = findCustoPDV(nome); return _tipoNegocio(c || { tipo: 'RUA', pdv: nome }); }
+function _qaPdvCitado(q) {
+  const nomes = new Set(CUSTOS_PDV.map(c => c.pdv)); _aggPorPdv(filtered).forEach(a => nomes.add(a.pdv));
+  let melhor = null, tam = 0;
+  nomes.forEach(n => {
+    const nucleo = _qaNorm(n).replace(/^\d+#\s*/, '');
+    const variantes = [nucleo, nucleo.replace(/^(mini extra|extra|dia|gestao|merc\.?|mercado|condominio|ahi)\s*-?\s*/, '').replace(/^-\s*/, '')];
+    variantes.forEach(v => { v = v.trim(); if (v.length >= 4 && q.includes(v) && v.length > tam) { melhor = n; tam = v.length; } });
+    const num = (n.match(/^(\d+)#/) || [])[1]; if (num && new RegExp(`(^|\\s)${num}#`).test(q) && 99 > tam) { melhor = n; tam = 99; }
+  });
+  return melhor;
+}
+function _qaDados(per, seg) {
+  const rows = per ? allRows.filter(r => { const d = parseDate(r[C.data]); return d && d >= per.a && d <= per.b && _passaFiltrosAtivos(r); }) : filtered;
+  const dias = per ? Math.max(1, Math.round((Math.min(per.b, new Date()) - per.a) / 86400000) + (per.b > new Date() ? 1 : 0) || 1) : Math.max(1, getFilteredDaysCount());
+  const lista = _aggPorPdv(rows).map(a => { const c = findCustoPDV(a.pdv), maq = (c ? c.stack : 1) * 2, ci = a.lav + a.sec;
+    return { ...a, ciclos: ci, maq, giro: ci / maq / dias, ticket: ci ? a.receita / ci : 0, tipo: _qaTipoPdv(a.pdv) }; })
+    .filter(a => !seg || a.tipo === seg);
+  const rowsSeg = seg ? rows.filter(r => _qaTipoPdv(getCanonicalPdvName(r)) === seg) : rows;
+  return { rows: rowsSeg, lista, dias };
+}
+const _QA_MET = {
+  receita: { rot: 'Faturamento', f: v => fmtBRL(v) }, vendas: { rot: 'Vendas', f: v => v.toLocaleString('pt-BR') },
+  ciclos: { rot: 'Ciclos', f: v => v.toLocaleString('pt-BR') }, lav: { rot: 'Lavagens', f: v => v.toLocaleString('pt-BR') },
+  sec: { rot: 'Secagens', f: v => v.toLocaleString('pt-BR') }, giro: { rot: 'Giro (ciclos/máq/dia)', f: v => fmtN(v, 1) },
+  ticket: { rot: 'Ticket médio', f: v => fmtBRL(v) }, cred: { rot: 'Créditos concedidos', f: v => v.toLocaleString('pt-BR') },
+  resultado: { rot: 'Resultado', f: v => fmtBRL(v) }, margem: { rot: 'Margem', f: v => fmtN(v, 1) + '%' }
+};
+function _qaMetrica(q) {
+  if (/(prejuiz|lucr|resultado)/.test(q)) return 'resultado';
+  if (/margem/.test(q)) return 'margem';
+  if (/giro|ciclos? por maquina|eficien/.test(q)) return 'giro';
+  if (/ticket/.test(q)) return 'ticket';
+  if (/credito/.test(q)) return 'cred';
+  if (/secag|secador/.test(q)) return 'sec';
+  if (/lavag|lavador/.test(q)) return 'lav';
+  if (/ciclo|uso|movimento|utiliza/.test(q)) return 'ciclos';
+  if (/(quantas vendas|numero de vendas|qtd de vendas|quantidade de vendas)/.test(q)) return 'vendas';
+  if (/(fatur|receita|vend|dinheiro|ganh|r\$|grana|arrecad)/.test(q)) return 'receita';
+  return null;
+}
+function _qaTabela(cab, linhas) {
+  const esc = n => n.replace(/'/g, "\\'");
+  return `<table class="qa-tab"><thead><tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${linhas.map(l =>
+    `<tr ${l.pdv ? `onclick="filtrarPorPdv('${esc(l.pdv)}')" title="Filtrar o painel por este PDV"` : ''}>${l.cols.map(c => typeof c === 'object' ? `<td class="${c.cls || ''}">${c.v}</td>` : `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function _qaResponder(perguntaOriginal) {
+  const q = _qaNorm(perguntaOriginal);
+  const per = _qaPeriodo(q), seg = _qaSegmento(q), rotPer = per ? per.rot : _qaRotuloFiltro();
+  const rotSeg = seg ? ` · ${_TIPOS_NEG[seg].nome}` : '';
+  const nota = `Período: ${rotPer}${rotSeg}. Clique num PDV para filtrar o painel.`;
+  const D = _qaDados(per, seg), curto = n => n.replace(/^\d+#\s*/, '');
+  const resp = (tit, corpo, extra) => ({ tit, corpo: corpo || '', nota: extra === undefined ? nota : extra });
+  if (!q || /^(ajuda|help|o que (voce|vc) sabe|exemplos?)$/.test(q))
+    return resp('Posso responder sobre faturamento, vendas, ciclos, lavagens, secagens, giro, ticket, resultado e PDVs parados — por PDV, por tipo (GPA, rua, condomínio) e por período (hoje, ontem, este mês, mês passado, um mês pelo nome).', '', '');
+
+  // 1) Secagens x lavagens
+  const maisSec = /(mais|maior).{0,25}secag.{0,25}(que|do que|vs|versus|em relacao).{0,15}lavag/.test(q) || /secag.{0,12}(maior|supera|passa).{0,20}lavag/.test(q) || /lavag.{0,20}(menor|menos).{0,20}secag/.test(q);
+  const maisLav = /(mais|maior).{0,25}lavag.{0,25}(que|do que|vs|versus).{0,15}secag/.test(q) || /lavag.{0,12}(maior|supera).{0,20}secag/.test(q);
+  if (maisSec || maisLav) {
+    const ls = D.lista.filter(a => maisSec ? a.sec > a.lav : a.lav > a.sec).sort((a, b) => maisSec ? (b.sec - b.lav) - (a.sec - a.lav) : (b.lav - b.sec) - (a.lav - a.sec));
+    if (!ls.length) return resp(`Nenhum PDV tem mais ${maisSec ? 'secagens do que lavagens' : 'lavagens do que secagens'} no período.`);
+    return resp(`${ls.length} PDV${ls.length > 1 ? 's têm' : ' tem'} mais ${maisSec ? 'secagens do que lavagens' : 'lavagens do que secagens'}:`,
+      _qaTabela(['PDV', 'Lavagens', 'Secagens', maisSec ? 'Secagem a mais' : 'Lavagem a mais', 'Sec. por lav.'], ls.map(a => ({ pdv: a.pdv,
+        cols: [a.pdv, a.lav.toLocaleString('pt-BR'), a.sec.toLocaleString('pt-BR'), { v: `+${Math.abs(a.sec - a.lav)}`, cls: 'pos' }, a.lav ? fmtN(a.sec / a.lav, 2) : '—'] }))));
+  }
+  // 2) Prejuízo / lucro (financeiro usa o período filtrado no painel)
+  if (/(prejuiz|no vermelho|dando prejuizo|negativ)/.test(q) || (/lucr/.test(q) && /(quais|quem|onde|lista)/.test(q))) {
+    const { result } = getFilteredPdvData();
+    const neg = !/lucr/.test(q) || /prejuiz/.test(q);
+    const ls = result.filter(({ custo, calc }) => (neg ? calc.resultado < 0 : calc.resultado >= 0) && (!seg || _tipoNegocio(custo) === seg) && (calc.receita > 0 || calc.totalCustos > 0))
+      .sort((a, b) => neg ? a.calc.resultado - b.calc.resultado : b.calc.resultado - a.calc.resultado);
+    const tot = ls.reduce((s, x) => s + x.calc.resultado, 0);
+    return resp(ls.length ? `${ls.length} PDV${ls.length > 1 ? 's' : ''} ${neg ? 'no prejuízo' : 'com lucro'}, somando ${fmtBRL(tot)}:` : `Nenhum PDV ${neg ? 'no prejuízo' : 'com lucro'} no período.`,
+      ls.length ? _qaTabela(['PDV', 'Receita', 'Custos', 'Resultado', 'Margem'], ls.map(({ custo, calc }) => ({ pdv: custo.pdv,
+        cols: [custo.pdv, fmtBRL(calc.receita), fmtBRL(calc.totalCustos), { v: fmtBRL(calc.resultado), cls: calc.resultado < 0 ? 'neg' : 'pos' }, fmtN(calc.margemLiq, 1) + '%'] }))) : '',
+      `Resultado usa o período filtrado no painel (${_qaRotuloFiltro()})${rotSeg}. Para outro mês, mude o filtro no topo.`);
+  }
+  // 3) Sem venda / parados
+  if (/(sem venda|sem vender|parad|inativ|nao vend|nao esta vendendo|fora do ar)/.test(q)) {
+    const ult = _ultimaVendaPorPdv(), agora = Date.now(), horas = (q.match(/(\d+)\s*h/) || [])[1] ? +q.match(/(\d+)\s*h/)[1] : (/(\d+)\s*dias?/.test(q) ? +q.match(/(\d+)\s*dias?/)[1] * 24 : 24);
+    const ls = _pdvsEsperados().filter(c => !seg || _tipoNegocio(c) === seg).map(c => ({ pdv: c.pdv, d: ult[c.pdv] || null }))
+      .filter(x => !x.d || agora - x.d.getTime() > horas * 3600000).sort((a, b) => (a.d ? a.d.getTime() : 0) - (b.d ? b.d.getTime() : 0));
+    return resp(ls.length ? `${ls.length} PDV${ls.length > 1 ? 's' : ''} sem venda há mais de ${horas >= 48 ? horas / 24 + ' dias' : horas + 'h'}:` : `Todos os PDVs venderam nas últimas ${horas}h.`,
+      ls.length ? _qaTabela(['PDV', 'Última venda', 'Há quanto tempo'], ls.map(x => ({ pdv: x.pdv, cols: [x.pdv, x.d ? x.d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—', { v: _tempoDesde(x.d), cls: 'neg' }] }))) : '',
+      `Considera todos os PDVs ativos${rotSeg}, até agora.`);
+  }
+  // 4) Horários e dias da semana
+  if (/(horario|que horas|hora de pico|pico|horas? mais|hora mais|hora menos|horas? de menor)/.test(q)) {
+    const n = Array(24).fill(0); D.rows.forEach(r => { const hh = parseInt((r[C.hora] || '').split(':')[0], 10); if (hh >= 0 && hh < 24) n[hh] += getRowCycles(r); });
+    const menos = /(menos|menor|ocios|vazi|fraco)/.test(q), tot = n.reduce((s, v) => s + v, 0);
+    const ord = [...Array(24).keys()].filter(h => n[h] > 0).sort((a, b) => menos ? n[a] - n[b] : n[b] - n[a]).slice(0, 6);
+    if (!ord.length) return resp('Sem uso registrado no período.');
+    return resp(`Horário de ${menos ? 'menor' : 'maior'} uso: ${String(ord[0]).padStart(2, '0')}h, com ${n[ord[0]]} ciclos (${fmtN(n[ord[0]] / tot * 100, 1)}% do total).`,
+      _qaTabela(['Horário', 'Ciclos', '% do total'], ord.map(h => ({ cols: [`${String(h).padStart(2, '0')}h–${String(h).padStart(2, '0')}h59`, n[h].toLocaleString('pt-BR'), fmtN(n[h] / tot * 100, 1) + '%'] }))));
+  }
+  if (/(dia da semana|dias da semana|melhor dia|pior dia|qual dia)/.test(q)) {
+    const pd = {}; D.rows.forEach(r => { const d = parseDate(r[C.data]); if (!d) return; const k = r[C.data]; pd[k] = pd[k] || { dow: d.getDay(), v: 0, c: 0 }; pd[k].v += toNum(r[C.total]); pd[k].c += getRowCycles(r); });
+    const w = Array.from({ length: 7 }, (_, i) => ({ i, v: 0, c: 0, n: 0 })); Object.values(pd).forEach(x => { w[x.dow].v += x.v; w[x.dow].c += x.c; w[x.dow].n++; });
+    const pior = /(pior|menos|menor|fraco)/.test(q), nomes = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+    const ls = w.filter(x => x.n).map(x => ({ ...x, mv: x.v / x.n, mc: x.c / x.n })).sort((a, b) => pior ? a.mv - b.mv : b.mv - a.mv);
+    if (!ls.length) return resp('Sem vendas no período.');
+    return resp(`${pior ? 'Pior' : 'Melhor'} dia da semana: ${nomes[ls[0].i]}, com média de ${fmtBRL(ls[0].mv)} por dia.`,
+      _qaTabela(['Dia', 'Média faturada', 'Ciclos/dia', 'Dias no período'], ls.map(x => ({ cols: [nomes[x.i], fmtBRL(x.mv), fmtN(x.mc, 0), x.n] }))));
+  }
+  // 5) Um PDV específico
+  const pdv = _qaPdvCitado(q), met = _qaMetrica(q);
+  const temRanking = /(mais|menos|maior|menor|melhor|pior|top|ranking|quais|quem|onde)/.test(q);
+  if (pdv && !(temRanking && !/(como|quanto|qual o|qual a)/.test(q) && !met)) {
+    const a = D.lista.find(x => x.pdv === pdv) || { pdv, lav: 0, sec: 0, receita: 0, vendas: 0, cred: 0, ciclos: 0, giro: 0, ticket: 0, maq: ((findCustoPDV(pdv) || {}).stack || 1) * 2 };
+    const fin = (getFilteredPdvData().result.find(x => x.custo.pdv === pdv) || {}).calc;
+    const ult = _ultimaVendaPorPdv()[pdv];
+    const pos = [...D.lista].sort((x, y) => y.receita - x.receita).findIndex(x => x.pdv === pdv) + 1;
+    const linhas = [['Faturamento', fmtBRL(a.receita) + (pos ? ` · ${pos}º de ${D.lista.length}` : '')], ['Vendas', a.vendas.toLocaleString('pt-BR') + (a.cred ? ` (+${a.cred} créditos)` : '')],
+      ['Lavagens / secagens', `${a.lav.toLocaleString('pt-BR')} / ${a.sec.toLocaleString('pt-BR')}`], ['Giro', `${fmtN(a.giro, 1)} ciclos/máq/dia (${a.maq} máquinas)`],
+      ['Ticket médio', fmtBRL(a.ticket)], ['Última venda', ult ? `${_tempoDesde(ult)} (${ult.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })})` : '—']];
+    if (fin && !per) linhas.push(['Resultado', `${fmtBRL(fin.resultado)} · margem ${fmtN(fin.margemLiq, 1)}%`]);
+    return resp(`${pdv}`, `<table class="qa-tab"><tbody>${linhas.map(([k, v]) => `<tr onclick="filtrarPorPdv('${pdv.replace(/'/g, "\\'")}')"><td>${k}</td><td>${v}</td></tr>`).join('')}</tbody></table>`);
+  }
+  // 6) Limite: "giro abaixo de 1,5", "ticket acima de 15"
+  const lim = q.match(/(abaixo|menor|menos|inferior|acima|maior|mais|superior)\s*(de|que|do que|a)?\s*(r\$\s*)?(\d+(?:[.,]\d+)?)/);
+  if (lim && met && !/top/.test(q)) {
+    const v = parseFloat(lim[4].replace(',', '.')), abaixo = /(abaixo|menor|menos|inferior)/.test(lim[1]);
+    if (met === 'resultado' || met === 'margem') { /* cai no ranking financeiro abaixo */ }
+    else {
+      const ls = D.lista.filter(a => abaixo ? a[met] < v : a[met] > v).sort((a, b) => abaixo ? a[met] - b[met] : b[met] - a[met]);
+      return resp(ls.length ? `${ls.length} PDV${ls.length > 1 ? 's' : ''} com ${_QA_MET[met].rot.toLowerCase()} ${abaixo ? 'abaixo' : 'acima'} de ${_QA_MET[met].f(v)}:` : `Nenhum PDV com ${_QA_MET[met].rot.toLowerCase()} ${abaixo ? 'abaixo' : 'acima'} de ${_QA_MET[met].f(v)}.`,
+        ls.length ? _qaTabela(['PDV', _QA_MET[met].rot, 'Faturamento'], ls.map(a => ({ pdv: a.pdv, cols: [a.pdv, _QA_MET[met].f(a[met]), fmtBRL(a.receita)] }))) : '');
+    }
+  }
+  // 7) Totais: "quanto faturamos", "total de ciclos"
+  if (met && /(quanto|total|soma|quantos|quantas)/.test(q) && !/(quais|qual pdv|quem|onde|top|ranking)/.test(q)) {
+    const T = D.lista.reduce((s, a) => { ['receita', 'vendas', 'ciclos', 'lav', 'sec', 'cred'].forEach(k => s[k] += a[k] || 0); s.maq += a.maq; return s; }, { receita: 0, vendas: 0, ciclos: 0, lav: 0, sec: 0, cred: 0, maq: 0 });
+    const val = met === 'giro' ? (T.maq ? T.ciclos / T.maq / D.dias : 0) : met === 'ticket' ? (T.ciclos ? T.receita / T.ciclos : 0) : (T[met] !== undefined ? T[met] : T.receita);
+    const m = _QA_MET[met] && T[met] !== undefined || met === 'giro' || met === 'ticket' ? met : 'receita';
+    return resp(`${_QA_MET[m].rot}: ${_QA_MET[m].f(val)}`, _qaTabela(['Indicador', 'Valor'], [
+      { cols: ['Faturamento', fmtBRL(T.receita)] }, { cols: ['Vendas', T.vendas.toLocaleString('pt-BR')] }, { cols: ['Ciclos (lav. / sec.)', `${T.ciclos.toLocaleString('pt-BR')} (${T.lav.toLocaleString('pt-BR')} / ${T.sec.toLocaleString('pt-BR')})`] },
+      { cols: ['Ticket médio', fmtBRL(T.ciclos ? T.receita / T.ciclos : 0)] }, { cols: ['Giro da rede', fmtN(T.maq ? T.ciclos / T.maq / D.dias : 0, 1)] }, { cols: ['PDVs com venda', D.lista.length] }]));
+  }
+  // 8) Ranking
+  if (met || temRanking) {
+    const m = met || 'receita', asc = /(menos|menor|pior|piores|fraco|baixo)/.test(q);
+    const nMatch = q.match(/\b(top|os|as)?\s*(\d{1,2})\b/), n = nMatch && +nMatch[2] > 0 && +nMatch[2] <= 30 && !/20\d\d/.test(nMatch[0]) ? +nMatch[2] : (/(qual|quem)\b/.test(q) && !/quais/.test(q) ? 5 : 10);
+    let ls;
+    if (m === 'resultado' || m === 'margem') {
+      ls = getFilteredPdvData().result.filter(x => (!seg || _tipoNegocio(x.custo) === seg) && x.calc.receita > 0)
+        .map(x => ({ pdv: x.custo.pdv, resultado: x.calc.resultado, margem: x.calc.margemLiq, receita: x.calc.receita }));
+    } else ls = D.lista.filter(a => m !== 'giro' || a.ciclos > 0);
+    ls.sort((a, b) => asc ? a[m] - b[m] : b[m] - a[m]); ls = ls.slice(0, n);
+    if (!ls.length) return resp('Não encontrei dados para essa pergunta no período.');
+    if (!asc && !ls[0][m] && m !== 'resultado') return resp(`Nenhum PDV teve ${_QA_MET[m].rot.toLowerCase()} no período.`);
+    const extra = m === 'receita' ? ['Ciclos', a => a.ciclos.toLocaleString('pt-BR')] : ['Faturamento', a => fmtBRL(a.receita)];
+    return resp(`${asc ? 'Menor' : 'Maior'} ${_QA_MET[m].rot.toLowerCase()}: ${curto(ls[0].pdv)} (${_QA_MET[m].f(ls[0][m])}).`,
+      _qaTabela(['PDV', _QA_MET[m].rot, extra[0]], ls.map(a => ({ pdv: a.pdv, cols: [a.pdv, { v: _QA_MET[m].f(a[m]), cls: (m === 'resultado' && a[m] < 0) ? 'neg' : '' }, extra[1](a)] }))),
+      (m === 'resultado' || m === 'margem') ? `Resultado usa o período filtrado no painel (${_qaRotuloFiltro()})${rotSeg}.` : nota);
+  }
+  return resp('Não entendi essa pergunta. Tente um destes formatos:', `<div class="qa-sug">${QA_SUGESTOES.map(s => `<button type="button" onclick="perguntar('${s.replace(/'/g, "\\'")}')">${s}</button>`).join('')}</div>`, '');
+}
+function abrirPerguntas() {
+  const p = document.getElementById('qa-painel'); p.classList.add('aberto'); document.getElementById('qa-fab').style.display = 'none';
+  document.getElementById('qa-per').textContent = `Filtro atual: ${_qaRotuloFiltro()}`;
+  const h = document.getElementById('qa-hist');
+  if (!h.children.length) h.innerHTML = `<div class="qa-a"><div class="qa-tit">Faça uma pergunta sobre as vendas, ciclos ou PDVs.</div>
+    <div class="qa-sug">${QA_SUGESTOES.map(s => `<button type="button" onclick="perguntar('${s.replace(/'/g, "\\'")}')">${s}</button>`).join('')}</div></div>`;
+  setTimeout(() => document.getElementById('qa-input').focus(), 50);
+}
+function fecharPerguntas() { document.getElementById('qa-painel').classList.remove('aberto'); document.getElementById('qa-fab').style.display = ''; }
+function perguntar(texto) {
+  const inp = document.getElementById('qa-input'), t = (texto || inp.value || '').trim(); if (!t) return;
+  inp.value = ''; const h = document.getElementById('qa-hist');
+  const div = document.createElement('div'); div.className = 'qa-q'; div.textContent = t; h.appendChild(div);
+  let r; try { r = _qaResponder(t); } catch (e) { console.error(e); r = { tit: 'Não consegui calcular essa resposta.', corpo: '', nota: '' }; }
+  const a = document.createElement('div'); a.className = 'qa-a';
+  a.innerHTML = `<div class="qa-tit">${r.tit}</div>${r.corpo}${r.nota ? `<div class="qa-nota">${r.nota}</div>` : ''}`;
+  h.appendChild(a); a.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.getElementById('qa-per').textContent = `Filtro atual: ${_qaRotuloFiltro()}`;
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('qa-painel')?.classList.contains('aberto')) fecharPerguntas(); });
+
 function selectPdvFromModal(pdvName) {
   const selPdv = document.getElementById('filter-pdv');
   if (selPdv) { if (!Array.from(selPdv.options).find(o => o.value === pdvName)) { const newOpt = document.createElement('option'); newOpt.value = pdvName; newOpt.textContent = pdvName; selPdv.appendChild(newOpt); } selPdv.value = pdvName; applyFilter(); }
@@ -4085,6 +4341,20 @@ function renderWeatherChart() {
 document.addEventListener('DOMContentLoaded', () => { fetchWeatherData(); });
 
 </script>
+
+<!-- PERGUNTAS AO PAINEL -->
+<button class="qa-fab" id="qa-fab" onclick="abrirPerguntas()" aria-haspopup="dialog"><i class="fas fa-wand-magic-sparkles"></i> Perguntar</button>
+<div class="qa-painel" id="qa-painel" role="dialog" aria-label="Perguntas sobre os dados">
+  <div class="qa-cab">
+    <div><h3><i class="fas fa-wand-magic-sparkles"></i> Pergunte ao painel</h3><div class="qa-per" id="qa-per"></div></div>
+    <button class="qa-x" onclick="fecharPerguntas()" aria-label="Fechar"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="qa-hist" id="qa-hist"></div>
+  <form class="qa-form" onsubmit="event.preventDefault();perguntar()">
+    <input id="qa-input" type="text" autocomplete="off" placeholder="Ex.: onde tem mais secagens do que lavagens?">
+    <button type="submit" aria-label="Enviar"><i class="fas fa-paper-plane"></i></button>
+  </form>
+</div>
 
 <!-- FAIXA DE COTAÇÕES (rodapé) -->
 <div class="ticker" id="ticker" role="region" aria-label="Destaques do período">
