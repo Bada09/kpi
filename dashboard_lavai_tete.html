@@ -589,6 +589,37 @@ header > *{position:relative;z-index:1}
   transition:border-color .18s, transform .18s;
 }
 .exec-card:hover{border-color:#B9CCDA}
+.exec-card[data-drill]{cursor:pointer}
+.exec-card[data-drill]:hover{border-color:var(--aqua)}
+.exec-card[data-drill]:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+.exec-card-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.drill-hint{font-size:11.5px;font-weight:600;color:var(--aqua-d,#0E8FAE);white-space:nowrap;opacity:.75}
+.exec-card[data-drill]:hover .drill-hint{opacity:1}
+.drill-hint i{font-size:9px;margin-left:2px}
+.drill-modal{max-width:820px}
+.drill-modal .op-tab.active{background:var(--ink,#0E2A47);border-color:var(--ink,#0E2A47);color:#fff}
+.drill-modal h2{font-family:var(--font-heading)}
+.drill-resumo{display:flex;gap:10px;flex-wrap:wrap;margin:-6px 0 14px}
+.drill-chip{background:var(--foam,#F2F7FA);border:1px solid var(--mist,#DCE6EE);border-radius:12px;padding:8px 12px;font-size:12px;color:var(--slate,#5B6E82)}
+.drill-chip strong{display:block;font-family:var(--font-heading);font-size:18px;color:var(--ink,#0E2A47)}
+.drill-lista{max-height:430px;overflow-y:auto;border:1px solid var(--mist,#DCE6EE);border-radius:14px}
+.drill-row{display:grid;grid-template-columns:18px minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:12px;align-items:center;
+  padding:11px 14px;border-bottom:1px solid var(--mist,#DCE6EE);cursor:pointer;font-size:12.5px}
+.drill-row:last-child{border-bottom:none}
+.drill-row:hover,.drill-row:focus-visible{background:#F2FAFC;outline:none}
+.drill-row.cab{cursor:default;background:var(--foam,#F2F7FA);font-weight:600;color:var(--slate,#5B6E82);font-size:12px;position:sticky;top:0;z-index:1}
+.drill-row.cab:hover{background:var(--foam,#F2F7FA)}
+.drill-nome{font-weight:600;color:var(--ink,#0E2A47);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drill-num{font-family:var(--font-heading);font-variant-numeric:tabular-nums;text-align:right;color:var(--ink,#0E2A47)}
+.drill-sub{display:block;font-size:11px;color:var(--slate,#5B6E82);font-weight:400}
+.drill-dot{width:10px;height:10px;border-radius:50%;background:#14A67E}
+.drill-dot.warn{background:#E9A23B}.drill-dot.danger{background:#E0564A}.drill-dot.off{background:#B8C6D3}
+.drill-barra{height:6px;background:var(--foam,#F2F7FA);border-radius:3px;overflow:hidden;margin-top:4px}
+.drill-barra span{display:block;height:100%;background:var(--aqua,#1AAFD0);border-radius:3px}
+.drill-barra span.baixo{background:#E9A23B}
+.drill-rodape{font-size:11.5px;color:var(--slate,#5B6E82);margin-top:10px}
+.drill-vazio{padding:26px;text-align:center;color:var(--slate,#5B6E82);font-size:13px}
+@media (max-width:640px){.drill-row{grid-template-columns:14px minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)}.drill-row > :nth-child(5){display:none}}
 .exec-card::before{
   content:'';position:absolute;top:0;left:0;right:0;height:3.5px;background:var(--mist);
 }
@@ -874,6 +905,20 @@ tbody tr:hover{background:#F7FBFD}
   </div>
 
   <!-- MODAL: TIPO DE OPERAÇÃO -->
+  <!-- MODAL: DETALHE DOS CARDS (lista de PDVs) -->
+  <div class="op-modal-overlay" id="drill-modal-overlay" onclick="fecharDetalhe(event)">
+    <div class="op-modal drill-modal" role="dialog" aria-modal="true" aria-labelledby="drill-title">
+      <div class="op-modal-header">
+        <h2 id="drill-title">Detalhe</h2>
+        <button class="op-modal-close" onclick="fecharDetalhe()" aria-label="Fechar">✕</button>
+      </div>
+      <div id="drill-resumo" class="drill-resumo"></div>
+      <div id="drill-abas" class="op-type-tabs"></div>
+      <div class="drill-lista" id="drill-lista"></div>
+      <div class="drill-rodape">Clique num PDV para filtrar o painel por ele.</div>
+    </div>
+  </div>
+
   <div class="op-modal-overlay" id="op-modal-overlay" onclick="closeOpModal(event)">
     <div class="op-modal">
       <div class="op-modal-header">
@@ -1020,9 +1065,9 @@ tbody tr:hover{background:#F7FBFD}
   <div class="kpi-exec-row-2">
 
     <!-- CARD 6: Parque Instalado (Base Ativa) -->
-    <div class="exec-card accent-slate">
+    <div class="exec-card accent-slate" data-drill="parque" role="button" tabindex="0" title="Ver PDVs, torres e máquinas" onclick="abrirDetalhe('parque')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('parque')}">
       <div class="exec-card-top">
-        <div class="exec-card-title"><span>Parque Instalado (Base Ativa)</span></div>
+        <div class="exec-card-title"><span>Parque Instalado (Base Ativa)</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
         <div class="exec-main-val">
           <span id="kpi-maquinas-val">0</span>
           <span class="exec-main-unit">Máquinas</span>
@@ -1041,9 +1086,9 @@ tbody tr:hover{background:#F7FBFD}
     </div>
 
     <!-- CARD 7: Mix de Ciclos (Lavagem vs Secagem) -->
-    <div class="exec-card accent-aqua">
+    <div class="exec-card accent-aqua" data-drill="mix" role="button" tabindex="0" title="Ver lavagens e secagens por PDV" onclick="abrirDetalhe('mix')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('mix')}">
       <div class="exec-card-top">
-        <div class="exec-card-title"><span>Mix de Ciclos (Lavagem vs Secagem)</span></div>
+        <div class="exec-card-title"><span>Mix de Ciclos (Lavagem vs Secagem)</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
         <div class="exec-main-val">
           <span id="kpi-total-cycles-val">0</span>
           <span class="exec-main-unit">Ciclos Totais</span>
@@ -1069,9 +1114,9 @@ tbody tr:hover{background:#F7FBFD}
     </div>
 
     <!-- CARD 8: Giro & Eficiência -->
-    <div class="exec-card accent-slate">
+    <div class="exec-card accent-slate" data-drill="giro" role="button" tabindex="0" title="Ver ciclos por máquina/dia de cada PDV" onclick="abrirDetalhe('giro')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('giro')}">
       <div class="exec-card-top">
-        <div class="exec-card-title"><span>Giro &amp; Eficiência</span></div>
+        <div class="exec-card-title"><span>Giro &amp; Eficiência</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
         <div class="exec-main-val">
           <span id="kpi-machine-cycles-val">0,0</span>
           <span class="exec-main-unit">ciclos / máq. dia</span>
@@ -1084,9 +1129,9 @@ tbody tr:hover{background:#F7FBFD}
     </div>
 
     <!-- CARD 9: Saúde da Rede -->
-    <div class="exec-card accent-mint" id="card-network-health">
+    <div class="exec-card accent-mint" id="card-network-health" data-drill="saude" role="button" tabindex="0" title="Ver status de cada PDV" onclick="abrirDetalhe('saude')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('saude')}">
       <div class="exec-card-top">
-        <div class="exec-card-title"><span>Saúde da Rede</span></div>
+        <div class="exec-card-title"><span>Saúde da Rede</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
         <div class="exec-main-val">
           <span id="kpi-health-active">0</span>
           <span class="exec-main-unit" id="kpi-health-total">/ 0 PDVs Ativos</span>
@@ -1950,7 +1995,7 @@ function updatePdvFilter() {
   selPdv.innerHTML = '<option value="all">Todos os PDVs</option>';
   const sortedPdvs = [...pdvs].sort();
   sortedPdvs.forEach(p => { const opt = document.createElement('option'); opt.value = p; opt.textContent = p; selPdv.appendChild(opt); });
-  if (currentPdv === 'all' || sortedPdvs.includes(currentPdv)) selPdv.value = currentPdv; else selPdv.value = 'all';
+  if (currentPdv === 'all' || sortedPdvs.includes(currentPdv)) selPdv.value = currentPdv; else { const o = document.createElement('option'); o.value = currentPdv; o.textContent = currentPdv + ' (sem vendas no período)'; selPdv.appendChild(o); selPdv.value = currentPdv; }
 }
 
 function updateSourceCounts() {
@@ -2760,6 +2805,121 @@ function buildOpModal(tipo) {
   const lista = (tipo === 'TODOS' ? CUSTOS_PDV : CUSTOS_PDV.filter(c => c.tipo === tipo)).filter(c => !PDVS_ENCERRADOS_MANUAL.has(c.pdv.toLowerCase()));
   document.getElementById('op-pdv-grid').innerHTML = lista.map(c => `<div class="op-pdv-card ${c.tipo.toLowerCase()}" style="cursor:pointer" onclick="selectPdvFromModal('${c.pdv}')"><div class="op-pdv-name">${c.pdv}</div><div class="op-pdv-meta">${c.stack} stack(s) · Aluguel: ${c.aluguel > 0 ? fmtBRL(c.aluguel)+'/mês' : '–'}</div><div class="op-pdv-meta">Comissão: ${c.comissao > 0 ? (c.comissao*100).toFixed(1)+'%' : '–'} · MP: ${c.mp > 0 ? (c.mp*100).toFixed(1)+'%' : '–'}</div><span class="op-pdv-badge ${c.tipo.toLowerCase()}">${c.tipo === 'RUA' ? '🏪 Rua' : '🏢 Condomínio'}</span></div>`).join('');
 }
+// ── Cards interativos: lista de PDVs por trás de cada número ─────────────
+let _drillTipo = null, _drillAba = 'todos';
+function _aggPorPdv(rows) {
+  const m = {};
+  rows.forEach(r => {
+    const n = getCanonicalPdvName(r); if (!n || n === 'Desconhecido') return;
+    const o = m[n] || (m[n] = { pdv: n, lav: 0, sec: 0, receita: 0, vendas: 0 });
+    const c = getRowCycles(r);
+    if (isMaqWash(r)) o.lav += c; else if (isMaqDry(r)) o.sec += c;
+    o.receita += toNum(r[C.total]); if (!isCredito(r)) o.vendas++;
+  });
+  return Object.values(m);
+}
+function _ultimaVendaPorPdv() {
+  const m = {};
+  allRows.forEach(r => {
+    if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return;
+    const d = parseDate(r[C.data]); if (!d) return;
+    const hp = (r[C.hora] || '00:00').split(':'); d.setHours(+hp[0] || 0, +hp[1] || 0, 0);
+    const n = getCanonicalPdvName(r);
+    if (!m[n] || d > m[n]) m[n] = d;
+  });
+  return m;
+}
+function _tempoDesde(d) {
+  if (!d) return 'sem registro';
+  const h = (Date.now() - d.getTime()) / 3600000;
+  if (h < 1) return 'há menos de 1h';
+  if (h < 48) return `há ${Math.floor(h)}h`;
+  return `há ${Math.floor(h / 24)} dias`;
+}
+function _pdvsEsperados() {
+  const filterPdv = document.getElementById('filter-pdv').value;
+  return CUSTOS_PDV.filter(c => !PDVS_ENCERRADOS_MANUAL.has(c.pdv.toLowerCase())
+    && (filterOpType === 'all' || c.tipo === filterOpType) && pdvPassaNucleo(c.pdv)
+    && (filterPdv === 'all' || c.pdv === filterPdv));
+}
+function abrirDetalhe(tipo) { _drillTipo = tipo; _drillAba = tipo === 'saude' ? 'todos' : 'todos'; renderDetalhe();
+  document.getElementById('drill-modal-overlay').classList.add('open'); }
+function fecharDetalhe(e) { if (!e || e.target === document.getElementById('drill-modal-overlay'))
+  document.getElementById('drill-modal-overlay').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharDetalhe(); });
+function filtrarPorPdv(nome) {
+  const sel = document.getElementById('filter-pdv');
+  if (![...sel.options].some(o => o.value === nome)) { const o = document.createElement('option'); o.value = o.textContent = nome; sel.appendChild(o); }
+  sel.value = nome; fecharDetalhe(); applyFilter();
+}
+function _linhaPdv(nome, dotCls, cols) {
+  const safe = nome.replace(/'/g, "\\'");
+  return `<div class="drill-row" role="button" tabindex="0" onclick="filtrarPorPdv('${safe}')" onkeydown="if(event.key==='Enter')filtrarPorPdv('${safe}')">
+    <span class="drill-dot ${dotCls}"></span><span class="drill-nome">${nome}</span>${cols.map(c => `<span class="drill-num">${c}</span>`).join('')}</div>`;
+}
+function renderDetalhe() {
+  const t = _drillTipo, titulo = document.getElementById('drill-title'), resumo = document.getElementById('drill-resumo'),
+        abas = document.getElementById('drill-abas'), lista = document.getElementById('drill-lista');
+  const dias = Math.max(1, getFilteredDaysCount());
+  const agg = _aggPorPdv(filtered); const porNome = Object.fromEntries(agg.map(a => [a.pdv, a]));
+  abas.innerHTML = ''; abas.style.display = 'none';
+  const chip = (v, l) => `<div class="drill-chip"><strong>${v}</strong>${l}</div>`;
+  let html = '';
+
+  if (t === 'saude') {
+    titulo.innerHTML = '<i class="fas fa-heart-pulse" style="color:#14A67E"></i> Saúde da Rede — PDVs';
+    const ult = _ultimaVendaPorPdv(), agora = Date.now();
+    const linhas = _pdvsEsperados().map(c => {
+      const d = ult[c.pdv] || null, h = d ? (agora - d.getTime()) / 3600000 : Infinity;
+      const v24 = allRows.filter(r => getCanonicalPdvName(r) === c.pdv && !isCredito(r) && (() => {
+        const dd = parseDate(r[C.data]); if (!dd) return false; const hp = (r[C.hora] || '00:00').split(':');
+        dd.setHours(+hp[0] || 0, +hp[1] || 0, 0); return agora - dd.getTime() <= 24 * 3600000; })()).length;
+      return { pdv: c.pdv, d, h, v24, torres: c.stack, status: h <= 24 ? 'ok' : h <= 72 ? 'warn' : 'danger' };
+    }).sort((a, b) => b.h - a.h);
+    const ativos = linhas.filter(l => l.status === 'ok').length, s24 = linhas.filter(l => l.status === 'warn').length, s72 = linhas.filter(l => l.status === 'danger').length;
+    resumo.innerHTML = chip(`${ativos}/${linhas.length}`, 'com venda nas últimas 24h') + chip(s24, 'sem venda entre 24h e 72h') + chip(s72, 'sem venda há mais de 72h');
+    abas.style.display = 'flex';
+    abas.innerHTML = [['todos','Todos'],['sem','Sem venda >24h'],['ok','Ativos']].map(([k,l]) =>
+      `<button class="op-tab ${_drillAba===k?'active rua':''}" onclick="_drillAba='${k}';renderDetalhe()">${l}</button>`).join('');
+    const vis = linhas.filter(l => _drillAba === 'todos' || (_drillAba === 'ok' ? l.status === 'ok' : l.status !== 'ok'));
+    html = `<div class="drill-row cab"><span></span><span>PDV</span><span class="drill-num">Última venda</span><span class="drill-num">Vendas 24h</span><span class="drill-num">Torres</span></div>` +
+      vis.map(l => _linhaPdv(l.pdv, l.status === 'ok' ? '' : l.status, [
+        `${_tempoDesde(l.d)}<span class="drill-sub">${l.d ? l.d.toLocaleString('pt-BR', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '—'}</span>`,
+        l.v24.toLocaleString('pt-BR'), l.torres])).join('');
+  }
+  else if (t === 'parque') {
+    titulo.innerHTML = '<i class="fas fa-layer-group" style="color:#0E2A47"></i> Parque Instalado — PDVs com movimento';
+    const linhas = agg.map(a => { const c = findCustoPDV(a.pdv); return { pdv: a.pdv, torres: c ? c.stack : 1, tipo: c ? c.tipo : 'RUA', semCad: !c }; })
+      .sort((a, b) => b.torres - a.torres || a.pdv.localeCompare(b.pdv, 'pt-BR'));
+    const torres = linhas.reduce((s, l) => s + l.torres, 0);
+    resumo.innerHTML = chip(linhas.length, 'PDVs com movimento') + chip(torres, 'torres') + chip(torres * 2, 'máquinas');
+    html = `<div class="drill-row cab"><span></span><span>PDV</span><span class="drill-num">Tipo</span><span class="drill-num">Torres</span><span class="drill-num">Máquinas</span></div>` +
+      linhas.map(l => _linhaPdv(l.pdv, l.semCad ? 'warn' : '', [l.tipo === 'CONDO' ? 'Condomínio' : 'Rua',
+        l.torres + (l.semCad ? '<span class="drill-sub">sem cadastro</span>' : ''), l.torres * 2])).join('');
+  }
+  else if (t === 'mix') {
+    titulo.innerHTML = '<i class="fas fa-rotate" style="color:#1AAFD0"></i> Mix de Ciclos — por PDV';
+    const linhas = agg.filter(a => a.lav + a.sec > 0).sort((a, b) => (b.lav + b.sec) - (a.lav + a.sec));
+    const L = linhas.reduce((s, a) => s + a.lav, 0), S = linhas.reduce((s, a) => s + a.sec, 0);
+    resumo.innerHTML = chip(L.toLocaleString('pt-BR'), 'lavagens') + chip(S.toLocaleString('pt-BR'), 'secagens') + chip(L ? fmtN(S / L * 100, 1) + '%' : '—', 'taxa de secagem');
+    html = `<div class="drill-row cab"><span></span><span>PDV</span><span class="drill-num">Lavagens</span><span class="drill-num">Secagens</span><span class="drill-num">Taxa de secagem</span></div>` +
+      linhas.map(a => _linhaPdv(a.pdv, '', [a.lav.toLocaleString('pt-BR'), a.sec.toLocaleString('pt-BR'), a.lav ? fmtN(a.sec / a.lav * 100, 0) + '%' : '—'])).join('');
+  }
+  else if (t === 'giro') {
+    titulo.innerHTML = '<i class="fas fa-gauge-high" style="color:#0E2A47"></i> Giro &amp; Eficiência — ciclos por máquina/dia';
+    const META = 2.5;
+    const linhas = agg.filter(a => a.lav + a.sec > 0).map(a => { const c = findCustoPDV(a.pdv), maq = (c ? c.stack : 1) * 2;
+      return { pdv: a.pdv, ciclos: a.lav + a.sec, maq, giro: (a.lav + a.sec) / maq / dias }; }).sort((a, b) => b.giro - a.giro);
+    const geral = calcCiclosPorMaquinaDia(filtered, dias);
+    resumo.innerHTML = chip(fmtN(geral.valor, 1), 'média da rede') + chip(fmtN(META, 1), 'meta ideal') + chip(linhas.filter(l => l.giro < META).length, 'PDVs abaixo da meta');
+    const max = Math.max(META, ...linhas.map(l => l.giro));
+    html = `<div class="drill-row cab"><span></span><span>PDV</span><span class="drill-num">Ciclos</span><span class="drill-num">Máquinas</span><span class="drill-num">Ciclos/máq/dia</span></div>` +
+      linhas.map(l => _linhaPdv(l.pdv, l.giro >= META ? '' : l.giro >= META * 0.6 ? 'warn' : 'danger', [l.ciclos.toLocaleString('pt-BR'), l.maq,
+        `${fmtN(l.giro, 1)}<div class="drill-barra"><span class="${l.giro < META ? 'baixo' : ''}" style="width:${Math.min(100, l.giro / max * 100)}%"></span></div>`])).join('');
+  }
+  lista.innerHTML = html.includes('drill-row"') || html.includes('drill-row" ') || html.split('drill-row').length > 2 ? html : '<div class="drill-vazio">Nenhum PDV no período selecionado.</div>';
+}
+
 function selectPdvFromModal(pdvName) {
   const selPdv = document.getElementById('filter-pdv');
   if (selPdv) { if (!Array.from(selPdv.options).find(o => o.value === pdvName)) { const newOpt = document.createElement('option'); newOpt.value = pdvName; newOpt.textContent = pdvName; selPdv.appendChild(newOpt); } selPdv.value = pdvName; applyFilter(); }
