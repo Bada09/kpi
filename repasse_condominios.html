@@ -1158,6 +1158,8 @@ const MOLA_TIPO_MAP = {
   '25085': 'dry',
   '25343': 'wash',
   '25344': 'dry',
+  '25345': 'wash',
+  '25469': 'wash',
   '25472': 'dry',
   '25474': 'wash',
   '26489': 'wash',
@@ -1541,16 +1543,26 @@ function processSourceRows(rows, sourceName) {
     const cliente = (r[0] || '').toLowerCase();
     const maquina = (r[1] || '').toLowerCase();
     const matricula = (r[21] || '').trim();
+    const mola = (r[6] || '').trim();
+
+    const dataStr = r[11] || '';
+    const horaStr = r[12] || '';
+    const dt = parseDateBR(dataStr, horaStr);
+    if (!dt) continue;
 
     let condoKey = null;
     let condoNome = '';
+
+    const isAfterOrOn23Sep2026 = dt >= new Date(2026, 8, 23); // 23/09/2026
 
     // Verifica You Go
     if (
       cliente.includes('you go') || 
       maquina.includes('you go') || 
       maquina.includes('34#') ||
-      MATRICULAS_YOU_GO[matricula]
+      MATRICULAS_YOU_GO[matricula] ||
+      mola.includes('25345') ||
+      (mola.includes('25469') && isAfterOrOn23Sep2026)
     ) {
       condoKey = 'YOU_GO';
       condoNome = 'You Go Vila Mariana';
@@ -1567,12 +1579,7 @@ function processSourceRows(rows, sourceName) {
       condoNome = 'PUQ Perdizes';
     }
 
-    if (!condoKey) continue; // Filtra estritamente apenas estes dois condomínios
-
-    const dataStr = r[11] || '';
-    const horaStr = r[12] || '';
-    const dt = parseDateBR(dataStr, horaStr);
-    if (!dt) continue;
+    if (!condoKey) continue;
 
     const maqInfo = detectMachineType(r);
     const residentInfo = extractResidentAndApt(r[19], r[14], condoKey);

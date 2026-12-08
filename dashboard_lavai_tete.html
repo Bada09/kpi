@@ -302,6 +302,14 @@ tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
   transition:all .18s;white-space:nowrap;
 }
 .btn-op-type:hover{background:#6366f1;color:#fff;border-color:#6366f1}
+.btn-gpa{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 16px;border-radius:7px;font-size:12px;font-weight:800;letter-spacing:.3px;
+  border:1px solid rgba(220,38,38,.35);background:rgba(220,38,38,.07);color:#dc2626;
+  transition:all .18s;white-space:nowrap;
+}
+.btn-gpa:hover{background:rgba(220,38,38,.15)}
+.btn-gpa.active{background:#dc2626;color:#fff;border-color:#dc2626;box-shadow:0 2px 8px rgba(220,38,38,.35)}
 
 .op-modal-overlay{
   position:fixed;inset:0;background:rgba(15,23,42,.55);
@@ -595,9 +603,14 @@ tbody td{padding:9px 12px;font-size:12px;white-space:nowrap;color:var(--text)}
         <i class="fas fa-hand-holding-dollar"></i> Repasse Condomínios
       </a>
     </div>
+    <div style="display:flex;gap:8px;align-items:center">
+    <button class="btn-gpa" id="btn-gpa" onclick="toggleGPA()" title="Mostrar só as vendas dos PDVs com 'Extra' no nome">
+      <i class="fas fa-store"></i> GPA <span id="btn-gpa-label" style="font-weight:600;font-size:11px;opacity:.85">(Extra)</span>
+    </button>
     <button class="btn-op-type" id="btn-op-type-filter" onclick="openOpModal()">
       <i class="fas fa-building"></i> Tipo de Operação <i class="fas fa-chevron-down" style="font-size:10px"></i>
     </button>
+    </div>
   </div>
 
   <!-- MODAL: CLIMA SÃO PAULO -->
@@ -1065,7 +1078,7 @@ const MOLA_TIPO_MAP = {
   '7038': 'wash', '8872': 'dry', '11538': 'wash', '11539': 'dry', '11546': 'wash',
   '11547': 'dry', '11551': 'wash', '11552': 'dry', '11553': 'wash', '11554': 'dry',
   '19973': 'wash', '25004': 'wash', '25005': 'dry', '25006': 'wash', '25007': 'dry',
-  '25343': 'wash', '25472': 'dry', '26489': 'wash', '26490': 'dry'
+  '25343': 'wash', '25344': 'dry', '25345': 'wash', '25469': 'wash', '25472': 'dry', '25474': 'wash', '26489': 'wash', '26490': 'dry'
 };
 
 function isMaqWash(r){
@@ -1243,6 +1256,8 @@ const MATRICULA_PDV_MAP = {
   '707317086': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 2', maquina: 'Secadora' },
   '707317126': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 3', maquina: 'Lavadora' },
   '707317098': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 3', maquina: 'Secadora' },
+  // Terminal novo desde 22/10/2026 — substituiu o 359479550 (You Go 2 Lavadora)
+  '707321962': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 2', maquina: 'Lavadora' },
 };
 
 function enrichRowsFromMatricula(rows) {
@@ -1558,6 +1573,25 @@ async function loadData(){
   document.getElementById('loader').classList.add('hidden');
 }
 
+// ── Filtro GPA (PDVs com "Extra" no nome) ─────────────
+function nucleoAtual(){ const el = document.getElementById('filter-nucleo'); return el ? el.value : 'all'; }
+function pdvPassaNucleo(pdvName){
+  const n = nucleoAtual(); if (n === 'all') return true;
+  const isGpa = String(pdvName || '').toLowerCase().includes('extra');
+  return n === 'GPA' ? isGpa : !isGpa;
+}
+function rowPassaNucleo(r){ return pdvPassaNucleo(getCanonicalPdvName(r)); }
+function syncBotaoGPA(){
+  const b = document.getElementById('btn-gpa'); if (!b) return;
+  b.classList.toggle('active', nucleoAtual() === 'GPA');
+}
+function toggleGPA(){
+  const sel = document.getElementById('filter-nucleo');
+  sel.value = sel.value === 'GPA' ? 'all' : 'GPA';
+  const pdvSel = document.getElementById('filter-pdv'); if (pdvSel) pdvSel.value = 'all';
+  syncBotaoGPA(); applyFilter();
+}
+
 function buildFilters(){
   const selYear = document.getElementById('filter-year');
   const currentYear = selYear ? selYear.value : 'all';
@@ -1655,8 +1689,7 @@ function applyFilter(){
     if (filterYear !== 'all' && d.getFullYear() !== parseInt(filterYear, 10)) return false;
     if (filterMonth !== 'all' && d.getMonth() + 1 !== parseInt(filterMonth, 10)) return false;
     if (filterOpType !== 'all') { const maq = (r[C.maquina] || '').trim(); const custoObj = findCustoPDV(maq); const pdvTipo = custoObj ? custoObj.tipo : 'RUA'; if (pdvTipo !== filterOpType) return false; }
-    const filterNucleo = document.getElementById('filter-nucleo').value;
-    if (filterNucleo !== 'all') { const maq = (r[C.maquina] || '').trim(); const custoObj = findCustoPDV(maq); const pdvName = custoObj ? custoObj.pdv : maq; const isGpa = pdvName.toLowerCase().includes('extra'); if (filterNucleo === 'GPA' && !isGpa) return false; if (filterNucleo === 'OUTROS' && isGpa) return false; }
+    if (!rowPassaNucleo(r)) return false;
     if (filterPdv !== 'all') { const maq = (r[C.maquina] || '').trim(); const custoObj = findCustoPDV(maq); const pdvName = custoObj ? custoObj.pdv : maq; if (pdvName !== filterPdv) return false; }
     if (dtFrom && d < dtFrom) return false; if (dtTo && d > dtTo) return false;
     if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false;
@@ -1746,8 +1779,8 @@ function renderKPIs(){
   document.getElementById('kpi-today-sub').innerHTML = `<i class="fas fa-bullseye" style="color:${pctColor}"></i><span>Meta: ${periodGoal} | <strong style="color:${pctColor}">${pctText}</strong></span>`;
 
   const todayStr = getTodayStr(), yesterdayStr = getYesterdayStr();
-  const todayRows = allRows.filter(r => { if (filterPdv !== 'all') { const custoObj = findCustoPDV((r[C.maquina] || '').trim()); if ((custoObj ? custoObj.pdv : (r[C.maquina] || '').trim()) !== filterPdv) return false; } if (filterOpType !== 'all') { const custoObj = findCustoPDV((r[C.maquina] || '').trim()); if ((custoObj ? custoObj.tipo : 'RUA') !== filterOpType) return false; } if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false; return r[C.data] === todayStr; });
-  const yesterdayRows = allRows.filter(r => { if (filterPdv !== 'all') { const custoObj = findCustoPDV((r[C.maquina] || '').trim()); if ((custoObj ? custoObj.pdv : (r[C.maquina] || '').trim()) !== filterPdv) return false; } if (filterOpType !== 'all') { const custoObj = findCustoPDV((r[C.maquina] || '').trim()); if ((custoObj ? custoObj.tipo : 'RUA') !== filterOpType) return false; } if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false; return r[C.data] === yesterdayStr; });
+  const todayRows = allRows.filter(r => { if (filterPdv !== 'all') { const custoObj = findCustoPDV((r[C.maquina] || '').trim()); if ((custoObj ? custoObj.pdv : (r[C.maquina] || '').trim()) !== filterPdv) return false; } if (filterOpType !== 'all') { const custoObj = findCustoPDV((r[C.maquina] || '').trim()); if ((custoObj ? custoObj.tipo : 'RUA') !== filterOpType) return false; } if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false; if (!rowPassaNucleo(r)) return false; return r[C.data] === todayStr; });
+  const yesterdayRows = allRows.filter(r => { if (filterPdv !== 'all') { const custoObj = findCustoPDV((r[C.maquina] || '').trim()); if ((custoObj ? custoObj.pdv : (r[C.maquina] || '').trim()) !== filterPdv) return false; } if (filterOpType !== 'all') { const custoObj = findCustoPDV((r[C.maquina] || '').trim()); if ((custoObj ? custoObj.tipo : 'RUA') !== filterOpType) return false; } if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false; if (!rowPassaNucleo(r)) return false; return r[C.data] === yesterdayStr; });
   document.getElementById('kpi-today-count').textContent = todayRows.length.toLocaleString('pt-BR');
   document.getElementById('kpi-yesterday-count').textContent = yesterdayRows.length.toLocaleString('pt-BR');
   document.getElementById('kpi-today-yesterday-sub').querySelector('span').textContent = `Hoje: ${todayStr}`;
@@ -2040,7 +2073,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-sync-api').addEventListener('click', syncVmpayAPI);
   document.getElementById('filter-year').onchange = () => { clearDateInputs(); applyFilter(); };
   document.getElementById('filter-month').onchange = () => { clearDateInputs(); applyFilter(); };
-  document.getElementById('filter-nucleo').onchange = () => { clearDateInputs(); applyFilter(); };
+  document.getElementById('filter-nucleo').onchange = () => { syncBotaoGPA(); applyFilter(); };
   document.getElementById('filter-pdv').onchange = () => applyFilter();
   document.getElementById('date-start').onchange = document.getElementById('date-end').onchange = function() { document.querySelectorAll('.btn-range').forEach(b=>b.classList.remove('active')); dtFrom = parseInputDate(document.getElementById('date-start').value, false); dtTo = parseInputDate(document.getElementById('date-end').value, true); document.getElementById('filter-year').value='all'; document.getElementById('filter-month').value='all'; applyFilter(); };
   document.getElementById('loader').classList.remove('hidden');
@@ -2162,6 +2195,7 @@ function renderTrends() {
   allRows.forEach(r => {
     const dateStr = r[C.data]; if (!dateStr) return; const parts = dateStr.split('/'); if (parts.length !== 3) return;
     const ym = `${parts[2]}-${parts[1].padStart(2,'0')}`, pdvName = getCanonicalPdvName(r); if (!pdvName || pdvName === 'Desconhecido') return;
+    if (!pdvPassaNucleo(pdvName)) return;
     if (!pdvMonthly[pdvName]) pdvMonthly[pdvName] = {}; if (!pdvMonthly[pdvName][ym]) pdvMonthly[pdvName][ym] = {val:0, count:0, lav:0, sec:0};
     pdvMonthly[pdvName][ym].val += toNum(r[C.total]); pdvMonthly[pdvName][ym].count += 1;
     if (isMaqWash(r)) pdvMonthly[pdvName][ym].lav += 1; else pdvMonthly[pdvName][ym].sec += 1;
@@ -2293,7 +2327,7 @@ function getFilteredPdvData() {
     if (!pdvMap[maqName]) pdvMap[maqName] = {wash:0, dry:0, receita:0};
     const cycles = getRowCycles(r); if (isMaqWash(r)) pdvMap[maqName].wash += cycles; else if (isMaqDry(r)) pdvMap[maqName].dry += cycles; pdvMap[maqName].receita += toNum(r[C.total]);
   });
-  let result = []; const pdvNomesComDados = new Set(Object.keys(pdvMap)), custosFiltrados = filterOpType === 'all' ? CUSTOS_PDV : CUSTOS_PDV.filter(c => c.tipo === filterOpType);
+  let result = []; const pdvNomesComDados = new Set(Object.keys(pdvMap)), custosFiltrados = (filterOpType === 'all' ? CUSTOS_PDV : CUSTOS_PDV.filter(c => c.tipo === filterOpType)).filter(c => pdvPassaNucleo(c.pdv));
   custosFiltrados.forEach(custo => {
     let dadoKey = pdvMap[custo.pdv] ? custo.pdv : null;
     if (!dadoKey) { const nm = custo.pdv.match(/^(\d+#)/); if (nm) dadoKey = [...pdvNomesComDados].find(k => k.toLowerCase().startsWith(nm[1].toLowerCase())) || null; }
@@ -2424,4 +2458,4 @@ document.addEventListener('DOMContentLoaded', () => { fetchWeatherData(); });
 
 </script>
 </body>
-</html>
+</html>

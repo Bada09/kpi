@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAVAÍ — Relatório You Go Vila Mariana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+:root {
+  --bg-body: #f4f7fb;
+  --bg-card: rgba(15, 23, 42, 0.552);
+  --bg-card-hover: #ffffff;
+  --bg-card-solid: #ffffff;
+  --bg-input: #ffffff;
+  --border: #e2e8f0;
+  --border-focus: rgba(14, 165, 233, 0.55);
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-dim: #94a3b8;
+
+  --primary: #0ea5e9;
+  --primary-glow: rgba(14, 165, 233, 0.22);
+  --secondary: #6366f1;
+  --secondary-glow: rgba(99, 102, 241, 0.2);
+  --accent-repasse: #059669;
+  --accent-repasse-glow: rgba(5, 150, 105, 0.2);
+  --warning: #d97706;
+  --danger: #dc2626;
+  --wash-color: #2563eb;
+  --dry-color: #db2777;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.05);
+  --shadow-glow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+  background-color: var(--bg-body);
+  color: var(--text-main);
+  min-height: 100vh;
+  padding: 24px;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.10) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.1) 0px, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.08) 0px, transparent 50%);
+  background-attachment: fixed;
+}
+
+.container {
+  max-width: 1540px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ── LOADER ── */
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(244, 247, 251, 0.94);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+.loader-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+.loader-spinner {
+  width: 58px;
+  height: 58px;
+  border: 4px solid rgba(99, 102, 241, 0.15);
+  border-top-color: var(--primary);
+  border-right-color: var(--accent-repasse);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+  box-shadow: 0 0 25px var(--primary-glow);
+}
+.loader-text {
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.5px;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── HEADER ── */
+.header-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+.header-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent-repasse));
+}
+.brand-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.brand-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0284c7, #0284c7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #fff;
+  box-shadow: 0 6px 18px var(--primary-glow);
+}
+.brand-text h1 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: rgba(16, 185, 129, 0.15);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.brand-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.badge-fixed-rate {
+  background: rgba(99, 102, 241, 0.15);
+  color: #4f46e5;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 12px;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.btn-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.030);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+.btn-nav:hover {
+  background: rgba(15, 23, 42, 0.060);
+  border-color: rgba(15, 23, 42, 0.120);
+  transform: translateY(-1px);
+}
+.btn-export-excel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #059669, #10b981);
+  border: none;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
+  transition: all 0.2s ease;
+}
+.btn-export-excel:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+  filter: brightness(1.08);
+}
+.btn-export-excel:active {
+  transform: translateY(0);
+}
+
+/* ── FILTERS CARD ── */
+.filters-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.filters-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.filter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 160px;
+}
+.filter-item label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.filter-input, .filter-select {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  color: var(--text-main);
+  font-size: 13px;
+  outline: none;
+  transition: all 0.2s ease;
+  width: 100%;
+}
+.filter-input:focus, .filter-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+.quick-period-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.btn-pill {
+  background: rgba(15, 23, 42, 0.024);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 14px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.btn-pill:hover {
+  background: rgba(15, 23, 42, 0.048);
+  color: var(--text-main);
+}
+.btn-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  box-shadow: 0 2px 10px var(--primary-glow);
+}
+
+/* ── KPI SECTION ── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+.kpi-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(15, 23, 42, 0.096);
+}
+.kpi-card.highlight-repasse {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.03));
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.15);
+}
+.kpi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.kpi-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-muted);
+}
+.kpi-icon-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.030);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: var(--text-muted);
+}
+.kpi-card.highlight-repasse .kpi-icon-box {
+  background: rgba(16, 185, 129, 0.2);
+  color: #059669;
+}
+.kpi-value {
+  font-family: 'Outfit', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--text-main);
+}
+.kpi-card.highlight-repasse .kpi-value {
+  color: #059669;
+  text-shadow: 0 0 20px rgba(52, 211, 153, 0.3);
+}
+.kpi-footer {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── CONDOMINIUM SUMMARY BOXES ── */
+.condo-comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 20px;
+}
+.condo-box {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.condo-box.yougo {
+  border-left: 4px solid var(--primary);
+}
+.condo-box.puq {
+  border-left: 4px solid var(--secondary);
+}
+.condo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.condo-title-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.condo-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 800;
+}
+.condo-box.yougo .condo-avatar {
+  background: rgba(99, 102, 241, 0.2);
+  color: #4f46e5;
+}
+.condo-box.puq .condo-avatar {
+  background: rgba(14, 165, 233, 0.2);
+  color: #0284c7;
+}
+.condo-title {
+  font-size: 17px;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+}
+.condo-loc {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.condo-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  background: #f1f5f9;
+  border-radius: var(--radius-sm);
+  padding: 14px;
+}
+.condo-stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.condo-stat-lbl {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.condo-stat-val {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-main);
+  font-family: 'Outfit', sans-serif;
+}
+.condo-repasse-val {
+  color: #059669;
+}
+.condo-cycles-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.progress-bar-wrap {
+  height: 8px;
+  background: rgba(15, 23, 42, 0.036);
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+}
+.progress-fill-wash {
+  background: var(--wash-color);
+  height: 100%;
+}
+.progress-fill-dry {
+  background: var(--dry-color);
+  height: 100%;
+}
+
+/* ── CHARTS SECTION ── */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 1080px) {
+  .charts-grid { grid-template-columns: 1fr; }
+}
+.chart-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: var(--shadow-sm);
+}
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.chart-title {
+  font-size: 16px;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── ANALYTIC TABLE SECTION ── */
+.table-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-shadow: var(--shadow-sm);
+}
+.table-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.table-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.table-title {
+  font-size: 18px;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+}
+.table-count-badge {
+  background: rgba(99, 102, 241, 0.15);
+  color: #4f46e5;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+.table-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.search-input-wrap {
+  position: relative;
+  min-width: 260px;
+}
+.search-input-wrap i {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.search-input {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px 8px 34px;
+  color: var(--text-main);
+  font-size: 13px;
+  width: 100%;
+  outline: none;
+  transition: all 0.2s ease;
+}
+.search-input:focus {
+  border-color: var(--primary);
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+.custom-table th {
+  background: #f1f5f9;
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.custom-table td {
+  padding: 13px 16px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.024);
+  color: var(--text-main);
+  white-space: nowrap;
+}
+.custom-table tr:hover td {
+  background: rgba(15, 23, 42, 0.018);
+}
+
+/* Badges */
+.badge-machine {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.badge-wash {
+  background: rgba(59, 130, 246, 0.15);
+  color: #2563eb;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+.badge-dry {
+  background: rgba(236, 72, 153, 0.15);
+  color: #db2777;
+  border: 1px solid rgba(236, 72, 153, 0.3);
+}
+.badge-condo {
+  font-weight: 600;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.badge-condo.yougo { color: #4f46e5; }
+.badge-condo.puq { color: #0284c7; }
+
+.badge-repasse-val {
+  background: rgba(16, 185, 129, 0.15);
+  color: #059669;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.cell-morador {
+  font-weight: 600;
+  color: #0f172a;
+}
+.cell-apto {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  color: #b45309;
+  background: rgba(251, 191, 36, 0.1);
+  padding: 2px 8px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+/* ── PAGINATION ── */
+.table-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 4px;
+}
+.pagination-info {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-page {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.btn-page:hover:not(:disabled) {
+  background: rgba(15, 23, 42, 0.060);
+  border-color: rgba(15, 23, 42, 0.120);
+}
+.btn-page.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.btn-page:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── CONSOLIDATED TABLE ── */
+.consolidated-table-wrap {
+  margin-top: 6px;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  body { padding: 14px; }
+  .header-card { flex-direction: column; align-items: flex-start; }
+  .header-actions { width: 100%; justify-content: space-between; }
+  .filters-row { flex-direction: column; }
+  .filter-item { width: 100%; }
+}
+
+/* ── Complementos do relatório PUQ ── */
+.condo-tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:rgba(14,165,233,.12);color:#0369a1;border:1px solid rgba(14,165,233,.3);text-transform:uppercase;letter-spacing:.5px}
+.kpi-grid.six{grid-template-columns:repeat(3,1fr)}
+@media (max-width: 900px){.kpi-grid.six{grid-template-columns:repeat(2,1fr)}}
+@media (max-width: 560px){.kpi-grid.six{grid-template-columns:1fr}}
+.var-up{color:#059669;font-weight:700}.var-down{color:#dc2626;font-weight:700}.var-flat{color:var(--text-dim)}
+.rank-pos{display:inline-flex;width:26px;height:26px;border-radius:8px;align-items:center;justify-content:center;font-weight:800;font-size:12px;background:#f1f5f9;color:var(--text-muted)}
+.rank-pos.top{background:rgba(14,165,233,.14);color:#0369a1}
+.bar-mini{height:6px;border-radius:4px;background:#e2e8f0;overflow:hidden;min-width:90px}
+.bar-mini>span{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#0284c7)}
+.total-row td{background:#f8fafc;font-weight:800;border-top:2px solid var(--border)}
+.period-note{font-size:12px;color:var(--text-muted)}
+.btn-print{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:var(--radius-sm);border:1px solid var(--border);background:#fff;color:var(--text-main);font-weight:600;font-size:13px;cursor:pointer}
+.btn-print:hover{border-color:var(--primary);color:#0369a1}
+.segment-bar{display:flex;gap:6px;padding:5px;background:#eef2f7;border-radius:12px;width:fit-content;flex-wrap:wrap}
+.btn-seg{border:0;background:transparent;padding:9px 18px;border-radius:9px;font-weight:700;font-size:13px;color:var(--text-muted);cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .15s}
+.btn-seg:hover{color:var(--text-main)}
+.btn-seg.active{background:#fff;color:#0369a1;box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.btn-seg[data-seg="NR"].active{color:#b45309}
+.btn-seg[data-seg="ALL"].active{color:#4f46e5}
+.btn-seg .seg-count{font-size:11px;font-weight:700;padding:1px 7px;border-radius:10px;background:#f1f5f9;color:var(--text-muted)}
+.segment-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.nr-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:4px 0 16px}
+.nr-stat{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:#fff}
+.nr-stat .lbl{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-muted);letter-spacing:.4px}
+.nr-stat .val{font-family:'Outfit',sans-serif;font-size:22px;font-weight:700;margin-top:4px}
+.nr-st{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.nr-st.exato{background:rgba(5,150,105,.12);color:#047857}
+.nr-st.aprox{background:rgba(14,165,233,.12);color:#0369a1}
+.nr-st.inc{background:rgba(217,119,6,.12);color:#b45309}
+.badge-nr{display:inline-block;margin-left:6px;font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px;background:rgba(217,119,6,.12);color:#b45309;border:1px solid rgba(217,119,6,.3)}
+@media print{.segment-bar{display:none}}
+.custom-table td,.custom-table th{color:var(--text-main)}
+.kpi-card,.chart-card,.table-card,.filters-card,.header-card{background:#fff}
+@media print{
+  body{background:#fff;padding:0}
+  .filters-card,.header-actions,.table-actions,.table-pagination,.no-print{display:none!important}
+  .kpi-card,.chart-card,.table-card,.header-card{box-shadow:none;break-inside:avoid}
+  .container{gap:14px}
+}
+
+/* ── TELA DE ACESSO ── */
+body.locked{overflow:hidden}
+body.locked .container,body.locked #loader{display:none}
+.gate{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:#f4f7fb;
+  background-image:radial-gradient(at 10% 10%,rgba(14,165,233,.16) 0,transparent 50%),radial-gradient(at 90% 15%,rgba(16,185,129,.12) 0,transparent 50%),radial-gradient(at 50% 100%,rgba(99,102,241,.10) 0,transparent 55%)}
+.gate.hide{opacity:0;visibility:hidden;transition:opacity .45s ease,visibility .45s ease}
+.gate-card{width:100%;max-width:440px;background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:40px 36px 30px;
+  box-shadow:0 20px 50px rgba(15,23,42,.10);position:relative;overflow:hidden;text-align:center}
+.gate-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#0ea5e9,#6366f1,#10b981)}
+.gate-logo{width:68px;height:68px;margin:0 auto 18px;border-radius:20px;background:linear-gradient(135deg,#38bdf8,#0284c7);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;box-shadow:0 10px 24px rgba(14,165,233,.30)}
+.gate-brand{font-family:'Outfit',sans-serif;font-weight:800;letter-spacing:3px;font-size:13px;color:#0284c7;margin-bottom:10px}
+.gate-title{font-family:'Outfit',sans-serif;font-size:26px;font-weight:700;color:#0f172a;line-height:1.2;letter-spacing:-.4px}
+.gate-sub{margin-top:8px;font-size:14px;color:#64748b}
+.gate-condo{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:6px 14px;border-radius:20px;
+  background:rgba(14,165,233,.10);color:#0369a1;font-weight:700;font-size:13px;border:1px solid rgba(14,165,233,.25)}
+.gate-form{margin-top:26px;text-align:left}
+.gate-form label{display:block;font-size:12px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.gate-input-wrap{position:relative}
+.gate-input-wrap .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#94a3b8}
+.gate-input{width:100%;padding:14px 46px 14px 40px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:15px;color:#0f172a;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+.gate-input:focus{border-color:#0ea5e9;box-shadow:0 0 0 4px rgba(14,165,233,.15)}
+.gate-input.err{border-color:#dc2626;box-shadow:0 0 0 4px rgba(220,38,38,.12)}
+.gate-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#94a3b8;cursor:pointer;padding:8px;border-radius:8px}
+.gate-eye:hover{color:#0369a1}
+.gate-btn{width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#0284c7);
+  color:#fff;font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 8px 20px rgba(14,165,233,.30);transition:transform .1s,box-shadow .15s}
+.gate-btn:hover{box-shadow:0 10px 26px rgba(14,165,233,.40)}
+.gate-btn:active{transform:translateY(1px)}
+.gate-msg{min-height:20px;margin-top:12px;font-size:13px;font-weight:600;color:#dc2626;text-align:center}
+.gate-foot{margin-top:18px;padding-top:16px;border-top:1px solid #eef2f7;font-size:12px;color:#94a3b8}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@media (max-width:480px){.gate-card{padding:32px 22px 24px}.gate-title{font-size:22px}}
+@media print{.gate{display:none!important}}
+</style>
+</head>
+<body class="locked">
+
+<!-- TELA DE ACESSO -->
+<div class="gate" id="gate">
+  <div class="gate-card" id="gate-card">
+    <div class="gate-logo"><i class="fas fa-building-user"></i></div>
+    <div class="gate-brand">LAVAÍ</div>
+    <div class="gate-title">Bem-vindo ao dashboard<br>do seu condomínio</div>
+    <div class="gate-sub">Acompanhe as lavagens, secagens e o repasse do seu condomínio.</div>
+    <div class="gate-condo"><i class="fas fa-location-dot"></i> You Go Vila Mariana</div>
+    <form class="gate-form" id="gate-form" autocomplete="off">
+      <label for="gate-pass">Senha de acesso</label>
+      <div class="gate-input-wrap">
+        <i class="fas fa-lock ic"></i>
+        <input type="password" id="gate-pass" class="gate-input" placeholder="Digite a senha" autofocus>
+        <button type="button" class="gate-eye" id="gate-eye" aria-label="Mostrar senha"><i class="fas fa-eye"></i></button>
+      </div>
+      <button type="submit" class="gate-btn"><i class="fas fa-arrow-right-to-bracket"></i> Entrar</button>
+      <div class="gate-msg" id="gate-msg"></div>
+    </form>
+    <div class="gate-foot">Dúvidas sobre o acesso? Fale com a administração LAVAÍ.</div>
+  </div>
+</div>
+
+<!-- LOADER -->
+<div id="loader" class="loader-overlay">
+  <div class="loader-spinner"></div>
+  <div class="loader-text">Carregando o histórico do You Go Vila Mariana...</div>
+</div>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header class="header-card">
+    <div class="brand-wrapper">
+      <div class="brand-icon"><i class="fas fa-building-user"></i></div>
+      <div class="brand-text">
+        <h1><span id="titulo-seg">You Go Vila Mariana</span> <span class="condo-tag">Histórico completo</span></h1>
+        <div class="brand-subtitle">
+          <span><i class="fas fa-location-dot"></i> 34# Gestão You Go Vila Mariana • 3 Stacks • Fonte: PayBlu</span>
+          <span class="badge-fixed-rate"><i class="fas fa-coins"></i> Repasse R$ 2,00 / operação</span>
+          <span class="period-note" id="periodo-dados">—</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="repasse_condominios.html" class="btn-nav"><i class="fas fa-arrow-left"></i> Repasse Condomínios</a>
+      <button class="btn-print" onclick="window.print()"><i class="fas fa-print"></i> Imprimir / PDF</button>
+      <button class="btn-export-excel" onclick="exportRelatorioExcel()"><i class="fas fa-file-excel"></i> Exportar Excel</button>
+    </div>
+  </header>
+
+  <!-- FILTERS -->
+  <section class="filters-card">
+    <div class="segment-row">
+      <div class="segment-bar" id="segment-bar" style="display:none">
+        <button class="btn-seg active" data-seg="PUQ" onclick="setSegment('PUQ')"><i class="fas fa-building-user"></i> PUQ Perdizes <span class="seg-count" id="seg-count-PUQ">0</span></button>
+        <button class="btn-seg" data-seg="NR" onclick="setSegment('NR')"><i class="fas fa-user-tag"></i> NR <span class="seg-count" id="seg-count-NR">0</span></button>
+        <button class="btn-seg" data-seg="ALL" onclick="setSegment('ALL')"><i class="fas fa-layer-group"></i> Consolidado <span class="seg-count" id="seg-count-ALL">0</span></button>
+      </div>
+      <span class="period-note" id="seg-desc">Operações regulares do condomínio (sem NR)</span>
+    </div>
+    <div class="filters-row">
+      <div class="filter-item" style="max-width: 220px;">
+        <label><i class="fas fa-soap"></i> Tipo de Máquina</label>
+        <select id="filter-maq-type" class="filter-select" onchange="applyFilters()">
+          <option value="all">Todas as Operações</option>
+          <option value="wash">Apenas Lavadoras</option>
+          <option value="dry">Apenas Secadoras</option>
+        </select>
+      </div>
+      <div class="filter-item" style="max-width: 170px;">
+        <label><i class="fas fa-calendar-day"></i> De</label>
+        <input type="text" id="date-start" class="filter-input" placeholder="dd/mm/aaaa">
+      </div>
+      <div class="filter-item" style="max-width: 170px;">
+        <label><i class="fas fa-calendar-day"></i> Até</label>
+        <input type="text" id="date-end" class="filter-input" placeholder="dd/mm/aaaa">
+      </div>
+      <div class="filter-item" style="max-width: 120px; align-self: flex-end;">
+        <button class="btn-nav" style="width: 100%; justify-content: center; padding: 10px;" onclick="resetFilters()">
+          <i class="fas fa-rotate-left"></i> Limpar
+        </button>
+      </div>
+    </div>
+    <div class="quick-period-pills" id="quick-pills">
+      <span style="font-size: 11px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; margin-right: 6px;">Atalhos:</span>
+      <button class="btn-pill active" data-period="all" onclick="setQuickPeriod('all')">Todo o Histórico</button>
+      <button class="btn-pill" data-period="this_month" onclick="setQuickPeriod('this_month')">Este Mês</button>
+      <button class="btn-pill" data-period="last_month" onclick="setQuickPeriod('last_month')">Mês Passado</button>
+      <button class="btn-pill" data-period="12m" onclick="setQuickPeriod('12m')">Últimos 12 meses</button>
+      <!-- anos inseridos dinamicamente -->
+    </div>
+  </section>
+
+  <!-- KPI CARDS -->
+  <section class="kpi-grid six">
+    <div class="kpi-card highlight-repasse">
+      <div class="kpi-header">
+        <span class="kpi-title">Repasse ao Condomínio</span>
+        <div class="kpi-icon-box"><i class="fas fa-hand-holding-dollar"></i></div>
+      </div>
+      <div class="kpi-value" id="kpi-repasse">R$ 0,00</div>
+      <div class="kpi-footer"><i class="fas fa-check-circle" style="color:#059669"></i><span id="kpi-repasse-sub">R$ 2,00 por operação paga</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span class="kpi-title">Operações / Ciclos</span>
+        <div class="kpi-icon-box"><i class="fas fa-rotate"></i></div>
+      </div>
+      <div class="kpi-value" id="kpi-ops">0</div>
+      <div class="kpi-footer"><span id="kpi-ops-sub">0 lavagens • 0 secagens</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span class="kpi-title">Faturamento Bruto</span>
+        <div class="kpi-icon-box"><i class="fas fa-wallet"></i></div>
+      </div>
+      <div class="kpi-value" id="kpi-fat">R$ 0,00</div>
+      <div class="kpi-footer"><span id="kpi-fat-sub">Ticket médio R$ 0,00</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span class="kpi-title">Média Mensal de Repasse</span>
+        <div class="kpi-icon-box"><i class="fas fa-calendar-check"></i></div>
+      </div>
+      <div class="kpi-value" id="kpi-media">R$ 0,00</div>
+      <div class="kpi-footer"><span id="kpi-media-sub">0 meses com operação</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span class="kpi-title">Melhor Mês</span>
+        <div class="kpi-icon-box"><i class="fas fa-trophy"></i></div>
+      </div>
+      <div class="kpi-value" id="kpi-best">—</div>
+      <div class="kpi-footer"><span id="kpi-best-sub">—</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span class="kpi-title">Consumo Total de Químicos</span>
+        <div class="kpi-icon-box"><i class="fas fa-flask"></i></div>
+      </div>
+      <div class="kpi-value" id="kpi-quimicos">0 L</div>
+      <div class="kpi-footer"><span id="kpi-quimicos-sub">0 L detergente • 0 L amaciante</span></div>
+    </div>
+  </section>
+
+  <!-- CHARTS -->
+  <section class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title"><i class="fas fa-chart-column" style="color: var(--primary);"></i> Evolução Mensal — Repasse (R$) e Operações</div>
+      </div>
+      <div id="chart-timeline" style="min-height: 330px;"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title"><i class="fas fa-chart-pie" style="color: var(--secondary);"></i> Lavagens × Secagens</div>
+      </div>
+      <div id="chart-mix" style="min-height: 330px;"></div>
+    </div>
+  </section>
+
+  <!-- HISTÓRICO MENSAL -->
+  <section class="table-card">
+    <div class="table-top-bar">
+      <div class="table-title-wrap">
+        <i class="fas fa-calendar-days" style="color: var(--primary);"></i>
+        <div class="table-title">Histórico Mensal de Repasse</div>
+        <span class="table-count-badge" id="mensal-count">0 meses</span>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="custom-table" id="mensal-table">
+        <thead>
+          <tr>
+            <th>Mês</th><th>Lavagens</th><th>Secagens</th><th>Operações</th>
+            <th>Faturamento Bruto</th><th>Repasse</th>
+          </tr>
+        </thead>
+        <tbody id="mensal-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- CONCILIAÇÃO NR -->
+  <section class="table-card" id="nr-panel">
+    <div class="table-top-bar">
+      <div class="table-title-wrap">
+        <i class="fas fa-code-compare" style="color:#d97706"></i>
+        <div class="table-title">Cruzamento NR — Planilha ERP Vending × VendTEF</div>
+        <span class="table-count-badge" id="nr-total-badge">0 operações</span>
+      </div>
+      <div class="table-actions">
+        <select id="nr-status-filter" class="filter-select" style="width:auto" onchange="renderNRTable()">
+          <option value="all">Todas</option>
+          <option value="Casada (horário exato)">Casadas (horário exato)</option>
+          <option value="Casada (±2 min)">Casadas (±2 min)</option>
+          <option value="Incluída (sem par no VendTEF)">Incluídas (sem par no VendTEF)</option>
+        </select>
+        <button class="btn-nav" onclick="exportNRExcel()"><i class="fas fa-download"></i> Exportar cruzamento</button>
+      </div>
+    </div>
+    <div class="nr-stats" id="nr-stats"></div>
+    <div class="table-responsive" style="max-height:420px;overflow:auto">
+      <table class="custom-table">
+        <thead><tr><th>Status</th><th>Data</th><th>Hora planilha</th><th>Hora VendTEF</th><th>Δ seg</th><th>Tipo</th><th>Usuário (planilha)</th><th>Morador (VendTEF)</th><th>Valor</th></tr></thead>
+        <tbody id="nr-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- EXTRATO -->
+  <section class="table-card">
+    <div class="table-top-bar">
+      <div class="table-title-wrap">
+        <i class="fas fa-receipt" style="color: var(--accent-repasse);"></i>
+        <div class="table-title">Extrato Analítico de Transações</div>
+        <span class="table-count-badge" id="table-total-count">0 registros</span>
+      </div>
+      <div class="table-actions">
+        <div class="search-input-wrap">
+          <i class="fas fa-magnifying-glass"></i>
+          <input type="text" id="search-resident" class="search-input" placeholder="Buscar morador, apto ou data..." oninput="applyFilters()">
+        </div>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="custom-table" id="analytic-table">
+        <thead>
+          <tr><th>Data</th><th>Hora</th><th>Tipo</th><th>Morador</th><th>Apartamento</th><th>Valor</th><th>Repasse</th><th>Pagamento</th></tr>
+        </thead>
+        <tbody id="analytic-tbody"></tbody>
+      </table>
+    </div>
+    <div class="table-pagination">
+      <div class="pagination-info" id="pagination-info">Mostrando 0 a 0 de 0 operações</div>
+      <div class="pagination-controls" id="pagination-controls"></div>
+    </div>
+  </section>
+
+  <div class="period-note" style="text-align:center;padding-bottom:12px">LAVAÍ • Relatório gerado em <span id="gerado-em"></span></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// CONSTANTES E CONFIGURAÇÕES DE REPASSE
+// ══════════════════════════════════════════════════════
+const REPASSE_VALOR_UNITARIO = 2.00; // R$ 2,00 por operação
+const ML_DETERGENTE_POR_LAVAGEM = 50;
+const ML_AMACIANTE_POR_LAVAGEM = 60;
+
+const YOU_GO_PDV = '34# Gestão You Go Vila Mariana';
+const PUQ_PDV = '31# Gestão PUQ - Perdizes';
+
+const MATRICULAS_YOU_GO = {
+  '359476934': { torre: 'You Go 1', maquina: 'Lavadora' },
+  '707316858': { torre: 'You Go 1', maquina: 'Secadora' },
+  '359479550': { torre: 'You Go 2', maquina: 'Lavadora' },
+  '707317086': { torre: 'You Go 2', maquina: 'Secadora' },
+  '707317126': { torre: 'You Go 3', maquina: 'Lavadora' },
+  '707317098': { torre: 'You Go 3', maquina: 'Secadora' }
+};
+
+const MOLA_TIPO_MAP = {
+  '1': 'wash',
+  '5931': 'wash',
+  '6673': 'dry',
+  '7008': 'wash',
+  '7009': 'dry',
+  '7038': 'wash',
+  '8872': 'dry',
+  '11538': 'wash',
+  '11539': 'dry',
+  '11546': 'wash',
+  '11547': 'dry',
+  '11551': 'wash',
+  '11552': 'dry',
+  '11553': 'wash',
+  '11554': 'dry',
+  '19973': 'wash',
+  '25004': 'wash',
+  '25005': 'dry',
+  '25006': 'wash',
+  '25007': 'dry',
+  '25084': 'dry',
+  '25085': 'wash',
+  '25343': 'wash',
+  '25344': 'dry',
+  '25345': 'wash',
+  '25469': 'wash',
+  '25472': 'dry',
+  '25474': 'wash',
+  '26489': 'wash',
+  '26490': 'dry'
+};
+
+// ══════════════════════════════════════════════════════
+// ESTADO GLOBAL
+// ══════════════════════════════════════════════════════
+let rawTransactions = [];
+let filteredTransactions = [];
+let currentPage = 1;
+const pageSize = 20;
+
+let fpStart = null, fpEnd = null;
+let chartTimeline = null, chartMix = null;
+
+// ══════════════════════════════════════════════════════
+// CARREGAMENTO E PROCESSAMENTO DE DADOS
+// ══════════════════════════════════════════════════════
+async function initDashboard() {
+  showLoader(true);
+  try {
+    await loadDataSources();
+    initFlatpickr();
+    buildYearPills();
+    updatePeriodoDados();
+    applyFilters();
+  } catch (err) {
+    console.error('Erro ao inicializar dashboard:', err);
+    alert('Ocorreu um erro ao carregar os dados locais: ' + err.message);
+  } finally {
+    showLoader(false);
+  }
+}
+
+function showLoader(show) {
+  const el = document.getElementById('loader');
+  if (el) {
+    if (show) el.classList.remove('hidden');
+    else el.classList.add('hidden');
+  }
+}
+
+async function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    const isLocal = window.location.protocol === 'file:';
+    s.src = isLocal ? src : (src + '?v=' + Date.now());
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+async function tryLoad(varName, src) {
+  if (!window[varName]) {
+    try { await loadScript(src); } catch(e) {}
+  }
+}
+
+function parseCSV(csvText) {
+  if (!csvText) return [];
+  const lines = csvText.split('\n');
+  const result = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line) continue;
+    
+    // Tratamento de aspas e ponto-e-vírgula
+    const row = [];
+    let cur = '', inQuotes = false;
+    for (let c = 0; c < line.length; c++) {
+      const ch = line[c];
+      if (ch === '"') {
+        inQuotes = !inQuotes;
+      } else if (ch === ';' && !inQuotes) {
+        row.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    row.push(cur.trim());
+    result.push(row);
+  }
+  return result;
+}
+
+// ══════════════════════════════════════════════════════
+// MOTOR DE IDENTIFICAÇÃO DE MORADORES E APARTAMENTOS (YOU GO & CONDOMÍNIOS)
+// ══════════════════════════════════════════════════════
+function cleanStrResident(s) {
+  if (!s) return '';
+  return String(s)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
+function tokenizeResident(name) {
+  const clean = cleanStrResident(name).toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
+  const stopWords = new Set(['de', 'da', 'do', 'dos', 'das', 'e', 'em', 'para', 'com']);
+  return clean.split(/\s+/).filter(t => t.length > 1 && !stopWords.has(t));
+}
+
+// Extração direta de morador e apartamento via regex estrito com word boundary
+function extractDirectUserAndApt(userRaw, nsuRaw) {
+  let user = (userRaw || '').trim();
+  let nsu = (nsuRaw || '').trim();
+  if (!user && !nsu) return { name: 'Não Identificado', apt: '' };
+
+  let morador = user;
+  let apt = '';
+
+  // 1. Verifica no campo usuário (ex: "GLAUCIO PINHEIRO DE ARAUJO apto - 17", "Silvia - Apt 87", "RODRIGO apto 163")
+  const aptRegex = /[\s\-–,.:]+(?:\b(?:apto|apt|ap|apartamento|unidade|bloco|apot)\b)[\s\-–.:#]*([a-zA-Z0-9]+(?:\s*[a-zA-Z])?)/i;
+  const match = user.match(aptRegex);
+  if (match) {
+    apt = match[1].trim();
+    morador = user.substring(0, match.index).trim();
+  } else {
+    // 2. Verifica se o usuário termina com hífen + número (ex: "Nome - 122")
+    const mHyphen = user.match(/[\s\-–,.:]+\-\s*([0-9]{1,4}[a-zA-Z]?)$/);
+    if (mHyphen) {
+      apt = mHyphen[1].trim();
+      morador = user.substring(0, mHyphen.index).trim();
+    } else {
+      // 3. Verifica no NSU (muito comum no PayBlu)
+      const nsuMatch = nsu.match(/(?:\b(?:apto|apt|ap|apartamento|unidade|bloco|apot)\b)[\s\-–.:#]*([a-zA-Z0-9]+)/i);
+      if (nsuMatch) {
+        apt = nsuMatch[1].trim();
+        morador = user;
+      }
+    }
+  }
+
+  // Limpa pontuações residuais no nome do morador
+  morador = morador.replace(/[\s\-–,.:]+$/, '').trim();
+  if (apt) {
+    apt = apt.replace(/^(?:apto|apt|ap|apartamento|unidade|bloco|apot)[\s\-–.:#]*/i, '').trim();
+  }
+
+  return {
+    name: morador || user || 'Não Identificado',
+    apt: apt || ''
+  };
+}
+
+// Dicionário e índice mestre de apartamentos (acumulado de todas as transações)
+const MASTER_RESIDENT_APT_MAP = {};      // normName -> apt (ex: "glaucio pinheiro de araujo" -> "17")
+const MASTER_RESIDENT_TOKENS = [];       // [{ tokenSet, tokens, normName, apt }]
+const KNOWN_FIXED_RESIDENTS = {
+  'tabajara tenorio dias': '94',
+  'tabajara tenorio': '94',
+  'tabajara': '94',
+  'paulino britto': '87',
+  'paulino s l bitto neto': '87',
+  'paulino s l bitto': '87',
+  'kristjan rappu': '82',
+  'kristjan': '82',
+  'thamara batista': '14',
+  'bete': '51',
+  'lpg cultura': '34',
+  'quadro phigor': '168'
+};
+
+function formatAptNumber(apt) {
+  if (!apt || apt === '–' || apt === 'Não Informado') return 'Não Informado';
+  const numOnly = String(apt).replace(/^(?:apto|apt|ap|apartamento|unidade|bloco|apot)[\s\-–.:#]*/i, '').trim();
+  return numOnly ? `apto ${numOnly}` : apt;
+}
+
+// Constrói índice global com 100% das transações de todas as fontes
+function buildMasterResidentAptIndex(allSourceRowsList) {
+  if (!Array.isArray(allSourceRowsList)) return;
+  allSourceRowsList.forEach(rows => {
+    if (!Array.isArray(rows)) return;
+    rows.forEach(r => {
+      if (r.length < 15) return;
+      const userRaw = r[19] || '';
+      const nsuRaw = r[14] || '';
+      const { name, apt } = extractDirectUserAndApt(userRaw, nsuRaw);
+      if (name && apt && name.length > 2 && name !== 'Não Identificado' && name.toLowerCase() !== 'unknown') {
+        const norm = cleanStrResident(name).toLowerCase().replace(/\s+/g, ' ').trim();
+        if (!MASTER_RESIDENT_APT_MAP[norm]) {
+          MASTER_RESIDENT_APT_MAP[norm] = apt;
+          const tokens = tokenizeResident(norm);
+          if (tokens.length > 0) {
+            MASTER_RESIDENT_TOKENS.push({
+              tokenSet: new Set(tokens),
+              tokens,
+              normName: norm,
+              apt
+            });
+          }
+        }
+      }
+    });
+  });
+  console.log(`Índice mestre de moradores You Go construído: ${Object.keys(MASTER_RESIDENT_APT_MAP).length} moradores indexados.`);
+}
+
+// Extrai nome limpo do morador e apartamento com resolução global inteligente
+function extractResidentAndApt(userRaw, nsuRaw, condoKey) {
+  let user = (userRaw || '').trim();
+  let nsu = (nsuRaw || '').trim();
+  if (!user && !nsu) {
+    return { name: 'Não Identificado', apt: 'Não Informado' };
+  }
+
+  // 1. Extração direta da linha atual
+  const direct = extractDirectUserAndApt(user, nsu);
+  if (direct.apt) {
+    return {
+      name: direct.name,
+      apt: formatAptNumber(direct.apt)
+    };
+  }
+
+  const morador = direct.name;
+  if (!morador || morador === 'Não Identificado' || morador.toLowerCase() === 'unknown' || morador.toLowerCase() === 'morador') {
+    return { name: morador || 'Não Identificado', apt: 'Não Informado' };
+  }
+
+  const norm = cleanStrResident(morador).toLowerCase().replace(/\s+/g, ' ').trim();
+
+  // 2. Consulta tabela fixa de apelidos/casos especiais
+  if (KNOWN_FIXED_RESIDENTS[norm]) {
+    return { name: morador, apt: formatAptNumber(KNOWN_FIXED_RESIDENTS[norm]) };
+  }
+
+  // 3. Match exato no índice histórico
+  if (MASTER_RESIDENT_APT_MAP[norm]) {
+    return { name: morador, apt: formatAptNumber(MASTER_RESIDENT_APT_MAP[norm]) };
+  }
+
+  // 4. Match parcial / subset de tokens (ex: "Aline Amaral" subset de "Aline Amaral Ferreira apto 114")
+  const uTokens = tokenizeResident(norm);
+  if (uTokens.length > 0) {
+    let bestApt = null;
+    let bestOverlap = 0;
+
+    for (const item of MASTER_RESIDENT_TOKENS) {
+      // É subset completo? (ex: "Michel Braga" contido em "michel sanches braga")
+      const isSubset = uTokens.every(t => item.tokenSet.has(t));
+      if (isSubset) {
+        return { name: morador, apt: formatAptNumber(item.apt) };
+      }
+
+      // Maior sobreposição de tokens (mínimo 2)
+      let overlap = 0;
+      for (const t of uTokens) {
+        if (item.tokenSet.has(t)) overlap++;
+      }
+      if (overlap >= 2 && overlap > bestOverlap) {
+        bestOverlap = overlap;
+        bestApt = item.apt;
+      }
+    }
+
+    if (bestApt) {
+      return { name: morador, apt: formatAptNumber(bestApt) };
+    }
+  }
+
+  return {
+    name: morador || 'Não Identificado',
+    apt: 'Não Informado'
+  };
+}
+
+// Detecta tipo de máquina (Lavadora / Secadora)
+function detectMachineType(row) {
+  const matr = (row[21] || '').trim();
+  if (MATRICULAS_YOU_GO[matr]) {
+    return {
+      type: MATRICULAS_YOU_GO[matr].maquina,
+      torre: MATRICULAS_YOU_GO[matr].torre,
+      isWash: MATRICULAS_YOU_GO[matr].maquina === 'Lavadora'
+    };
+  }
+
+  const prod = (row[5] || '').toUpperCase();
+  if (prod.includes('LAV')) return { type: 'Lavadora', torre: '', isWash: true };
+  if (prod.includes('SEC')) return { type: 'Secadora', torre: '', isWash: false };
+
+  const mola = (row[6] || '').trim().toUpperCase();
+  const molaCode = mola.split(' ')[0].trim();
+  if (MOLA_TIPO_MAP[molaCode] === 'wash') return { type: 'Lavadora', torre: '', isWash: true };
+  if (MOLA_TIPO_MAP[molaCode] === 'dry') return { type: 'Secadora', torre: '', isWash: false };
+  if (mola.includes('LAVA')) return { type: 'Lavadora', torre: '', isWash: true };
+  if (mola.includes('SECA')) return { type: 'Secadora', torre: '', isWash: false };
+
+  return { type: 'Lavadora', torre: '', isWash: true }; // Padrão seguro
+}
+
+function parseNumber(val) {
+  if (!val) return 0;
+  if (typeof val === 'number') return val;
+  const clean = String(val).replace('R$', '').replace(/\s/g, '').replace('.', '').replace(',', '.');
+  const n = parseFloat(clean);
+  return isNaN(n) ? 0 : n;
+}
+
+function parseDateBR(dateStr, timeStr) {
+  if (!dateStr) return null;
+  const parts = dateStr.split('/');
+  if (parts.length !== 3) return null;
+  const d = parseInt(parts[0], 10);
+  const m = parseInt(parts[1], 10) - 1;
+  const y = parseInt(parts[2], 10);
+
+  let hh = 0, mm = 0, ss = 0;
+  if (timeStr) {
+    const tparts = timeStr.split(':');
+    if (tparts.length >= 2) {
+      hh = parseInt(tparts[0], 10) || 0;
+      mm = parseInt(tparts[1], 10) || 0;
+      ss = parseInt(tparts[2], 10) || 0;
+    }
+  }
+  return new Date(y, m, d, hh, mm, ss);
+}
+
+async function loadDataSources() {
+  rawTransactions = [];
+
+  // O PUQ Perdizes é atualizado pelo robô apenas via VendTEF
+  await tryLoad('LAVAI_PAYBLU_DATA', 'payblu_local.js');
+  if (!window.LAVAI_PAYBLU_DATA) {
+    throw new Error('payblu_local.js não encontrado. Coloque estes arquivos na mesma pasta dos dados do robô.');
+  }
+  const vendtefRows = []; // O You Go não tem vendas no VendTEF: fonte única = PayBlu
+  const payRowsAll = parseCSV(window.LAVAI_PAYBLU_DATA || '');
+  // Deduplicação PayBlu x VendTEF (mesma data|hora|valor|matrícula não é recontada)
+  const rk = r => `${(r[11]||'').trim()}|${(r[12]||'').trim().slice(0,5)}|${parseNumber(r[9]||0).toFixed(2)}`;
+  const seen = new Set(vendtefRows.map(rk));
+  const seenNsu = new Set();
+  const payRows = payRowsAll.filter(r => {
+    if (r[0] === 'Cliente') return false;
+    const k = rk(r); if (seen.has(k)) return false;
+    const n = (r[14]||'').trim(); if (n) { if (seenNsu.has(n)) return false; seenNsu.add(n); }
+    return true;
+  });
+
+  buildMasterResidentAptIndex([vendtefRows, payRows]);
+  processSourceRows(vendtefRows, 'VendTEF');
+  processSourceRows(payRows, 'PayBlu');
+
+
+  rawTransactions.sort((a, b) => b.timestamp - a.timestamp);
+  console.log(`Carregadas ${rawTransactions.length} transações do You Go Vila Mariana.`);
+}
+
+// ══════════════════════════════════════════════════════
+// PLANILHA NR (Análise Fábio NR) — [data, hora, L/S, valor, usuário]
+// Fonte: portal ERP Vending. Para atualizar, substitua esta lista.
+// ══════════════════════════════════════════════════════
+const NR_PLANILHA = [];
+
+const NR_TOLERANCIA_SEG = 120;   // diferença máxima de horário para casar (aprox.)
+let nrConciliacao = { total: 0, exato: 0, aprox: 0, jaNR: 0, incluidas: 0, offsetH: 0, linhas: [] };
+
+function nrNormNome(s) { return cleanStrResident(s).toLowerCase().replace(/\s+/g, ' ').trim(); }
+
+// Casa cada operação da planilha com uma transação do VendTEF (1 para 1):
+//   1º horário idêntico (mesmo dia e segundo) + mesmo tipo de máquina
+//   2º horário até ±2 min, mesmo tipo e mesmo valor (desempate pelo nome do usuário)
+//   3º sem par → a operação é incluída no histórico como NR (fonte "Planilha NR")
+// Também testa deslocamento de fuso (−3h/+3h) e usa o que mais casar.
+function conciliarNR() {
+  const cand = rawTransactions.filter(t => t.condoKey === 'PUQ_PERDIZES');
+  const nrItens = NR_PLANILHA.map((n, idx) => {
+    const dt = parseDateBR(n[0], n[1]);
+    return { idx, dataStr: n[0], horaStr: n[1], isWash: n[2] === 'L', valor: +n[3], usuario: n[4] || '', ts: dt ? dt.getTime() : NaN };
+  }).filter(n => !isNaN(n.ts));
+
+  // índice por tipo de máquina e minuto para busca rápida
+  const buildIdx = () => {
+    const idx = {};
+    cand.forEach(t => {
+      const k = `${t.isWash ? 'L' : 'S'}|${Math.floor(t.timestamp / 60000)}`;
+      (idx[k] = idx[k] || []).push(t);
+    });
+    return idx;
+  };
+  const idx = buildIdx();
+
+  const tentar = (offsetMs, aplicar) => {
+    const usados = new Set();
+    const res = [];
+    nrItens.forEach(n => {
+      const ts = n.ts + offsetMs;
+      const tipo = n.isWash ? 'L' : 'S';
+      const min = Math.floor(ts / 60000);
+      let melhor = null, melhorScore = Infinity, modo = null;
+      for (let m = min - 2; m <= min + 2; m++) {
+        (idx[`${tipo}|${m}`] || []).forEach(t => {
+          if (usados.has(t)) return;
+          const diff = Math.abs(t.timestamp - ts) / 1000;
+          if (diff > NR_TOLERANCIA_SEG) return;
+          const exato = diff < 1;
+          if (!exato && Math.abs(t.valor - n.valor) > 0.02) return;
+          const mesmoNome = n.usuario && nrNormNome(t.morador).includes(nrNormNome(n.usuario).split(' ')[0]);
+          const score = diff - (mesmoNome ? 30 : 0);
+          if (score < melhorScore) { melhorScore = score; melhor = t; modo = exato ? 'exato' : 'aprox'; }
+        });
+      }
+      if (melhor) usados.add(melhor);
+      res.push({ n, t: melhor, modo: melhor ? modo : 'incluida' });
+    });
+    return res;
+  };
+
+  // escolhe o deslocamento de fuso com mais casamentos
+  let melhorOffset = 0, melhorRes = null, melhorQtd = -1;
+  [0, -3, 3].forEach(h => {
+    const r = tentar(h * 3600000);
+    const q = r.filter(x => x.t).length;
+    if (q > melhorQtd) { melhorQtd = q; melhorRes = r; melhorOffset = h; }
+  });
+
+  const c = { total: nrItens.length, exato: 0, aprox: 0, jaNR: 0, incluidas: 0, offsetH: melhorOffset, linhas: [] };
+  melhorRes.forEach(({ n, t, modo }) => {
+    if (t) {
+      if (t.isNR) c.jaNR++;
+      t.isNR = true;
+      t.nrMatch = modo;
+      if ((!t.morador || t.morador === 'Não Identificado') && n.usuario) t.morador = n.usuario;
+      if (modo === 'exato') c.exato++; else c.aprox++;
+      c.linhas.push({ status: modo === 'exato' ? 'Casada (horário exato)' : 'Casada (±2 min)', n, t });
+    } else {
+      const dt = new Date(n.ts);
+      const res = extractResidentAndApt(n.usuario, '', 'PUQ_PERDIZES');
+      const novo = {
+        id: `NR-${n.idx}`, source: 'Planilha NR', condoKey: 'PUQ_PERDIZES', condoNome: 'PUQ Perdizes',
+        dataStr: n.dataStr, horaStr: n.horaStr, dateObj: dt, timestamp: n.ts,
+        year: dt.getFullYear(), month: dt.getMonth() + 1,
+        tipoMaquina: n.isWash ? 'Lavadora' : 'Secadora', isWash: n.isWash, torre: n.isWash ? 'NR - Lavadora 1' : 'NR - Secadora 1',
+        morador: n.usuario || 'Não Identificado', apartamento: res.apt,
+        valor: n.valor, repasse: n.valor > 0 ? REPASSE_VALOR_UNITARIO : 0,
+        pagamento: 'NR (ERP)', isNR: true, nrMatch: 'incluida', rawRow: []
+      };
+      rawTransactions.push(novo);
+      c.incluidas++;
+      c.linhas.push({ status: 'Incluída (sem par no VendTEF)', n, t: novo });
+    }
+  });
+  nrConciliacao = c;
+  console.log('Conciliação NR:', c);
+}
+
+// Operações NR: identificadas pelo sufixo "NR" no produto (ex.: "Lavadora NR", "Secadora NR")
+// Molas exclusivas do NR no PUQ Perdizes
+const MOLAS_NR = {
+  '25085': { torre: 'NR - Lavadora 1', isWash: true },
+  '25084': { torre: 'NR - Secadora 1', isWash: false }
+};
+function molaCode(r) { return String(r[6] || '').trim().split(/\s+/)[0]; }
+// A partir de 01/05/2026 o NR passa a usar também estas molas
+const MOLAS_NR_MAIO = {
+  '25474': { torre: 'NR - Lavadora 1', isWash: true },
+  '25344': { torre: 'NR - Secadora 1', isWash: false }
+};
+const NR_MAIO_INICIO = new Date(2026, 4, 1); // 01/05/2026
+// Retorna info da mola NR válida para a data da operação (ou undefined)
+function molaNRInfo(r, dt) {
+  const c = molaCode(r);
+  if (MOLAS_NR[c]) return MOLAS_NR[c];
+  if (MOLAS_NR_MAIO[c] && dt && dt >= NR_MAIO_INICIO) return MOLAS_NR_MAIO[c];
+  return undefined;
+}
+
+function isNRRow(r, dt) {
+  if (molaNRInfo(r, dt)) return true;
+  const campos = [r[5], r[1], r[6]];
+  return campos.some(c => /(^|[\s\-_/])NR($|[\s\-_/])/i.test(String(c || '').trim()));
+}
+
+function processSourceRows(rows, sourceName) {
+  // Ignora cabeçalho
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    if (r.length < 12) continue;
+    if (r[0] === 'Cliente' || r[1] === 'Máquina') continue;
+
+    const cliente = (r[0] || '').toLowerCase();
+    const maquina = (r[1] || '').toLowerCase();
+    const matricula = (r[21] || '').trim();
+    const mola = (r[6] || '').trim();
+
+    const dataStr = r[11] || '';
+    const horaStr = r[12] || '';
+    const dt = parseDateBR(dataStr, horaStr);
+    if (!dt) continue;
+
+    let condoKey = null;
+    let condoNome = '';
+
+    const isAfterOrOn23Sep2026 = dt >= new Date(2026, 8, 23); // 23/09/2026
+
+    // Este relatório é exclusivo do You Go Vila Mariana (34#)
+    const isYouGo =
+      cliente.includes('you go') ||
+      maquina.includes('you go') ||
+      maquina.includes('34#') ||
+      !!MATRICULAS_YOU_GO[matricula] ||
+      mola.includes('25345') ||
+      (mola.includes('25469') && isAfterOrOn23Sep2026);
+    if (isYouGo) {
+      condoKey = 'YOU_GO_VM';
+      condoNome = 'You Go Vila Mariana';
+    }
+
+    if (!condoKey) continue;
+
+    const maqInfo = detectMachineType(r);
+    const isNR = false;
+    const molaNR = undefined;
+    if (molaNR) { maqInfo.isWash = molaNR.isWash; maqInfo.type = molaNR.isWash ? 'Lavadora' : 'Secadora'; }
+    const residentInfo = extractResidentAndApt(r[19], r[14], condoKey);
+    const valor = parseNumber(r[9] || r[7] || 0);
+    const repasse = valor > 0 ? REPASSE_VALOR_UNITARIO : 0;
+    const pagamento = r[4] || r[16] || 'TEF';
+
+    rawTransactions.push({
+      id: `${sourceName}-${i}`,
+      source: sourceName,
+      condoKey,
+      condoNome,
+      dataStr,
+      horaStr,
+      dateObj: dt,
+      timestamp: dt.getTime(),
+      year: dt.getFullYear(),
+      month: dt.getMonth() + 1,
+      tipoMaquina: maqInfo.type,
+      isWash: maqInfo.isWash,
+      torre: maqInfo.torre || 'You Go',
+      morador: residentInfo.name,
+      apartamento: residentInfo.apt,
+      valor,
+      repasse,
+      pagamento,
+      isNR,
+      rawRow: r
+    });
+  }
+}
+// ══════════════════════════════════════════════════════
+// FILTROS
+// ══════════════════════════════════════════════════════
+const MESES_PT = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const MESES_PT_LONGO = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+function fmtBRL(num) {
+  return (num || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+function fmtInt(n) { return (n || 0).toLocaleString('pt-BR'); }
+function fmtDate(d) {
+  const p = n => String(n).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function initFlatpickr() {
+  const commonCfg = {
+    dateFormat: 'd/m/Y',
+    locale: 'pt',
+    allowInput: true,
+    onChange: function () { clearActivePills(); applyFilters(); }
+  };
+  fpStart = flatpickr('#date-start', commonCfg);
+  fpEnd = flatpickr('#date-end', commonCfg);
+}
+
+function buildYearPills() {
+  const wrap = document.getElementById('quick-pills');
+  const years = [...new Set(rawTransactions.map(t => t.year))].sort((a, b) => b - a);
+  years.forEach(y => {
+    const b = document.createElement('button');
+    b.className = 'btn-pill';
+    b.dataset.period = `year_${y}`;
+    b.textContent = `Ano ${y}`;
+    b.onclick = () => setQuickPeriod(`year_${y}`);
+    wrap.appendChild(b);
+  });
+}
+
+function updatePeriodoDados() {
+  const el = document.getElementById('periodo-dados');
+  document.getElementById('gerado-em').textContent = new Date().toLocaleString('pt-BR');
+  if (!rawTransactions.length) { el.textContent = 'Nenhum dado encontrado'; return; }
+  const first = rawTransactions[rawTransactions.length - 1].dateObj;
+  const last = rawTransactions[0].dateObj;
+  el.innerHTML = `<i class="fas fa-database"></i> Dados de ${fmtDate(first)} a ${fmtDate(last)}`;
+}
+
+function clearActivePills() {
+  document.querySelectorAll('.btn-pill').forEach(b => b.classList.remove('active'));
+}
+
+function setQuickPeriod(period) {
+  clearActivePills();
+  const btn = document.querySelector(`.btn-pill[data-period="${period}"]`);
+  if (btn) btn.classList.add('active');
+  const now = new Date();
+
+  if (period === 'all') {
+    fpStart.clear(); fpEnd.clear();
+  } else if (period === 'this_month') {
+    fpStart.setDate(new Date(now.getFullYear(), now.getMonth(), 1));
+    fpEnd.setDate(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+  } else if (period === 'last_month') {
+    fpStart.setDate(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+    fpEnd.setDate(new Date(now.getFullYear(), now.getMonth(), 0));
+  } else if (period === '12m') {
+    fpStart.setDate(new Date(now.getFullYear(), now.getMonth() - 11, 1));
+    fpEnd.setDate(now);
+  } else if (period.startsWith('year_')) {
+    const y = parseInt(period.slice(5), 10);
+    fpStart.setDate(new Date(y, 0, 1));
+    fpEnd.setDate(new Date(y, 11, 31));
+  }
+  applyFilters();
+}
+
+function resetFilters() {
+  document.getElementById('filter-maq-type').value = 'all';
+  document.getElementById('search-resident').value = '';
+  setQuickPeriod('all');
+}
+
+// Base do período (sem busca textual) — alimenta KPIs, gráficos e histórico
+let periodTransactions = [];
+
+// Segmento: PUQ (regular, sem NR) | NR | ALL (consolidado)
+let currentSegment = 'PUQ';
+const SEG_INFO = {
+  PUQ: { titulo: 'You Go Vila Mariana', desc: 'Todas as operações do PDV 34# Gestão You Go Vila Mariana', arquivo: 'you_go_vila_mariana' },
+  NR:  { titulo: 'PUQ Perdizes — NR', desc: 'Operações NR: produto NR no VendTEF + cruzamento com a planilha ERP Vending', arquivo: 'puq_perdizes_nr' },
+  ALL: { titulo: 'PUQ Perdizes — Consolidado', desc: 'PUQ Perdizes + NR', arquivo: 'puq_perdizes_consolidado' }
+};
+function inSegment(item, seg = currentSegment) {
+  if (seg === 'PUQ') return !item.isNR;
+  if (seg === 'NR') return item.isNR;
+  return true;
+}
+function setSegment(seg) {
+  currentSegment = seg;
+  document.querySelectorAll('.btn-seg').forEach(b => b.classList.toggle('active', b.dataset.seg === seg));
+  document.getElementById('titulo-seg').textContent = SEG_INFO[seg].titulo;
+  document.getElementById('seg-desc').textContent = SEG_INFO[seg].desc;
+  document.title = `LAVAÍ — ${SEG_INFO[seg].titulo}`;
+  applyFilters();
+}
+
+function applyFilters() {
+  const maqVal = document.getElementById('filter-maq-type').value;
+  const searchVal = (document.getElementById('search-resident').value || '').toLowerCase().trim();
+  const startDate = fpStart && fpStart.selectedDates.length ? new Date(fpStart.selectedDates[0]) : null;
+  const endDate = fpEnd && fpEnd.selectedDates.length ? new Date(fpEnd.selectedDates[0]) : null;
+  if (startDate) startDate.setHours(0, 0, 0, 0);
+  if (endDate) endDate.setHours(23, 59, 59, 999);
+
+  const base = rawTransactions.filter(item => {
+    if (maqVal === 'wash' && !item.isWash) return false;
+    if (maqVal === 'dry' && item.isWash) return false;
+    if (startDate && item.dateObj < startDate) return false;
+    if (endDate && item.dateObj > endDate) return false;
+    return true;
+  });
+
+  // contadores dos botões (respeitam período e tipo de máquina)
+  ['PUQ', 'NR', 'ALL'].forEach(sg => {
+    document.getElementById(`seg-count-${sg}`).textContent = fmtInt(base.filter(it => inSegment(it, sg)).length);
+  });
+  periodTransactions = base.filter(it => inSegment(it));
+
+  filteredTransactions = !searchVal ? periodTransactions : periodTransactions.filter(item =>
+    item.morador.toLowerCase().includes(searchVal) ||
+    item.apartamento.toLowerCase().includes(searchVal) ||
+    item.dataStr.includes(searchVal)
+  );
+
+  currentPage = 1;
+  updateDashboardUI();
+}
+
+// ══════════════════════════════════════════════════════
+// AGREGAÇÕES
+// ══════════════════════════════════════════════════════
+function groupByMonth(items) {
+  const map = {};
+  items.forEach(it => {
+    const key = `${it.year}-${String(it.month).padStart(2, '0')}`;
+    if (!map[key]) map[key] = { key, year: it.year, month: it.month, wash: 0, dry: 0, ops: 0, fat: 0, repasse: 0 };
+    const g = map[key];
+    if (it.isWash) g.wash++; else g.dry++;
+    g.ops++; g.fat += it.valor; g.repasse += it.repasse;
+  });
+  return Object.values(map).sort((a, b) => a.key.localeCompare(b.key));
+}
+
+function groupByApt(items) {
+  const map = {};
+  items.forEach(it => {
+    const apt = it.apartamento && it.apartamento !== 'Não Informado' ? it.apartamento : 'Não Informado';
+    if (!map[apt]) map[apt] = { apt, nomes: {}, wash: 0, dry: 0, ops: 0, repasse: 0, last: 0 };
+    const g = map[apt];
+    const nome = (it.morador || '').trim();
+    if (nome && nome !== 'Não Identificado') g.nomes[nome] = (g.nomes[nome] || 0) + 1;
+    if (it.isWash) g.wash++; else g.dry++;
+    g.ops++; g.repasse += it.repasse;
+    if (it.timestamp > g.last) g.last = it.timestamp;
+  });
+  return Object.values(map).sort((a, b) => {
+    if (a.apt === 'Não Informado') return 1;
+    if (b.apt === 'Não Informado') return -1;
+    return b.ops - a.ops;
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// INTERFACE
+// ══════════════════════════════════════════════════════
+function updateDashboardUI() {
+  const items = periodTransactions;
+  const ops = items.length;
+  const wash = items.filter(r => r.isWash).length;
+  const dry = ops - wash;
+  const repasse = items.reduce((s, r) => s + r.repasse, 0);
+  const fat = items.reduce((s, r) => s + r.valor, 0);
+  const meses = groupByMonth(items);
+
+  document.getElementById('kpi-repasse').textContent = fmtBRL(repasse);
+  if (currentSegment === 'ALL') {
+    const rNR = items.filter(r => r.isNR).reduce((s, r) => s + r.repasse, 0);
+    document.getElementById('kpi-repasse-sub').textContent = `PUQ ${fmtBRL(repasse - rNR)} • NR ${fmtBRL(rNR)}`;
+  } else {
+    document.getElementById('kpi-repasse-sub').textContent = 'R$ 2,00 por operação paga';
+  }
+  document.getElementById('kpi-ops').textContent = fmtInt(ops);
+  document.getElementById('kpi-ops-sub').textContent = `${fmtInt(wash)} lavagens • ${fmtInt(dry)} secagens`;
+  document.getElementById('kpi-fat').textContent = fmtBRL(fat);
+  document.getElementById('kpi-fat-sub').textContent = `Ticket médio ${fmtBRL(ops ? fat / ops : 0)}`;
+  document.getElementById('kpi-media').textContent = fmtBRL(meses.length ? repasse / meses.length : 0);
+  document.getElementById('kpi-media-sub').textContent = `${meses.length} ${meses.length === 1 ? 'mês' : 'meses'} com operação • ${fmtInt(meses.length ? Math.round(ops / meses.length) : 0)} ops/mês`;
+
+  if (meses.length) {
+    const best = meses.reduce((a, b) => (b.repasse > a.repasse ? b : a));
+    document.getElementById('kpi-best').textContent = fmtBRL(best.repasse);
+    document.getElementById('kpi-best-sub').textContent = `${MESES_PT_LONGO[best.month - 1]}/${best.year} • ${fmtInt(best.ops)} operações`;
+  } else {
+    document.getElementById('kpi-best').textContent = '—';
+    document.getElementById('kpi-best-sub').textContent = '—';
+  }
+
+  const fmtL = ml => (ml / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' L';
+  const mlDet = wash * ML_DETERGENTE_POR_LAVAGEM;
+  const mlAma = wash * ML_AMACIANTE_POR_LAVAGEM;
+  document.getElementById('kpi-quimicos').textContent = fmtL(mlDet + mlAma);
+  document.getElementById('kpi-quimicos-sub').textContent = `${fmtL(mlDet)} detergente • ${fmtL(mlAma)} amaciante`;
+
+  renderNRTable();
+  renderMensalTable(meses);
+  renderAnalyticTable();
+  renderTimelineChart(meses);
+  renderMixChart(wash, dry);
+}
+
+function renderMensalTable(meses) {
+  const tbody = document.getElementById('mensal-tbody');
+  document.getElementById('mensal-count').textContent = `${meses.length} ${meses.length === 1 ? 'mês' : 'meses'}`;
+  if (!meses.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-dim)">Sem operações no período.</td></tr>`;
+    return;
+  }
+  const rows = meses.map(m => ({ html: `
+      <tr>
+        <td><strong>${MESES_PT[m.month - 1]}/${m.year}</strong></td>
+        <td>${fmtInt(m.wash)}</td>
+        <td>${fmtInt(m.dry)}</td>
+        <td><strong>${fmtInt(m.ops)}</strong></td>
+        <td>${fmtBRL(m.fat)}</td>
+        <td><span class="badge-repasse-val">${fmtBRL(m.repasse)}</span></td>
+      </tr>` }));
+  // mais recente primeiro
+  const tot = meses.reduce((t, m) => ({ wash: t.wash + m.wash, dry: t.dry + m.dry, ops: t.ops + m.ops, fat: t.fat + m.fat, rep: t.rep + m.repasse }), { wash: 0, dry: 0, ops: 0, fat: 0, rep: 0 });
+  tbody.innerHTML = rows.reverse().map(r => r.html).join('') + `
+    <tr class="total-row">
+      <td>TOTAL</td><td>${fmtInt(tot.wash)}</td><td>${fmtInt(tot.dry)}</td><td>${fmtInt(tot.ops)}</td>
+      <td>${fmtBRL(tot.fat)}</td><td><span class="badge-repasse-val" style="font-size:14px">${fmtBRL(tot.rep)}</span></td>
+    </tr>`;
+}
+
+function renderAnalyticTable() {
+  const tbody = document.getElementById('analytic-tbody');
+  const total = filteredTransactions.length;
+  document.getElementById('table-total-count').textContent = `${fmtInt(total)} registros`;
+  if (!total) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px 20px;color:var(--text-dim)"><i class="fas fa-inbox" style="font-size:32px;margin-bottom:10px;display:block"></i>Nenhuma transação encontrada para os filtros selecionados.</td></tr>`;
+    renderPagination(0);
+    return;
+  }
+  const totalPages = Math.ceil(total / pageSize);
+  currentPage = Math.min(Math.max(currentPage, 1), totalPages);
+  const pageItems = filteredTransactions.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  tbody.innerHTML = pageItems.map(item => {
+    const badgeMaq = item.isWash
+      ? `<span class="badge-machine badge-wash"><i class="fas fa-soap"></i> Lavadora</span>`
+      : `<span class="badge-machine badge-dry"><i class="fas fa-wind"></i> Secadora</span>`;
+    const apto = item.apartamento && item.apartamento !== 'Não Informado'
+      ? `<span class="cell-apto">${escapeHtml(item.apartamento)}</span>`
+      : `<span style="color:var(--text-dim);font-size:11px">–</span>`;
+    return `
+      <tr>
+        <td><strong>${item.dataStr}</strong></td>
+        <td style="color:var(--text-muted)">${item.horaStr}</td>
+        <td>${badgeMaq}${item.isNR ? `<span class="badge-nr" title="${item.nrMatch === 'incluida' ? 'Incluída a partir da planilha NR' : item.nrMatch ? 'Cruzada com a planilha NR' : 'NR no VendTEF (mola 25084 = secadora / 25085 = lavadora, ou produto NR)'}">NR${item.nrMatch === 'incluida' ? '+' : ''}</span><div style="font-size:10px;color:var(--text-dim);margin-top:3px">${escapeHtml(item.torre)}</div>` : ''}</td>
+        <td><span class="cell-morador">${escapeHtml(item.morador)}</span></td>
+        <td>${apto}</td>
+        <td style="font-family:'JetBrains Mono',monospace">${fmtBRL(item.valor)}</td>
+        <td><span class="badge-repasse-val">${fmtBRL(item.repasse)}</span></td>
+        <td><span style="font-size:11px;color:var(--text-muted)">${escapeHtml(item.pagamento)}</span></td>
+      </tr>`;
+  }).join('');
+  renderPagination(total);
+}
+
+function renderPagination(total) {
+  const info = document.getElementById('pagination-info');
+  const controls = document.getElementById('pagination-controls');
+  if (!total) { info.textContent = 'Nenhum registro para exibir'; controls.innerHTML = ''; return; }
+  const totalPages = Math.ceil(total / pageSize);
+  const start = (currentPage - 1) * pageSize + 1;
+  const end = Math.min(currentPage * pageSize, total);
+  info.textContent = `Mostrando ${fmtInt(start)} a ${fmtInt(end)} de ${fmtInt(total)} operações`;
+  let btns = `
+    <button class="btn-page" onclick="goToPage(1)" ${currentPage === 1 ? 'disabled' : ''}><i class="fas fa-angles-left"></i></button>
+    <button class="btn-page" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}><i class="fas fa-angle-left"></i></button>`;
+  for (let p = Math.max(1, currentPage - 2); p <= Math.min(totalPages, currentPage + 2); p++) {
+    btns += `<button class="btn-page ${p === currentPage ? 'active' : ''}" onclick="goToPage(${p})">${p}</button>`;
+  }
+  btns += `
+    <button class="btn-page" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}><i class="fas fa-angle-right"></i></button>
+    <button class="btn-page" onclick="goToPage(${totalPages})" ${currentPage === totalPages ? 'disabled' : ''}><i class="fas fa-angles-right"></i></button>`;
+  controls.innerHTML = btns;
+}
+
+function goToPage(page) {
+  currentPage = page;
+  renderAnalyticTable();
+  document.getElementById('analytic-table').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function nrLinhasNoPeriodo() {
+  const maqVal = document.getElementById('filter-maq-type').value;
+  const sd = fpStart && fpStart.selectedDates.length ? new Date(fpStart.selectedDates[0]) : null;
+  const ed = fpEnd && fpEnd.selectedDates.length ? new Date(fpEnd.selectedDates[0]) : null;
+  if (sd) sd.setHours(0, 0, 0, 0);
+  if (ed) ed.setHours(23, 59, 59, 999);
+  return nrConciliacao.linhas.filter(l => {
+    if (maqVal === 'wash' && !l.n.isWash) return false;
+    if (maqVal === 'dry' && l.n.isWash) return false;
+    if (sd && l.n.ts < sd.getTime()) return false;
+    if (ed && l.n.ts > ed.getTime()) return false;
+    return true;
+  });
+}
+
+function renderNRTable() {
+  const panel = document.getElementById('nr-panel');
+  panel.style.display = currentSegment === 'PUQ' ? 'none' : '';
+  if (currentSegment === 'PUQ') return;
+
+  const linhas = nrLinhasNoPeriodo();
+  const cnt = st => linhas.filter(l => l.status === st).length;
+  const ex = cnt('Casada (horário exato)'), ap = cnt('Casada (±2 min)'), inc = cnt('Incluída (sem par no VendTEF)');
+  const valor = linhas.reduce((s, l) => s + l.n.valor, 0);
+  const pct = linhas.length ? ((ex + ap) / linhas.length * 100).toFixed(1).replace('.', ',') : '0';
+  document.getElementById('nr-total-badge').textContent = `${fmtInt(linhas.length)} operações na planilha`;
+  document.getElementById('nr-stats').innerHTML = `
+    <div class="nr-stat"><div class="lbl">Operações NR (planilha)</div><div class="val">${fmtInt(linhas.length)}</div></div>
+    <div class="nr-stat"><div class="lbl">Casadas — horário exato</div><div class="val" style="color:#047857">${fmtInt(ex)}</div></div>
+    <div class="nr-stat"><div class="lbl">Casadas — até ±2 min</div><div class="val" style="color:#0369a1">${fmtInt(ap)}</div></div>
+    <div class="nr-stat"><div class="lbl">Incluídas (sem par)</div><div class="val" style="color:#b45309">${fmtInt(inc)}</div></div>
+    <div class="nr-stat"><div class="lbl">Taxa de cruzamento</div><div class="val">${pct}%</div></div>
+    <div class="nr-stat"><div class="lbl">Valor NR (planilha)</div><div class="val">${fmtBRL(valor)}</div></div>
+    ${nrConciliacao.offsetH ? `<div class="nr-stat"><div class="lbl">Ajuste de fuso aplicado</div><div class="val">${nrConciliacao.offsetH > 0 ? '+' : ''}${nrConciliacao.offsetH}h</div></div>` : ''}`;
+
+  const f = document.getElementById('nr-status-filter').value;
+  const vis = (f === 'all' ? linhas : linhas.filter(l => l.status === f)).slice().sort((a, b) => b.n.ts - a.n.ts);
+  const cls = st => st.startsWith('Casada (h') ? 'exato' : st.startsWith('Casada') ? 'aprox' : 'inc';
+  document.getElementById('nr-tbody').innerHTML = vis.length ? vis.map(l => {
+    const temPar = l.t && l.t.source !== 'Planilha NR';
+    const diff = temPar ? Math.round((l.t.timestamp - l.n.ts) / 1000 - nrConciliacao.offsetH * 3600) : null;
+    return `<tr>
+      <td><span class="nr-st ${cls(l.status)}">${l.status}</span></td>
+      <td><strong>${l.n.dataStr}</strong></td>
+      <td>${l.n.horaStr}</td>
+      <td style="color:var(--text-muted)">${temPar ? l.t.horaStr : '–'}</td>
+      <td style="color:var(--text-muted)">${diff === null ? '–' : (diff > 0 ? '+' : '') + diff}</td>
+      <td>${l.n.isWash ? '<span class="badge-machine badge-wash">Lavadora</span>' : '<span class="badge-machine badge-dry">Secadora</span>'}</td>
+      <td><span class="cell-morador">${escapeHtml(l.n.usuario || '–')}</span></td>
+      <td style="color:var(--text-muted)">${temPar ? escapeHtml(l.t.morador) : '–'}</td>
+      <td style="font-family:'JetBrains Mono',monospace">${fmtBRL(l.n.valor)}</td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text-dim)">Nenhuma operação NR no período.</td></tr>`;
+}
+
+function exportNRExcel() {
+  const linhas = nrLinhasNoPeriodo().slice().sort((a, b) => a.n.ts - b.n.ts);
+  if (!linhas.length) { alert('Sem operações NR no período.'); return; }
+  const aoa = [['Status', 'Data', 'Hora planilha', 'Hora VendTEF', 'Diferença (seg)', 'Tipo', 'Usuário (planilha)', 'Morador (VendTEF)', 'Valor (R$)', 'Fonte no histórico']];
+  linhas.forEach(l => {
+    const temPar = l.t && l.t.source !== 'Planilha NR';
+    aoa.push([l.status, l.n.dataStr, l.n.horaStr, temPar ? l.t.horaStr : '', temPar ? Math.round((l.t.timestamp - l.n.ts) / 1000 - nrConciliacao.offsetH * 3600) : '',
+      l.n.isWash ? 'Lavadora NR' : 'Secadora NR', l.n.usuario, temPar ? l.t.morador : '', l.n.valor, l.t ? l.t.source : '']);
+  });
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [{ wch: 30 }, { wch: 12 }, { wch: 13 }, { wch: 13 }, { wch: 15 }, { wch: 13 }, { wch: 26 }, { wch: 30 }, { wch: 11 }, { wch: 16 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Cruzamento NR');
+  XLSX.writeFile(wb, `cruzamento_nr_${new Date().toISOString().slice(0, 10)}.xlsx`);
+}
+
+// ══════════════════════════════════════════════════════
+// GRÁFICOS (tema claro)
+// ══════════════════════════════════════════════════════
+function renderTimelineChart(meses) {
+  const el = document.getElementById('chart-timeline');
+  const options = {
+    series: [
+      { name: 'Repasse (R$)', type: 'column', data: meses.map(m => +m.repasse.toFixed(2)) },
+      { name: 'Operações', type: 'line', data: meses.map(m => m.ops) }
+    ],
+    colors: ['#0ea5e9', '#6366f1'],
+    chart: { height: 330, type: 'line', toolbar: { show: false }, background: 'transparent', fontFamily: 'Plus Jakarta Sans, sans-serif' },
+    theme: { mode: 'light' },
+    stroke: { width: [0, 3], curve: 'smooth' },
+    markers: { size: [0, 4] },
+    plotOptions: { bar: { borderRadius: 5, columnWidth: meses.length > 14 ? '70%' : '45%' } },
+    dataLabels: { enabled: false },
+    xaxis: {
+      categories: meses.map(m => `${MESES_PT[m.month - 1]}/${String(m.year).slice(2)}`),
+      labels: { style: { colors: '#64748b', fontSize: '11px' } },
+      axisBorder: { color: '#e2e8f0' }, axisTicks: { color: '#e2e8f0' }
+    },
+    yaxis: [
+      { labels: { style: { colors: '#64748b' }, formatter: v => fmtBRL(v) } },
+      { opposite: true, labels: { style: { colors: '#64748b' }, formatter: v => fmtInt(Math.round(v)) } }
+    ],
+    legend: { position: 'top', horizontalAlign: 'right', labels: { colors: '#334155' } },
+    tooltip: { theme: 'light', shared: true, intersect: false,
+      y: { formatter: (v, { seriesIndex }) => seriesIndex === 0 ? fmtBRL(v) : `${fmtInt(v)} operações` } },
+    grid: { borderColor: '#eef2f7', strokeDashArray: 4 },
+    noData: { text: 'Sem dados no período' }
+  };
+  if (chartTimeline) chartTimeline.destroy();
+  chartTimeline = new ApexCharts(el, options);
+  chartTimeline.render();
+}
+
+function renderMixChart(wash, dry) {
+  const el = document.getElementById('chart-mix');
+  const options = {
+    series: [wash, dry],
+    labels: ['Lavagens', 'Secagens'],
+    colors: ['#2563eb', '#db2777'],
+    chart: { type: 'donut', height: 330, background: 'transparent', fontFamily: 'Plus Jakarta Sans, sans-serif' },
+    theme: { mode: 'light' },
+    plotOptions: { pie: { donut: { size: '66%', labels: { show: true,
+      value: { formatter: v => fmtInt(+v) },
+      total: { show: true, label: 'Operações', color: '#64748b', formatter: () => fmtInt(wash + dry) } } } } },
+    dataLabels: { enabled: true, formatter: v => `${v.toFixed(0)}%` },
+    stroke: { colors: ['#ffffff'] },
+    legend: { position: 'bottom', labels: { colors: '#334155' } },
+    tooltip: { theme: 'light', y: { formatter: v => `${fmtInt(v)} operações` } }
+  };
+  if (chartMix) chartMix.destroy();
+  chartMix = new ApexCharts(el, options);
+  chartMix.render();
+}
+
+// ══════════════════════════════════════════════════════
+// EXPORTAÇÃO EXCEL
+// ══════════════════════════════════════════════════════
+function exportRelatorioExcel() {
+  if (!periodTransactions.length) { alert('Não há dados para exportar no período selecionado.'); return; }
+  const wb = XLSX.utils.book_new();
+
+  const meses = groupByMonth(periodTransactions);
+  const mensal = [['Mês', 'Lavagens', 'Secagens', 'Operações', 'Faturamento Bruto (R$)', 'Repasse (R$)']];
+  meses.forEach(m => mensal.push([`${String(m.month).padStart(2, '0')}/${m.year}`, m.wash, m.dry, m.ops, +m.fat.toFixed(2), +m.repasse.toFixed(2)]));
+  const t = meses.reduce((a, m) => [a[0] + m.wash, a[1] + m.dry, a[2] + m.ops, a[3] + m.fat, a[4] + m.repasse], [0, 0, 0, 0, 0]);
+  mensal.push(['TOTAL', t[0], t[1], t[2], +t[3].toFixed(2), +t[4].toFixed(2)]);
+  const wsM = XLSX.utils.aoa_to_sheet(mensal);
+  wsM['!cols'] = [{ wch: 12 }, { wch: 11 }, { wch: 11 }, { wch: 12 }, { wch: 24 }, { wch: 16 }];
+  XLSX.utils.book_append_sheet(wb, wsM, 'Histórico Mensal');
+
+  const ex = [['Data', 'Hora', 'Segmento', 'Tipo de Máquina', 'Morador', 'Apartamento', 'Valor (R$)', 'Repasse (R$)', 'Pagamento']];
+  periodTransactions.forEach(i => ex.push([i.dataStr, i.horaStr, 'You Go Vila Mariana', i.tipoMaquina, i.morador, i.apartamento, i.valor, i.repasse, i.pagamento]));
+  const wsE = XLSX.utils.aoa_to_sheet(ex);
+  wsE['!cols'] = [{ wch: 12 }, { wch: 10 }, { wch: 14 }, { wch: 16 }, { wch: 34 }, { wch: 16 }, { wch: 12 }, { wch: 13 }, { wch: 18 }];
+  XLSX.utils.book_append_sheet(wb, wsE, 'Extrato');
+
+  XLSX.writeFile(wb, `relatorio_${SEG_INFO[currentSegment].arquivo}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+}
+
+// ══════════════════════════════════════════════════════
+// TELA DE ACESSO (senha guardada só como hash SHA-256)
+// ══════════════════════════════════════════════════════
+const GATE_HASH = '12b9620940388d15a269ec0eac4f997cd8c1cf910a1a007082f58ed7dbaf112f';
+const GATE_KEY = 'lavai_yougo_vm_acesso';
+
+function sha256Hex(str) {
+  // implementação compacta (funciona também em file://)
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const bytes = new TextEncoder().encode(str);
+  const l = bytes.length, nBlocks = ((l + 9 + 63) >> 6);
+  const w = new Uint32Array(nBlocks * 16);
+  for (let i = 0; i < l; i++) w[i >> 2] |= bytes[i] << (24 - (i % 4) * 8);
+  w[l >> 2] |= 0x80 << (24 - (l % 4) * 8);
+  w[nBlocks * 16 - 1] = l * 8;
+  let h = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const r = (x, n) => (x >>> n) | (x << (32 - n));
+  const m = new Uint32Array(64);
+  for (let b = 0; b < nBlocks; b++) {
+    for (let t = 0; t < 16; t++) m[t] = w[b * 16 + t];
+    for (let t = 16; t < 64; t++) {
+      const s0 = r(m[t-15], 7) ^ r(m[t-15], 18) ^ (m[t-15] >>> 3);
+      const s1 = r(m[t-2], 17) ^ r(m[t-2], 19) ^ (m[t-2] >>> 10);
+      m[t] = (m[t-16] + s0 + m[t-7] + s1) | 0;
+    }
+    let [a, bb, c, d, e, f, g, hh] = h;
+    for (let t = 0; t < 64; t++) {
+      const t1 = (hh + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[t] + m[t]) | 0;
+      const t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & bb) ^ (a & c) ^ (bb & c))) | 0;
+      hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+    }
+    h = [h[0]+a, h[1]+bb, h[2]+c, h[3]+d, h[4]+e, h[5]+f, h[6]+g, h[7]+hh].map(x => x | 0);
+  }
+  return h.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+let dashboardIniciado = false;
+function liberarAcesso() {
+  document.body.classList.remove('locked');
+  document.getElementById('gate').classList.add('hide');
+  if (!dashboardIniciado) { dashboardIniciado = true; initDashboard(); }
+}
+
+function initGate() {
+  try { if (sessionStorage.getItem(GATE_KEY) === GATE_HASH) { liberarAcesso(); return; } } catch (e) {}
+  const form = document.getElementById('gate-form');
+  const input = document.getElementById('gate-pass');
+  const msg = document.getElementById('gate-msg');
+  const card = document.getElementById('gate-card');
+  document.getElementById('gate-eye').addEventListener('click', () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    document.querySelector('#gate-eye i').className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+    input.focus();
+  });
+  input.addEventListener('input', () => { input.classList.remove('err'); msg.textContent = ''; });
+  form.addEventListener('submit', ev => {
+    ev.preventDefault();
+    if (sha256Hex(input.value) === GATE_HASH) {
+      try { sessionStorage.setItem(GATE_KEY, GATE_HASH); } catch (e) {}
+      liberarAcesso();
+    } else {
+      input.classList.add('err');
+      msg.textContent = 'Senha incorreta. Tente novamente.';
+      card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+      input.select();
+    }
+  });
+  setTimeout(() => input.focus(), 50);
+}
+
+document.addEventListener('DOMContentLoaded', initGate);
+
+</script>
+</body>
+</html>
