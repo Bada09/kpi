@@ -845,6 +845,42 @@ body.pag-resultados .so-painel{display:none !important}
 @media print{.qa-fab,.qa-painel{display:none!important}}
 
 .tl-rodape{text-align:center;font-size:12px;color:var(--slate);padding:18px 0 10px}.tl-rodape strong{color:var(--ink)}.tl-rodape a{color:var(--aqua-d);font-weight:600;text-decoration:none}.tl-rodape a:hover{text-decoration:underline}
+/* ══ Menu de navegação (computador: barra fixa · celular: botão + gaveta) ══ */
+.mn-barra{position:fixed;top:0;left:0;right:0;z-index:80;background:rgba(14,42,71,.96);backdrop-filter:blur(8px);color:#fff;
+  transform:translateY(-110%);transition:transform .25s ease;box-shadow:0 10px 24px -14px rgba(0,0,0,.55)}
+.mn-barra.visivel{transform:translateY(0)}
+.mn-int{max-width:1500px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:8px 20px}
+.mn-marca{display:flex;align-items:center;gap:8px;font-family:var(--font-heading);font-weight:700;font-size:14px;margin-right:10px;white-space:nowrap;cursor:pointer;background:none;border:none;color:#fff}
+.mn-marca img{width:28px;height:28px}
+.mn-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.mn-links::-webkit-scrollbar{display:none}
+.mn-link{background:none;border:none;color:rgba(255,255,255,.78);font:inherit;font-size:12.5px;font-weight:600;padding:7px 11px;border-radius:9px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:6px}
+.mn-link i{font-size:11px;color:var(--aqua)}
+.mn-link:hover{background:rgba(255,255,255,.08);color:#fff}
+.mn-link.ativo{background:rgba(26,175,208,.2);color:#fff}
+.mn-sep{width:1px;height:20px;background:rgba(255,255,255,.18);margin:0 4px;flex-shrink:0}
+.mn-perg{margin-left:auto;background:var(--aqua);color:#07111D;border:none;border-radius:10px;padding:8px 14px;font-weight:700;font-size:12.5px;display:flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap}
+.mn-perg:hover{background:#3BC3E0}
+[data-secao]{scroll-margin-top:64px}
+.mn-fab{display:none;position:fixed;right:16px;bottom:52px;z-index:95;width:52px;height:52px;border-radius:50%;border:none;background:var(--ink);color:#fff;font-size:19px;
+  box-shadow:0 12px 26px -10px rgba(14,42,71,.65);cursor:pointer;align-items:center;justify-content:center}
+.mn-fab i{color:var(--aqua)}
+.mn-fundo{position:fixed;inset:0;background:rgba(14,42,71,.45);z-index:110;opacity:0;pointer-events:none;transition:opacity .2s}
+.mn-fundo.aberto{opacity:1;pointer-events:auto}
+.mn-gaveta{position:fixed;left:0;right:0;bottom:0;z-index:111;background:#fff;border-radius:22px 22px 0 0;padding:10px 16px 22px;transform:translateY(105%);transition:transform .25s ease;max-height:86vh;overflow-y:auto;box-shadow:0 -20px 40px -20px rgba(14,42,71,.5)}
+.mn-gaveta.aberto{transform:translateY(0)}
+.mn-alca{width:42px;height:5px;border-radius:3px;background:var(--mist);margin:0 auto 12px}
+.mn-gaveta h4{font-family:var(--font-heading);font-size:12px;color:var(--slate);font-weight:600;margin:12px 2px 8px}
+.mn-grade{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mn-item{display:flex;align-items:center;gap:10px;background:var(--foam);border:1px solid var(--mist);border-radius:14px;padding:12px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}
+.mn-item i{width:30px;height:30px;border-radius:9px;background:#fff;color:var(--aqua-d);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.mn-item.destaque{background:var(--ink);color:#fff;border-color:var(--ink);grid-column:1/-1}
+.mn-item.destaque i{background:var(--aqua);color:#07111D}
+.mn-item.ativo{border-color:var(--aqua);background:#EAF6FA}
+@media (max-width:760px){.mn-barra{display:none}.mn-fab{display:flex}}
+@media (prefers-reduced-motion:reduce){.mn-barra,.mn-gaveta,.mn-fundo{transition:none}}
+@media print{.mn-barra,.mn-fab,.mn-gaveta,.mn-fundo{display:none!important}}
+
 /* ══ Faixa de cotações no rodapé (estilo terminal financeiro) ══ */
 body{padding-bottom:44px}
 .insight-strip{display:none !important}
@@ -4125,6 +4161,66 @@ function perguntar(texto) {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('qa-painel')?.classList.contains('aberto')) fecharPerguntas(); });
 
+// ══════════════════════════════════════════════════════
+// MENU DE NAVEGAÇÃO — mesmos tópicos no computador (barra fixa) e no celular (gaveta)
+// ══════════════════════════════════════════════════════
+const MN_TOPICOS = [
+  { grupo: 'Painel', itens: [
+    { id: 'visao', rot: 'Visão geral', ic: 'fa-gauge-high' },
+    { id: 'ciclos', rot: 'Ciclos por dia', ic: 'fa-chart-column' },
+    { id: 'ranking', rot: 'Ranking de PDVs', curto: 'Ranking', ic: 'fa-trophy' },
+    { id: 'calor', rot: 'Mapa de calor', ic: 'fa-fire' },
+    { id: 'historico', rot: 'Histórico', ic: 'fa-list-check' } ] },
+  { grupo: 'Páginas', itens: [
+    { id: 'resultados', rot: 'Resultados financeiros', curto: 'Resultados', ic: 'fa-chart-pie' },
+    { id: 'repasse', rot: 'Repasse condomínios', curto: 'Repasse', ic: 'fa-hand-holding-dollar' } ] },
+  { grupo: 'Ferramentas', itens: [
+    { id: 'clima', rot: 'Clima × ciclos', curto: 'Clima', ic: 'fa-cloud-sun-rain' },
+    { id: 'filtros', rot: 'Filtros e período', curto: 'Filtros', ic: 'fa-sliders' } ] }
+];
+function _mnMarcarSecoes() {
+  const porTitulo = { ciclos: 'Ciclos por Dia', ranking: 'Ranking de PDVs', calor: 'Mapa de Calor', historico: 'Histórico de Ciclos' };
+  const v = document.querySelector('.section-label.so-painel'); if (v) v.dataset.secao = 'visao';
+  document.querySelectorAll('#page-dashboard .card-header h2').forEach(h => {
+    Object.entries(porTitulo).forEach(([id, t]) => { if (h.textContent.includes(t)) { const c = h.closest('.card-panel, .table-panel'); if (c) c.dataset.secao = id; } });
+  });
+  const hdr = document.querySelector('header'); if (hdr) hdr.dataset.secao = 'filtros';
+}
+function _mnMontar() {
+  _mnMarcarSecoes();
+  const logo = document.querySelector('.brand-logo-img'), ml = document.getElementById('mn-logo'); if (logo && ml) ml.src = logo.src;
+  const links = document.getElementById('mn-links');
+  links.innerHTML = MN_TOPICOS.map((g, gi) => (gi ? '<span class="mn-sep"></span>' : '') +
+    g.itens.map(t => `<button class="mn-link" data-ir="${t.id}" onclick="irPara('${t.id}')" title="${t.rot}"><i class="fas ${t.ic}"></i>${t.curto || t.rot}</button>`).join('')).join('');
+  document.getElementById('mn-gaveta-conteudo').innerHTML =
+    `<div class="mn-grade"><button class="mn-item destaque" onclick="irPara('perguntar')"><i class="fas fa-wand-magic-sparkles"></i>Pergunte ao painel</button></div>` +
+    MN_TOPICOS.map(g => `<h4>${g.grupo}</h4><div class="mn-grade">${g.itens.map(t => `<button class="mn-item" data-ir="${t.id}" onclick="irPara('${t.id}')"><i class="fas ${t.ic}"></i>${t.rot}</button>`).join('')}</div>`).join('');
+  const barra = document.getElementById('mn-barra'), hdr = document.querySelector('header');
+  const aoRolar = () => {
+    barra.classList.toggle('visivel', hdr && hdr.getBoundingClientRect().bottom < 0);
+    let atual = currentPage === 'resultados' ? 'resultados' : null;
+    if (!atual) document.querySelectorAll('[data-secao]').forEach(el => { const r = el.getBoundingClientRect(); if (r.top < 140 && r.bottom > 140) atual = el.dataset.secao; });
+    document.querySelectorAll('[data-ir]').forEach(b => b.classList.toggle('ativo', b.dataset.ir === atual));
+  };
+  window.addEventListener('scroll', aoRolar, { passive: true }); aoRolar();
+}
+function irPara(id) {
+  fecharMenu();
+  const rolar = el => el && el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  if (id === 'topo') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (id === 'repasse') { window.location.href = 'repasse_condominios.html'; return; }
+  if (id === 'resultados') { switchPage('resultados'); window.scrollTo({ top: document.getElementById('page-resultados').getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' }); return; }
+  if (id === 'clima') { abrirModalClima(); return; }
+  if (id === 'perguntar') { window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => { const i = document.getElementById('qa-hero-input'); if (i) { i.focus(); mostrarSugestoes(); } }, 450); return; }
+  if (id === 'filtros') { rolar(document.querySelector('header')); return; }
+  if (currentPage !== 'dashboard') switchPage('dashboard');
+  setTimeout(() => rolar(document.querySelector(`[data-secao="${id}"]`)), currentPage === 'dashboard' ? 0 : 80);
+}
+function abrirMenu() { document.getElementById('mn-fundo').classList.add('aberto'); document.getElementById('mn-gaveta').classList.add('aberto'); }
+function fecharMenu() { document.getElementById('mn-fundo')?.classList.remove('aberto'); document.getElementById('mn-gaveta')?.classList.remove('aberto'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharMenu(); });
+document.addEventListener('DOMContentLoaded', _mnMontar);
+
 function selectPdvFromModal(pdvName) {
   const selPdv = document.getElementById('filter-pdv');
   if (selPdv) { if (!Array.from(selPdv.options).find(o => o.value === pdvName)) { const newOpt = document.createElement('option'); newOpt.value = pdvName; newOpt.textContent = pdvName; selPdv.appendChild(newOpt); } selPdv.value = pdvName; applyFilter(); }
@@ -4566,6 +4662,21 @@ document.addEventListener('DOMContentLoaded', () => { fetchWeatherData(); });
     <button type="button" class="qa-mic" data-alvo="qa-input" onclick="ouvirPergunta(this)" aria-label="Perguntar falando" title="Perguntar falando" hidden><i class="fas fa-microphone"></i></button>
     <button type="submit" aria-label="Enviar"><i class="fas fa-paper-plane"></i></button>
   </form>
+</div>
+
+<!-- MENU DE NAVEGAÇÃO -->
+<nav class="mn-barra" id="mn-barra" aria-label="Menu principal">
+  <div class="mn-int">
+    <button class="mn-marca" onclick="irPara('topo')" title="Voltar ao topo"><img id="mn-logo" alt="" width="28" height="28">LAVAÍ</button>
+    <div class="mn-links" id="mn-links"></div>
+    <button class="mn-perg" onclick="irPara('perguntar')"><i class="fas fa-wand-magic-sparkles"></i> Perguntar</button>
+  </div>
+</nav>
+<button class="mn-fab" id="mn-fab" onclick="abrirMenu()" aria-label="Abrir menu" aria-haspopup="dialog"><i class="fas fa-bars"></i></button>
+<div class="mn-fundo" id="mn-fundo" onclick="fecharMenu()"></div>
+<div class="mn-gaveta" id="mn-gaveta" role="dialog" aria-label="Menu">
+  <div class="mn-alca"></div>
+  <div id="mn-gaveta-conteudo"></div>
 </div>
 
 <!-- FAIXA DE COTAÇÕES (rodapé) -->
