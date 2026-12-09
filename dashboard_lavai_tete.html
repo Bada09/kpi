@@ -1924,35 +1924,41 @@ const MOLA_TIPO_MAP = {
   '25343': 'wash', '25344': 'dry', '25345': 'wash', '25469': 'wash', '25472': 'dry', '25474': 'wash', '26489': 'wash', '26490': 'dry'
 };
 
-function isMaqWash(r){
+// Tipo da máquina (lavadora/secadora).
+// 1º pelo texto (produto, operação, mola "25004 - SECA - 01"); 2º pelo número da mola APRENDIDO POR PDV
+// a partir das linhas que trazem o texto (o mesmo número pode ser lavadora num PDV e secadora em outro);
+// 3º pela tabela fixa MOLA_TIPO_MAP.
+function _tipoTexto(r) {
   const prod = (r[5] || '').trim().toUpperCase();
-  if (prod.includes('LAVADORA') || prod.includes('LAVAGEM') || prod.includes('LAVA')) return true;
-  if (prod.includes('SECADORA') || prod.includes('SECAGEM') || prod.includes('SECA')) return false;
-
+  if (prod.includes('LAVA')) return 'wash';
+  if (prod.includes('SECA')) return 'dry';
   const op = (r[4] || '').trim().toUpperCase();
-  if (op.includes('LAVADORA') || op.includes('LAVAGEM') || op.includes('LAVA')) return true;
-  if (op.includes('SECADORA') || op.includes('SECAGEM') || op.includes('SECA')) return false;
-
+  if (op.includes('LAVA')) return 'wash';
+  if (op.includes('SECA')) return 'dry';
   const mola = (r[6] || '').trim().toUpperCase();
-  if (mola.includes('LAVA')) return true;
-  if (mola.includes('SECA')) return false;
-  return MOLA_TIPO_MAP[mola] === 'wash';
+  if (mola.includes('LAVA')) return 'wash';
+  if (mola.includes('SECA')) return 'dry';
+  return null;
 }
-
-function isMaqDry(r){
-  const prod = (r[5] || '').trim().toUpperCase();
-  if (prod.includes('SECADORA') || prod.includes('SECAGEM') || prod.includes('SECA')) return true;
-  if (prod.includes('LAVADORA') || prod.includes('LAVAGEM') || prod.includes('LAVA')) return false;
-
-  const op = (r[4] || '').trim().toUpperCase();
-  if (op.includes('SECADORA') || op.includes('SECAGEM') || op.includes('SECA')) return true;
-  if (op.includes('LAVADORA') || op.includes('LAVAGEM') || op.includes('LAVA')) return false;
-
-  const mola = (r[6] || '').trim().toUpperCase();
-  if (mola.includes('SECA')) return true;
-  if (mola.includes('LAVA')) return false;
-  return MOLA_TIPO_MAP[mola] === 'dry';
+function _molaNum(r) { const m = (r[6] || '').trim().match(/^(\d+)/); return m ? m[1] : null; }
+let _MOLA_PDV = null, _tipoCache = new WeakMap();
+function _aprenderMolas() {
+  const cnt = {};
+  allRows.forEach(r => { const t = _tipoTexto(r), n = _molaNum(r); if (!t || !n) return;
+    const k = getCanonicalPdvName(r) + '|' + n, o = cnt[k] || (cnt[k] = { wash: 0, dry: 0 }); o[t]++; });
+  _MOLA_PDV = {}; _MOLA_PDV._n = allRows.length; _tipoCache = new WeakMap();
+  Object.entries(cnt).forEach(([k, o]) => { const tot = o.wash + o.dry; if (o.wash / tot >= 0.9) _MOLA_PDV[k] = 'wash'; else if (o.dry / tot >= 0.9) _MOLA_PDV[k] = 'dry'; });
 }
+function _tipoMaq(r) {
+  if (!_MOLA_PDV || _MOLA_PDV._n !== allRows.length) _aprenderMolas();
+  let t = _tipoCache.get(r); if (t !== undefined) return t;
+  t = _tipoTexto(r);
+  if (!t) { const n = _molaNum(r), mola = (r[6] || '').trim().toUpperCase();
+    t = (n && _MOLA_PDV[getCanonicalPdvName(r) + '|' + n]) || MOLA_TIPO_MAP[mola] || (n && MOLA_TIPO_MAP[n]) || null; }
+  _tipoCache.set(r, t); return t;
+}
+function isMaqWash(r) { return _tipoMaq(r) === 'wash'; }
+function isMaqDry(r) { return _tipoMaq(r) === 'dry'; }
 
 let isUSDate = false;
 let fpStart = null, fpEnd = null;
