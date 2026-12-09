@@ -20891,4 +20891,4 @@ Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$
   "SQInsights": `
 Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$);Total;Código Promocional;Data;Hora;Nº Logico;NSU;Autorização;Tipo Cartão;Rede;Bandeira;Usuário;Nº Cartão;Matricula`
 };
-window.LAVAI_REPASSE_ATUALIZADO = "09/12/2026 às 16:26";
+window.LAVAI_REPASSE_ATUALIZADO = "09/12/2026 às 16:36";
