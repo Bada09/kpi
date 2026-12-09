@@ -590,8 +590,6 @@ body:has(.op-modal-overlay.open) .ticker,body:has(.rel-overlay[style*="block"]) 
   .hm-periodos col.c-dia{width:70px}
   .hm-cel-p b{font-size:14px}
   .hm-pdv select{max-width:180px}
-  .ticker{height:36px;font-size:12px}.tk{line-height:36px;padding:0 14px}.ticker-marca{padding:0 10px}
-  body{padding-bottom:40px}
 }
 .op-modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
 .op-modal-header h2{font-size:17px;font-weight:800;color:#1e293b;display:flex;align-items:center;gap:9px}
@@ -944,16 +942,16 @@ body.pag-resultados .so-painel{display:none !important}
 @media (prefers-reduced-motion:reduce){.mn-barra,.mn-gaveta,.mn-fundo{transition:none}}
 @media print{.mn-barra,.mn-fab,.mn-gaveta,.mn-fundo{display:none!important}}
 
-/* ══ Faixa de cotações no rodapé (estilo terminal financeiro) ══ */
-body{padding-bottom:44px}
+/* ══ Faixa de cotações no rodapé (estilo terminal financeiro — dobro da espessura) ══ */
+body{padding-bottom:88px}
 .insight-strip{display:none !important}
-.ticker{position:fixed;left:0;right:0;bottom:0;z-index:90;height:40px;display:flex;align-items:stretch;
-  background:#07111D;border-top:1px solid #1C3550;color:#E8EEF4;font-family:var(--font-heading);font-size:12.5px;
-  box-shadow:0 -10px 24px -16px rgba(0,0,0,.6)}
-.ticker-marca{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--aqua);color:#07111D;
-  font-weight:700;letter-spacing:.4px;white-space:nowrap}
+.ticker{position:fixed;left:0;right:0;bottom:0;z-index:90;height:55px;display:flex;align-items:stretch;
+  background:#07111D;border-top:2px solid #1C3550;color:#E8EEF4;font-family:var(--font-heading);font-size:16px;
+  box-shadow:0 -12px 28px -14px rgba(0,0,0,.65)}
+.ticker-marca{flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 22px;background:var(--aqua);color:#07111D;
+  font-weight:700;font-size:16px;letter-spacing:.4px;white-space:nowrap}
 .ticker-marca .relogio{font-variant-numeric:tabular-nums;font-weight:600;opacity:.85}
-.ticker-marca .ponto{width:7px;height:7px;border-radius:50%;background:#07111D}
+.ticker-marca .ponto{width:9px;height:9px;border-radius:50%;background:#07111D}
 .ticker-janela{flex:1;overflow:hidden;position:relative;display:flex;align-items:center;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%);
           mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%)}
@@ -961,12 +959,12 @@ body{padding-bottom:44px}
 .ticker:hover .ticker-trilho,.ticker:focus-within .ticker-trilho{animation-play-state:paused}
 .ticker-grupo{display:flex;align-items:center;flex-shrink:0}
 @keyframes ticker-rolar{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.tk{display:inline-flex;align-items:baseline;gap:7px;padding:0 18px;white-space:nowrap;border-right:1px solid #1C3550;
-  cursor:pointer;line-height:40px;color:inherit;background:none;border-top:0;border-bottom:0;border-left:0;font:inherit}
+.tk{display:inline-flex;align-items:baseline;gap:9px;padding:0 24px;white-space:nowrap;border-right:1px solid #1C3550;
+  cursor:pointer;line-height:80px;color:inherit;background:none;border-top:0;border-bottom:0;border-left:0;font:inherit}
 .tk:hover,.tk:focus-visible{background:#0F2236;outline:none}
-.tk-rot{color:#F5A524;font-weight:600;font-size:11.5px}
-.tk-val{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
-.tk-sub{color:#8FA3B8;font-size:11.5px}
+.tk-rot{color:#F5A524;font-weight:700;font-size:14px}
+.tk-val{color:#fff;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.tk-sub{color:#8FA3B8;font-size:13.5px}
 .tk-up{color:#2BD49A;font-weight:600}.tk-down{color:#FF6B5E;font-weight:600}.tk-neutro{color:#8FA3B8}
 .tk-alerta .tk-rot{color:#FF6B5E}
 @media (prefers-reduced-motion:reduce){
@@ -978,37 +976,49 @@ body{padding-bottom:44px}
 /* ══ MÓBILE: LAYOUT LIMPO, VISUAL E NAVEGAÇÃO POR BLOCOS ══ */
 .mob-swipe-hint,.mob-page-nav{display:none}
 @media (max-width:760px){
+  /* Oculta o histórico de ciclos e transações somente em telas mobile */
+  #historico-ciclos-transacoes{display:none !important}
+
   html{scroll-snap-type:none;scroll-behavior:smooth}
-  body{padding-bottom:88px !important}
+  body{padding-bottom:108px !important;font-size:14.5px}
   .app-container{padding:10px 12px 24px;display:flex;flex-direction:column;gap:12px}
 
   /* Remove botão flutuante redundante que sobrepunha os cards */
   .mn-fab{display:none !important}
 
-  /* Ticker compacto logo acima da barra de abas */
+  /* Ticker de 50px no mobile que some ao rolar e volta ao parar */
   .ticker{
-    bottom:48px !important;height:30px !important;font-size:11.5px !important;
-    border-top:1px solid #1C3550;border-bottom:1px solid #1C3550;
+    bottom:50px !important;height:50px !important;font-size:13.5px !important;
+    border-top:1.5px solid #1C3550;border-bottom:1px solid #1C3550;
+    transition:transform .24s ease, opacity .24s ease;
   }
-  .ticker .tk{line-height:30px !important;padding:0 12px !important}
-  .ticker-marca{padding:0 10px !important;font-size:11px !important}
+  .ticker.rolando{
+    transform:translateY(115%);
+    opacity:0;
+    pointer-events:none;
+  }
+  .ticker .tk{line-height:50px !important;padding:0 14px !important;gap:7px !important}
+  .ticker .tk-rot{font-size:12px !important}
+  .ticker .tk-val{font-size:14px !important}
+  .ticker .tk-sub{font-size:12px !important}
+  .ticker-marca{padding:0 12px !important;font-size:13px !important;gap:7px !important}
 
   /* Barra de navegação estilo app nativo fixada na base */
   .mob-page-nav{
     display:flex;align-items:center;justify-content:space-between;gap:4px;
     overflow-x:auto;scrollbar-width:none;
     position:fixed;left:0;right:0;bottom:0;z-index:92;
-    height:48px;padding:4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+    height:50px;padding:4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
     background:#07111D;border-top:1px solid rgba(255,255,255,.12);
   }
   .mob-page-nav::-webkit-scrollbar{display:none}
   .mob-pg-btn{
-    flex:1 0 auto;border:none;background:transparent;color:rgba(255,255,255,.72);
-    font-family:var(--font-body);font-size:11.5px;font-weight:600;
-    padding:7px 10px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    flex:1 0 auto;border:none;background:transparent;color:rgba(255,255,255,.78);
+    font-family:var(--font-body);font-size:13px;font-weight:600;
+    padding:7px 11px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
     white-space:nowrap;transition:all .16s;
   }
-  .mob-pg-btn i{font-size:11px;color:var(--aqua)}
+  .mob-pg-btn i{font-size:12px;color:var(--aqua)}
   .mob-pg-btn.ativo{background:var(--aqua);color:#07111D;font-weight:700}
   .mob-pg-btn.ativo i{color:#07111D}
   body:has(.qa-painel.aberto) .mob-page-nav,
@@ -1020,92 +1030,138 @@ body{padding-bottom:44px}
     scroll-margin-top:10px;
   }
 
-  /* BLOCO 1: Pergunte ao painel compacto e proporcional (sem vazio escuro) */
+  /* BLOCO 1: Pergunte ao painel (tipografia legível igual ao ticker) */
   .qa-top-card{
     min-height:auto !important;
     display:block;
     padding:16px;margin-bottom:0;border-radius:18px;
   }
-  .qa-top-title{font-size:16.5px}
-  .qa-top-sub{font-size:12px;line-height:1.45;margin-bottom:10px;color:rgba(255,255,255,.82)}
+  .qa-top-title{font-size:18px}
+  .qa-hero-tag{font-size:12px;padding:2px 10px}
+  .qa-top-sub{font-size:13.5px;line-height:1.5;margin-bottom:12px;color:rgba(255,255,255,.86)}
   .qa-hero-form{gap:8px}
-  .qa-hero-form input{padding:11px 12px;border-radius:11px;font-size:16px !important}
-  .qa-hero-form button[type=submit]{padding:0 15px;border-radius:11px}
-  .qa-hero-ex{margin-top:10px;gap:6px}
-  .qa-hero-ex .rot{font-size:10.5px;margin-right:2px}
-  .qa-hero-ex button{padding:5px 10px;font-size:11px}
+  .qa-hero-form input{padding:12px 13px;border-radius:11px;font-size:16px !important}
+  .qa-hero-form button[type=submit]{padding:0 16px;border-radius:11px;font-size:14px}
+  .qa-hero-ex{margin-top:12px;gap:7px}
+  .qa-hero-ex .rot{font-size:12.5px;margin-right:2px}
+  .qa-hero-ex button{padding:7px 12px;font-size:13px}
+  .qa-hero-ex button i{font-size:12px}
   .mob-swipe-hint{display:none !important}
 
-  /* BLOCO 2: Cabeçalho LAVAÍ + Filtros compactos */
+  /* BLOCO 2: Cabeçalho LAVAÍ + Filtros */
   header{
     min-height:auto !important;
     padding:16px;margin-bottom:0;border-radius:18px;
     display:flex;flex-direction:column;gap:12px;
   }
-  .brand-logo-img{width:44px;height:44px}
-  .brand-info h1{font-size:18px}
-  .filter-bar{width:100%;gap:8px}
+  .brand-logo-img{width:46px;height:46px}
+  .brand-info h1{font-size:20px}
+  .brand-info p{font-size:13.5px}
+  #last-update{font-size:12.5px !important}
+  .ctx-pill{font-size:13px;padding:6px 12px}
+  .ctx-pill i{font-size:13px}
+  .filter-bar{width:100%;gap:9px}
   .filter-group{flex:1 1 46%;min-width:0}
   .filter-group:first-child{flex-basis:100%}
-  .filter-group select,.filter-group input{width:100%;min-width:0;padding:8px 10px;font-size:13px}
-  .quick-ranges{width:100%;gap:5px}
-  .btn-range{padding:6px 10px;font-size:11px}
-  .nav-controls-row{margin-bottom:0;gap:8px}
+  .filter-group label{font-size:12.5px}
+  .filter-group select,.filter-group input{width:100%;min-width:0;padding:9px 11px;font-size:14px}
+  .quick-ranges{width:100%;gap:6px}
+  .btn-range{padding:7px 12px;font-size:13px}
+  #elapsed-time-badge{font-size:12.5px;padding:7px 12px}
+  .nav-controls-row{margin-bottom:0;gap:9px}
   .page-nav{width:100%;justify-content:space-between}
-  .page-tab{flex:1;justify-content:center;padding:8px 8px;font-size:11.5px}
-  .right-controls-cluster{width:100%;justify-content:space-between;gap:6px}
+  .page-tab{flex:1;justify-content:center;padding:9px 10px;font-size:13px}
+  .right-controls-cluster{width:100%;justify-content:space-between;gap:8px}
   .segmented-control{width:100%;overflow-x:auto;scrollbar-width:none}
   .segmented-control::-webkit-scrollbar{display:none}
-  .seg-btn{flex:1;justify-content:center;white-space:nowrap;padding:6px 9px;font-size:11px}
-  .btn-adv-filters{width:100%;justify-content:center;padding:8px 12px;font-size:11.5px}
+  .seg-btn{flex:1;justify-content:center;white-space:nowrap;padding:8px 11px;font-size:13px}
+  .btn-adv-filters{width:100%;justify-content:center;padding:9px 14px;font-size:13.5px}
+  .adv-group label{font-size:12.5px}
+  .adv-group select{font-size:14px;padding:8px 11px}
+  .btn-source{font-size:13px;padding:7px 12px}
+  .filter-chip{font-size:13px;padding:5px 12px}
 
-  .section-label.so-painel{margin:4px 0 0;font-size:13.5px}
+  .section-label.so-painel{margin:6px 0 0;font-size:16px}
 
-  /* BLOCO 3: Receita & Vendas (Cards visuais em 2 colunas) */
-  .kpi-exec-row-1{
+  /* BLOCO 3 & 4: Cards limpos no mobile — valor principal em negrito + extremo inferior */
+  .kpi-exec-row-1,.kpi-exec-row-2{
     min-height:auto !important;
     grid-template-columns:1fr 1fr;
     gap:10px;margin-bottom:0;
   }
-  .kpi-exec-row-1 .exec-card:first-child{grid-column:1 / -1}
-  .kpi-exec-row-1 .exec-card{padding:14px 14px 12px;border-radius:16px}
-  .kpi-exec-row-1 .exec-main-val{font-size:20px}
-  .kpi-exec-row-1 .exec-card:first-child .exec-main-val{font-size:26px}
-  .exec-spark-box,.exec-mini-bars{display:none !important}
-  .drill-hint{font-size:10.5px}
-
-  /* BLOCO 4: Rede & Mix (Visual com barras de proporção) */
-  .kpi-exec-row-2{
-    min-height:auto !important;
-    grid-template-columns:1fr 1fr;
-    gap:10px;margin-bottom:0;
-  }
+  .kpi-exec-row-1 .exec-card:first-child,
   .kpi-exec-row-2 .exec-card:nth-child(2),
   .kpi-exec-row-2 .exec-card:nth-child(4){grid-column:1 / -1}
-  .kpi-exec-row-2 .exec-card{padding:14px 14px 12px;border-radius:16px}
-  .kpi-exec-row-2 .exec-main-val{font-size:20px}
+  .exec-card{padding:15px 15px 13px;border-radius:16px;justify-content:space-between;gap:12px}
+  .exec-card-top{gap:6px}
+  .exec-card-title{font-size:13.5px;line-height:1.3}
+  .kpi-exec-row-1 .exec-main-val,.kpi-exec-row-2 .exec-main-val{font-size:22px}
+  .kpi-exec-row-1 .exec-card:first-child .exec-main-val{font-size:28px}
+  .exec-main-unit{font-size:14px}
+  .exec-sub-line,.exec-pill-row,#kpi-sales-pill-wrap,.exec-mix-bar,.exec-mix-stats,.exec-spark-box,.exec-mini-bars{display:none !important}
+  .exec-prog-wrap{margin-top:0}
+  .exec-prog-labels{font-size:12px}
+  .exec-card-footer{margin-top:0;padding-top:9px;font-size:13px;line-height:1.35}
+  .drill-hint{font-size:12px}
 
-  /* BLOCO 5: Ranking & Mapa de Calor (Sem gráfico de linhas/barras) */
+  /* BLOCO 5: Ranking & Mapa de Calor */
   .dashboard-grid{margin-bottom:0;gap:12px}
   #chart-cycles-daily{display:none !important}
   .dashboard-grid > .card-panel:first-child{display:none !important}
-  .card-panel{padding:15px;border-radius:18px;gap:12px}
-  .pdv-ranking-container{max-height:320px}
+  .card-panel{padding:16px;border-radius:18px;gap:12px}
+  .card-header h2{font-size:16px}
+  .rank-tab-btn{font-size:12.5px;padding:6px 11px}
+  .pdv-ranking-container{max-height:360px;gap:9px}
+  .pdv-ranking-item{padding:11px 13px;gap:5px}
+  .pdv-ranking-name{font-size:14px}
+  .pdv-ranking-val{font-size:14px}
+  .pdv-ranking-sub{font-size:12.5px}
+  .hm-legend{font-size:12.5px}
+  .hm-pdv select{font-size:13.5px;max-width:200px}
   .hm-periodos{min-width:100% !important;border-spacing:4px}
-  .hm-periodos col.c-dia{width:62px}
-  .hm-periodos thead th{font-size:11px;padding:2px}
-  .hm-periodos thead th small{font-size:9.5px}
-  .hm-cel-p{min-height:42px;padding:5px 2px}
-  .hm-cel-p b{font-size:13px}
-  .hm-cel-p span{font-size:10px}
+  .hm-periodos col.c-dia{width:76px}
+  .hm-periodos .hm-dow-col{font-size:13px !important}
+  .hm-periodos thead th{font-size:12.5px;padding:3px}
+  .hm-periodos thead th small{font-size:11px}
+  .hm-cel-p{min-height:48px;padding:6px 3px}
+  .hm-cel-p b{font-size:14.5px}
+  .hm-cel-p span{font-size:11.5px}
+  .hm-periodos td.hm-tot b{font-size:14.5px}
+  .hm-periodos td.hm-tot span{font-size:11.5px}
+  .hm-nota{font-size:12.5px;line-height:1.45}
 
   /* BLOCO 6: Histórico de Transações */
   .table-panel{
     min-height:auto !important;
-    padding:15px;border-radius:18px;margin-bottom:0;
+    padding:16px;border-radius:18px;margin-bottom:0;
   }
-  .search-wrapper,.search-input{width:100%}
-  .table-responsive{max-height:52dvh}
+  .btn-export{font-size:13.5px;padding:9px 14px}
+  .search-wrapper,.search-input{width:100%;font-size:14px}
+  .tbl-chip{font-size:13px;padding:6px 13px}
+  thead th{font-size:13px;padding:11px 12px}
+  tbody td{font-size:13.5px;padding:10px 12px}
+  .badge{font-size:12px;padding:3px 10px}
+  .pagination-info,.pg-btn,.pg-page-indicator{font-size:13px}
+  .table-responsive{max-height:54dvh}
+
+  /* Página Resultados Financeiros no mobile */
+  .res-topo h2{font-size:20px}
+  .res-topo .res-periodo{font-size:13.5px}
+  .res-btn{font-size:13px;padding:9px 13px}
+  .res-kpi .rot{font-size:13.5px}
+  .res-kpi .val{font-size:22px}
+  .res-kpi .sub{font-size:12.5px}
+  .res-secao > h3{font-size:16.5px}
+  .res-tipo-nome{font-size:15px}
+  .res-tipo-share{font-size:13px}
+  .res-tipo-nums b{font-size:16px}
+  .res-tipo-nums span{font-size:12.5px}
+  .res-tipo-acao{font-size:13.5px}
+  .res-acao-pdv{font-size:14.5px}
+  .res-acao-pdv small{font-size:12.5px}
+  .res-acao-txt{font-size:13.5px}
+  .res-aba{font-size:13px;padding:6px 13px}
+  .res-tabela{font-size:13.5px}
 }
 </style>
 </head>
@@ -1601,7 +1657,7 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
     </div>
 
     <!-- TABELA DE TRANSAÇÕES COM CHIPS RÁPIDOS, SESSÕES COMBO E PAGINAÇÃO COMPLETA -->
-    <div class="table-panel">
+    <div class="table-panel" id="historico-ciclos-transacoes">
       <div class="table-header-bar">
         <div class="card-header" style="margin-bottom:0;padding:0">
           <h2><i class="fas fa-list-check"></i> Histórico de Ciclos e Transações</h2>
@@ -5020,7 +5076,25 @@ document.addEventListener('DOMContentLoaded', () => { fetchWeatherData(); });
       if (isAct) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     });
   };
-  window.addEventListener('scroll', syncMobNav, { passive: true });
+  let tickerScrollTimer = null;
+  const toggleTickerOnScroll = () => {
+    const tk = document.getElementById('ticker');
+    if (!tk) return;
+    if (window.innerWidth > 760) {
+      tk.classList.remove('rolando');
+      return;
+    }
+    tk.classList.add('rolando');
+    clearTimeout(tickerScrollTimer);
+    tickerScrollTimer = setTimeout(() => {
+      tk.classList.remove('rolando');
+    }, 350);
+  };
+
+  window.addEventListener('scroll', () => {
+    syncMobNav();
+    toggleTickerOnScroll();
+  }, { passive: true });
   window.addEventListener('resize', syncMobNav, { passive: true });
 })();
 </script>
