@@ -1171,6 +1171,8 @@ body{padding-bottom:88px}
   .res-aba{font-size:13px;padding:6px 13px}
   .res-tabela{font-size:13.5px}
 }
+  body.atualizando{cursor:progress}
+  body.atualizando #page-dashboard,body.atualizando #page-resultados{opacity:.7;transition:opacity .15s .1s}
 </style>
 </head>
 <body>
@@ -1613,7 +1615,7 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
     <div class="dashboard-grid">
       <div class="card-panel">
         <div class="card-header">
-          <h2><i class="fas fa-chart-area"></i> Ciclos por Dia, Média Móvel 7d &amp; Chuva</h2>
+          <h2 id="tit-ciclos-dia"><i class="fas fa-chart-area"></i> Ciclos por Dia, Média Móvel 7d &amp; Chuva</h2>
           <span id="average-cycles-badge" style="background:var(--foam);color:var(--ink);font-family:var(--font-heading);font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px">Média: 0,0 ciclos/dia</span>
         </div>
         <div id="chart-cycles-daily"></div>
@@ -2371,11 +2373,17 @@ function parseCSV(txt){
 }
 
 function toNum(s){if(!s)return 0;return parseFloat(s.replace(/[R$\s.]/g,'').replace(',','.'))||0;}
+const _parseDateCache = new Map();
 function parseDate(s){
   if(!s)return null;
-  const p=s.split('/');
-  if(p.length===3) return isUSDate ? new Date(+p[2],+p[0]-1,+p[1]) : new Date(+p[2],+p[1]-1,+p[0]);
-  return null;
+  const k = (isUSDate ? 'U' : 'B') + s; let ms = _parseDateCache.get(k);
+  if (ms === undefined) {
+    const p=s.split('/');
+    ms = p.length===3 ? (isUSDate ? new Date(+p[2],+p[0]-1,+p[1]) : new Date(+p[2],+p[1]-1,+p[0])).getTime() : null;
+    if (_parseDateCache.size > 50000) _parseDateCache.clear();
+    _parseDateCache.set(k, ms);
+  }
+  return ms === null ? null : new Date(ms);
 }
 function getTodayStr() {
   const d = new Date();
@@ -2515,7 +2523,17 @@ function toggleFiltro(g, v) {
   else { const k = (g === 'anos' || g === 'meses') ? +v : v; S.has(k) ? S.delete(k) : S.add(k); }
   if (g === 'anos' || g === 'meses') { clearDateInputs(); document.querySelectorAll('.btn-range').forEach(b => b.classList.remove('active')); }
   if (g === 'nucleos' && filterOpType !== 'all' && FSEL.nucleos.has('GPA')) filterOpType = 'all';
-  _renderChipsFiltros(); syncSegmentButtons(); applyFilter();
+  _renderChipsFiltros(); syncSegmentButtons(); _applyFilterSuave();
+}
+// Pinta o botão escolhido na hora e calcula no quadro seguinte; cliques rápidos seguidos viram um cálculo só
+let _filtroAgendado = 0;
+function _applyFilterSuave() {
+  document.body.classList.add('atualizando');
+  if (_filtroAgendado) return;
+  _filtroAgendado = requestAnimationFrame(() => setTimeout(() => {
+    _filtroAgendado = 0;
+    try { applyFilter(); } finally { document.body.classList.remove('atualizando'); }
+  }, 0));
 }
 function setFonte(fonte) { toggleFiltro('fontes', fonte); }
 
@@ -2528,7 +2546,7 @@ function setSegment(seg) {
   else if (seg === 'GPA') { filterOpType = 'all'; FSEL.nucleos.add('GPA'); }
   else if (seg === 'CONDO') filterOpType = 'CONDO';
   _renderChipsFiltros(); syncSegmentButtons();
-  applyFilter();
+  _applyFilterSuave();
 }
 
 function syncSegmentButtons() {
@@ -2741,19 +2759,24 @@ function applyFilter(){
   if (typeof getWeatherPeriod === 'function') { const period = getWeatherPeriod(); if (period.start !== lastWeatherStart || period.end !== lastWeatherEnd) fetchWeatherData(); }
 }
 
+// Só desenha a página que está na tela; a outra é desenhada quando for aberta (deixa os filtros bem mais rápidos)
+let _dashSujo = false;
+function _renderDashboard() { renderInsights(); renderChartCycles(); renderHeatmap(); renderPdvList(); renderTable(); _dashSujo = false; }
 function renderAll(){
-  renderKPIs(); renderInsights(); renderChartCycles(); renderHeatmap(); renderPdvList(); renderTable(); updateElapsedTimes();
-  if (typeof renderFinanceiro === 'function') renderFinanceiro();
+  renderKPIs(); updateElapsedTimes();
+  if (currentPage === 'resultados') { _dashSujo = true; if (typeof renderFinanceiro === 'function') renderFinanceiro(); }
+  else _renderDashboard();
   if (currentPage === 'tendencias') renderTrends();
 }
 
 function updateElapsedTimes() {
   if (!allRows || allRows.length === 0) { document.getElementById('time-last-sale').textContent = '–'; return; }
-  let lastSaleMs = 0;
-  allRows.forEach(r => {
-    const ms = getRowTimestampMs(r);
-    if (ms && toNum(r[C.total]) > 0 && ms > lastSaleMs) lastSaleMs = ms;
-  });
+  if (updateElapsedTimes._n !== allRows.length || updateElapsedTimes._r !== allRows) {
+    let m = 0;
+    allRows.forEach(r => { const ms = getRowTimestampMs(r); if (ms && toNum(r[C.total]) > 0 && ms > m) m = ms; });
+    updateElapsedTimes._ms = m; updateElapsedTimes._n = allRows.length; updateElapsedTimes._r = allRows;
+  }
+  const lastSaleMs = updateElapsedTimes._ms;
   const fmtElapsed = (ms) => {
     if (ms === 0) return '–';
     const diffMs = new Date().getTime() - ms; if (diffMs < 0) return 'Agora';
@@ -3204,19 +3227,36 @@ function renderChartCycles(){
     });
   }
 
-  const days = Object.keys(byDay).sort((a,b)=>parseDate(a)-parseDate(b));
+  let days = Object.keys(byDay).sort((a,b)=>parseDate(a)-parseDate(b));
+  // Períodos longos: agrupa por semana (até ~1 ano) ou por mês — gráfico legível e bem mais rápido
+  const nDias = days.length, grupo = nDias > 400 ? 'mes' : nDias > 62 ? 'semana' : 'dia';
+  let grpLabel = null;
+  if (grupo !== 'dia') {
+    const agg = {}, ord = [], lab = {};
+    days.forEach(d => { const p = parseDate(d); let k, l;
+      if (grupo === 'mes') { k = p.getFullYear() * 100 + p.getMonth(); l = `${['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][p.getMonth()]}/${String(p.getFullYear()).slice(2)}`; }
+      else { const seg = new Date(p); seg.setDate(p.getDate() - ((p.getDay() + 6) % 7)); k = seg.getTime(); l = `${String(seg.getDate()).padStart(2,'0')}/${String(seg.getMonth()+1).padStart(2,'0')}`; }
+      if (!agg[k]) { agg[k] = { wash: 0, dry: 0 }; ord.push(k); lab[k] = l; }
+      agg[k].wash += byDay[d].wash; agg[k].dry += byDay[d].dry; });
+    Object.keys(byDay).forEach(k => delete byDay[k]);
+    ord.forEach(k => byDay[k] = agg[k]); days = ord.map(String); grpLabel = lab;
+  }
+  const tit = document.getElementById('tit-ciclos-dia');
+  if (tit) tit.innerHTML = grupo === 'dia' ? '<i class="fas fa-chart-area"></i> Ciclos por Dia, Média Móvel 7d &amp; Chuva'
+    : `<i class="fas fa-chart-area"></i> Ciclos por ${grupo === 'mes' ? 'Mês' : 'Semana'} &amp; Média Móvel ${grupo === 'mes' ? '3 meses' : '4 semanas'}`;
+  const janela = grupo === 'dia' ? 7 : grupo === 'mes' ? 3 : 4, nomeMM = grupo === 'dia' ? 'Média Móvel 7d' : grupo === 'mes' ? 'Média Móvel 3m' : 'Média Móvel 4 sem.';
   const washData = days.map(d=>byDay[d].wash);
   const dryData = days.map(d=>byDay[d].dry);
   const totalsData = days.map((_, i) => washData[i] + dryData[i]);
 
   const movingAvg7 = totalsData.map((_, idx) => {
-    const start = Math.max(0, idx - 6);
+    const start = Math.max(0, idx - (janela - 1));
     const slice = totalsData.slice(start, idx + 1);
     const avg = slice.reduce((a, b) => a + b, 0) / slice.length;
     return parseFloat(avg.toFixed(1));
   });
 
-  const labels = days.map(d => {
+  const labels = grpLabel ? days.map(k => (grupo === 'semana' ? 'sem. ' : '') + grpLabel[k]) : days.map(d => {
     const p = parseDate(d);
     if (!p) return d;
     const iso = `${p.getFullYear()}-${String(p.getMonth()+1).padStart(2,'0')}-${String(p.getDate()).padStart(2,'0')}`;
@@ -3225,19 +3265,19 @@ function renderChartCycles(){
     return rain >= 2 ? `${base} 🌧️` : base;
   });
 
-  document.getElementById('average-cycles-badge').textContent = `Média: ${((washData.reduce((s,v)=>s+v,0)+dryData.reduce((s,v)=>s+v,0))/getFilteredDaysCount()).toFixed(1)} ciclos/dia`;
+  document.getElementById('average-cycles-badge').textContent = `Média: ${((washData.reduce((s,v)=>s+v,0)+dryData.reduce((s,v)=>s+v,0))/getFilteredDaysCount()).toFixed(1).replace('.', ',')} ciclos/dia`;
 
   const opts = {
     series: [
       { name: 'Lavagem', type: 'column', data: washData },
       { name: 'Secagem', type: 'column', data: dryData },
-      { name: 'Média Móvel 7d', type: 'line', data: movingAvg7 }
+      { name: nomeMM, type: 'line', data: movingAvg7 }
     ],
-    chart: { type: 'line', stacked: true, height: 275, toolbar: { show: false }, background: 'transparent' },
+    chart: { type: 'line', stacked: true, height: 275, toolbar: { show: false }, background: 'transparent', animations: { enabled: days.length <= 45 } },
     colors: ['#1AAFD0', '#0E2A47', '#E9A23B'],
     stroke: { width: [0, 0, 3], curve: 'smooth' },
-    xaxis: { categories: labels, labels: { style: { colors: '#64748b', fontSize: '11px' }, rotate: -45 } },
-    yaxis: { labels: { style: { colors: '#64748b', fontSize: '11px' } } },
+    xaxis: { categories: labels, tickAmount: days.length > 45 ? 12 : undefined, labels: { style: { colors: '#64748b', fontSize: '11px' }, rotate: days.length > 45 ? 0 : -45, hideOverlappingLabels: true } },
+    yaxis: { labels: { style: { colors: '#64748b', fontSize: '11px' }, formatter: v => Math.round(v).toLocaleString('pt-BR') } },
     grid: { borderColor: '#e8edf5', strokeDashArray: 4 },
     legend: { labels: { colors: '#475569' }, fontSize: '12px' },
     plotOptions: { bar: { borderRadius: 3, columnWidth: '62%' } },
@@ -3247,7 +3287,7 @@ function renderChartCycles(){
       intersect: false,
       y: {
         formatter: function (val, { seriesIndex }) {
-          if (seriesIndex === 2) return `${val} ciclos/dia (MM7)`;
+          if (seriesIndex === 2) return grupo === 'dia' ? `${val} ciclos/dia (MM7)` : `${val} ciclos (${nomeMM})`;
           return `${val} ciclos`;
         }
       }
@@ -3371,7 +3411,11 @@ function renderPdvList(){
   }).join('');
 }
 
+let _pdvRowCache = new WeakMap();
 function getCanonicalPdvName(r) {
+  let n = _pdvRowCache.get(r); if (n === undefined) { n = _canonicalPdv(r); _pdvRowCache.set(r, n); } return n;
+}
+function _canonicalPdv(r) {
   const maqNorm = normalizePdvName((r[C.maquina] || '').trim()), custoObj = findCustoPDV(maqNorm);
   return custoObj ? custoObj.pdv : (maqNorm || 'Desconhecido');
 }
@@ -3570,7 +3614,7 @@ async function integrarVmpayAPI() {
 
   function enrichAll(rows) { return enrichVmpayLocations(enrichVendtefMachineStack(enrichRowsFromMatricula(rows))); }
 
-  await tryLoad('LAVAI_CUSTOS_PDV', 'custos_pdv_local.js'); if (window.LAVAI_CUSTOS_PDV && window.LAVAI_CUSTOS_PDV.length > 0) CUSTOS_PDV = window.LAVAI_CUSTOS_PDV;
+  await tryLoad('LAVAI_CUSTOS_PDV', 'custos_pdv_local.js'); if (window.LAVAI_CUSTOS_PDV && window.LAVAI_CUSTOS_PDV.length > 0) { CUSTOS_PDV = window.LAVAI_CUSTOS_PDV; _custoCache.clear(); _pdvRowCache = new WeakMap(); _MOLA_PDV = null; }
   await tryLoad('LAVAI_VENDTEF_DATA', 'vendtef_local.js'); if (window.LAVAI_VENDTEF_DATA) { try { allRows = allRows.concat(enrichAll(parseCSV(window.LAVAI_VENDTEF_DATA).filter(r => r.length > 10))); } catch(e){} }
   await tryLoad('LAVAI_VMPAY_DATA', 'vmpay_local.js'); 
   if (window.LAVAI_VMPAY_DATA) { try { allRows = allRows.concat(enrichAll(parseCSV(window.LAVAI_VMPAY_DATA).filter(r => r.length > 10))); } catch(e){} } 
@@ -3635,8 +3679,13 @@ let CUSTOS_PDV = [
   {pdv:'40# AHI - Cunha Gago',    stack:1, tipo:'CONDO', internet:0,  mp:0.00, aluguel:0,    comissao:0.00, produto:0.54, tecnico:400, energiaLav:0,    energiaSec:0,    agua:0},
 ];
 
+const _custoCache = new Map();
 function findCustoPDV(pdvName) {
   if (!pdvName) return null;
+  if (_custoCache.has(pdvName)) return _custoCache.get(pdvName);
+  const c = _findCustoPDV(pdvName); _custoCache.set(pdvName, c); return c;
+}
+function _findCustoPDV(pdvName) {
   const nome = normalizePdvName(pdvName.trim());
   let c = CUSTOS_PDV.find(x => x.pdv.toLowerCase() === nome.toLowerCase()); if (c) return c;
   const numMatch = nome.match(/^(\d+#)/);
@@ -4711,6 +4760,7 @@ function switchPage(page) {
   document.getElementById('tab-dashboard').classList.toggle('active', page === 'dashboard');
   document.getElementById('tab-resultados').classList.toggle('active', page === 'resultados');
   if (page === 'resultados') renderFinanceiro();
+  else if (page === 'dashboard' && _dashSujo) _renderDashboard();
 }
 
 let finViewMode = 'cards';
