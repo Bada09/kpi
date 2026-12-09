@@ -306,6 +306,10 @@ Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25004 - SECA - 01;6,
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25474 - LAVA - 1;7;Não Informado;7;Não utilizado;09/12/2026;11:49:44;FE447C187270497CB91C4156209D9F4A;120953410420;6B766A3787;Débito;PagBank;MAESTRO;Michelle Rosa;39902118895;020924
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25344 - SECA - 1;6,99;Não Informado;6,99;Não utilizado;09/12/2026;11:52:08;58CF6129A434498684798B91EBBEFF29;120983610421;A410F2458C;Débito;PagBank;MASTERCARD;Michelle Rosa;39902118895;020924
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25344 - SECA - 1;7;Aguardando;7;Não utilizado;09/12/2026;12:42:40;C494A15F8AF7402989D67A636C2BF440;120987110422;1AB437268F;Débito;PagBank;MAESTRO;Michelle Rosa;39902118895;020924
+Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;PRIVATE LABEL;Indefinido;25343 - LAVA - 03;7;Aguardando;7;Não utilizado;09/12/2026;13:34:11;;;;;;;Bio Yoshimoto;28183072879;040920241459
+Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25344 - SECA - 1;6,99;Aguardando;6,99;Não utilizado;09/12/2026;13:58:22;F051EEB64313452AAB5B0DE6CA0CC3FA;120911410423;61E77FA1C0;Débito;PagBank;MAESTRO;Michelle Rosa;39902118895;020924
+Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25004 - SECA - 01;7;Aguardando;7;Não utilizado;09/12/2026;14:20:40;FE7973E367634CDBB3FE47B2F52C9A9E;634317495395;26B851B7B5;Crédito;PagBank;VISA;Bio Yoshimoto;28183072879;040920241459
+Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25344 - SECA - 1;7;Aguardando;7;Não utilizado;09/12/2026;14:45:50;5C220333849A4218B1234EAE75C597F5;120935210424;5083D5A720;Débito;PagBank;MAESTRO;Michelle Rosa;39902118895;020924
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;26490;6,99;Não Informado;6,99;Não utilizado;01/11/2026;01:32:45;FC9DB520E5974C57B6EE11FA274932F8;110134543295;D08C8C8F23;Débito;PagSeguro;MASTER;Clayton Takemoto;30741749866;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25006;7;Não Informado;7;Não utilizado;01/11/2026;02:14:38;DB423C27FEF44315975A014792D797AF;110187843296;1E5883FA82;Débito;PagSeguro;MASTER;Clayton Takemoto;30741749866;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25005;6,99;Não Informado;6,99;Não utilizado;01/11/2026;06:51:34;F146E05375B94E27B91BA88C23D6FFD0;110146043297;4EE79D0C80;Crédito;PagSeguro;MASTER;Eleonora;03324384575;040920241459
@@ -20885,4 +20889,4 @@ Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$
   "SQInsights": `
 Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$);Total;Código Promocional;Data;Hora;Nº Logico;NSU;Autorização;Tipo Cartão;Rede;Bandeira;Usuário;Nº Cartão;Matricula`
 };
-window.LAVAI_REPASSE_ATUALIZADO = "09/12/2026 às 12:46";
+window.LAVAI_REPASSE_ATUALIZADO = "09/12/2026 às 15:50";
