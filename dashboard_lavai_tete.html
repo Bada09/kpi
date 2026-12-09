@@ -4282,17 +4282,16 @@ function _qaResponder(perguntaOriginal) {
   if (/(combo|lav ?\+ ?sec|lavagem e secagem|lava e seca|lavou e secou|lavar e secar)/.test(q)) {
     const pdvC = _qaPdvCitado(q), set = _detectarCombos(D.rows), m = {};
     D.rows.forEach(r => { if (set.has(r) && isMaqWash(r)) { const n = getCanonicalPdvName(r); m[n] = (m[n] || 0) + 1; } });
-    const ls = D.lista.filter(a => (!pdvC || a.pdv === pdvC) && a.ciclos > 0).map(a => { const c = m[a.pdv] || 0;
-      return { ...a, combos: c, pctCiclos: a.ciclos ? c * 2 / a.ciclos * 100 : 0, pctLav: a.lav ? c / a.lav * 100 : 0 }; })
-      .sort((a, b) => b.pctCiclos - a.pctCiclos || b.combos - a.combos);
-    if (!ls.length) return resp(`Sem ciclos ${pdvC ? 'em ' + pdvC + ' ' : ''}no período.`);
-    const T = ls.reduce((s, a) => { s.c += a.combos; s.ci += a.ciclos; s.l += a.lav; return s; }, { c: 0, ci: 0, l: 0 });
-    const pct = v => fmtN(v, 1) + '%';
-    return resp(`Combo Lav+Sec: ${T.c.toLocaleString('pt-BR')} sessões = ${(T.c * 2).toLocaleString('pt-BR')} ciclos, ${pct(T.ci ? T.c * 2 / T.ci * 100 : 0)} dos ${T.ci.toLocaleString('pt-BR')} ciclos${pdvC ? ' — ' + pdvC : ''}`,
-      _qaTabela(['PDV', 'Combos', 'Ciclos em combo', '% dos ciclos', '% das lavagens'], ls.map(a => ({ pdv: a.pdv,
-        cols: [a.pdv, a.combos.toLocaleString('pt-BR'), `${(a.combos * 2).toLocaleString('pt-BR')} de ${a.ciclos.toLocaleString('pt-BR')}`, { v: pct(a.pctCiclos), cls: a.pctCiclos >= 30 ? 'pos' : '' }, pct(a.pctLav)] }))
-        .concat([{ cols: [{ v: '<b>Total</b>' }, { v: `<b>${T.c.toLocaleString('pt-BR')}</b>` }, { v: `<b>${(T.c * 2).toLocaleString('pt-BR')} de ${T.ci.toLocaleString('pt-BR')}</b>` }, { v: `<b>${pct(T.ci ? T.c * 2 / T.ci * 100 : 0)}</b>` }, { v: `<b>${pct(T.l ? T.c / T.l * 100 : 0)}</b>` }] }])),
-      nota + ' Combo = uma lavagem seguida de uma secagem no mesmo PDV, pelo mesmo cliente, entre 25 e 95 min depois. Cada combo soma 2 ciclos.');
+    const ls = D.lista.filter(a => (!pdvC || a.pdv === pdvC) && a.lav > 0).map(a => { const c = m[a.pdv] || 0; return { ...a, combos: c, pct: c / a.lav * 100 }; })
+      .sort((a, b) => b.combos - a.combos || b.pct - a.pct);
+    if (!ls.length) return resp(`Sem lavagens ${pdvC ? 'em ' + pdvC + ' ' : ''}no período.`);
+    const T = ls.reduce((s, a) => { s.c += a.combos; s.l += a.lav; return s; }, { c: 0, l: 0 }), pT = T.l ? T.c / T.l * 100 : 0;
+    const pct = v => fmtN(v, 0) + '%';
+    return resp(`${T.c.toLocaleString('pt-BR')} de ${T.l.toLocaleString('pt-BR')} clientes que lavaram também secaram (${pct(pT)})${pdvC ? ' — ' + pdvC : ''}`,
+      _qaTabela(['PDV', 'Clientes que lavaram e secaram'], ls.map(a => ({ pdv: a.pdv,
+        cols: [a.pdv, { v: `${a.combos.toLocaleString('pt-BR')} de ${a.lav.toLocaleString('pt-BR')} = <b>${pct(a.pct)}</b>`, cls: a.pct >= 60 ? 'pos' : a.pct < 35 ? 'neg' : '' }] }))
+        .concat([{ cols: [{ v: '<b>Total</b>' }, { v: `<b>${T.c.toLocaleString('pt-BR')} de ${T.l.toLocaleString('pt-BR')} = ${pct(pT)}</b>` }] }])),
+      nota + ' Conta quem lavou e depois secou no mesmo PDV (mesmo cliente, de 25 a 95 min depois). Ordenado pelo número de clientes.');
   }
 
   // 0b) Fichas (moedas) e app da Speed Queen (SQI)
