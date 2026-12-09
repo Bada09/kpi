@@ -975,26 +975,37 @@ body{padding-bottom:44px}
 }
 @media print{.ticker{display:none}body{padding-bottom:0}}
 
-/* ══ MÓBILE: NAVEGAÇÃO POR PÁGINAS VISUAIS (SCROLL SNAP + MENOS GRÁFICOS) ══ */
+/* ══ MÓBILE: LAYOUT LIMPO, VISUAL E NAVEGAÇÃO POR BLOCOS ══ */
 .mob-swipe-hint,.mob-page-nav{display:none}
 @media (max-width:760px){
-  html{scroll-snap-type:y proximity;scroll-behavior:smooth}
-  body{padding-bottom:84px}
-  .app-container{padding:10px 12px 24px;display:flex;flex-direction:column;gap:14px}
+  html{scroll-snap-type:none;scroll-behavior:smooth}
+  body{padding-bottom:88px !important}
+  .app-container{padding:10px 12px 24px;display:flex;flex-direction:column;gap:12px}
 
-  /* Barra flutuante de páginas no rodapé (acima do ticker) */
+  /* Remove botão flutuante redundante que sobrepunha os cards */
+  .mn-fab{display:none !important}
+
+  /* Ticker compacto logo acima da barra de abas */
+  .ticker{
+    bottom:48px !important;height:30px !important;font-size:11.5px !important;
+    border-top:1px solid #1C3550;border-bottom:1px solid #1C3550;
+  }
+  .ticker .tk{line-height:30px !important;padding:0 12px !important}
+  .ticker-marca{padding:0 10px !important;font-size:11px !important}
+
+  /* Barra de navegação estilo app nativo fixada na base */
   .mob-page-nav{
-    display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;
-    position:fixed;left:8px;right:8px;bottom:42px;z-index:89;
-    background:rgba(14,42,71,.94);backdrop-filter:blur(10px);
-    padding:6px 8px;border-radius:14px;border:1px solid rgba(255,255,255,.14);
-    box-shadow:0 10px 26px -10px rgba(7,17,29,.65);
+    display:flex;align-items:center;justify-content:space-between;gap:4px;
+    overflow-x:auto;scrollbar-width:none;
+    position:fixed;left:0;right:0;bottom:0;z-index:92;
+    height:48px;padding:4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+    background:#07111D;border-top:1px solid rgba(255,255,255,.12);
   }
   .mob-page-nav::-webkit-scrollbar{display:none}
   .mob-pg-btn{
-    flex:0 0 auto;border:none;background:transparent;color:rgba(255,255,255,.72);
+    flex:1 0 auto;border:none;background:transparent;color:rgba(255,255,255,.72);
     font-family:var(--font-body);font-size:11.5px;font-weight:600;
-    padding:6px 11px;border-radius:9px;display:inline-flex;align-items:center;gap:5px;
+    padding:7px 10px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
     white-space:nowrap;transition:all .16s;
   }
   .mob-pg-btn i{font-size:11px;color:var(--aqua)}
@@ -1003,113 +1014,99 @@ body{padding-bottom:44px}
   body:has(.qa-painel.aberto) .mob-page-nav,
   body:has(.op-modal-overlay.open) .mob-page-nav,
   body:has(.rel-overlay[style*="block"]) .mob-page-nav{display:none !important}
-  .mn-fab{bottom:92px !important}
 
-  /* PÁGINA 1: Pergunte ao painel como tela inicial */
+  /* Encaixe limpo ao tocar nos botões da barra inferior */
+  .qa-top-card, header, .kpi-exec-row-1, .kpi-exec-row-2, .dashboard-grid, .table-panel{
+    scroll-margin-top:10px;
+  }
+
+  /* BLOCO 1: Pergunte ao painel compacto e proporcional (sem vazio escuro) */
   .qa-top-card{
-    min-height:calc(100dvh - 102px);
-    scroll-snap-align:start;scroll-snap-stop:always;
-    display:flex;flex-direction:column;justify-content:center;
-    padding:24px 18px 20px;margin-bottom:0;border-radius:22px;
+    min-height:auto !important;
+    display:block;
+    padding:16px;margin-bottom:0;border-radius:18px;
   }
-  .qa-top-title{font-size:20px}
-  .qa-top-sub{font-size:13px;line-height:1.55;margin-bottom:16px}
+  .qa-top-title{font-size:16.5px}
+  .qa-top-sub{font-size:12px;line-height:1.45;margin-bottom:10px;color:rgba(255,255,255,.82)}
   .qa-hero-form{gap:8px}
-  .qa-hero-form input{padding:14px 14px;border-radius:14px}
-  .qa-hero-form button[type=submit]{padding:0 16px;border-radius:14px}
-  .qa-hero-ex{margin-top:16px;gap:8px}
-  .qa-hero-ex .rot{width:100%;margin-bottom:2px;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
-  .qa-hero-ex button{padding:8px 12px;font-size:12px}
-  .mob-swipe-hint{
-    display:flex;align-items:center;justify-content:center;gap:7px;
-    margin-top:auto;padding-top:18px;font-size:12px;font-weight:600;
-    color:rgba(255,255,255,.68);background:none;border:none;cursor:pointer;
-  }
-  .mob-swipe-hint i{color:var(--aqua);animation:mob-bounce 1.6s infinite}
-  @keyframes mob-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+  .qa-hero-form input{padding:11px 12px;border-radius:11px;font-size:16px !important}
+  .qa-hero-form button[type=submit]{padding:0 15px;border-radius:11px}
+  .qa-hero-ex{margin-top:10px;gap:6px}
+  .qa-hero-ex .rot{font-size:10.5px;margin-right:2px}
+  .qa-hero-ex button{padding:5px 10px;font-size:11px}
+  .mob-swipe-hint{display:none !important}
 
-  /* PÁGINA 2: Filtros & Status LAVAÍ */
+  /* BLOCO 2: Cabeçalho LAVAÍ + Filtros compactos */
   header{
-    min-height:calc(100dvh - 102px);
-    scroll-snap-align:start;
-    padding:20px 18px;margin-bottom:0;border-radius:22px;
-    display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+    min-height:auto !important;
+    padding:16px;margin-bottom:0;border-radius:18px;
+    display:flex;flex-direction:column;gap:12px;
   }
+  .brand-logo-img{width:44px;height:44px}
+  .brand-info h1{font-size:18px}
   .filter-bar{width:100%;gap:8px}
   .filter-group{flex:1 1 46%;min-width:0}
   .filter-group:first-child{flex-basis:100%}
-  .filter-group select,.filter-group input{width:100%;min-width:0;padding:10px 11px;font-size:13px}
-  .quick-ranges{width:100%;gap:6px}
-  .btn-range{padding:7px 11px;font-size:11.5px}
+  .filter-group select,.filter-group input{width:100%;min-width:0;padding:8px 10px;font-size:13px}
+  .quick-ranges{width:100%;gap:5px}
+  .btn-range{padding:6px 10px;font-size:11px}
   .nav-controls-row{margin-bottom:0;gap:8px}
   .page-nav{width:100%;justify-content:space-between}
-  .page-tab{flex:1;justify-content:center;padding:9px 10px;font-size:12px}
-  .right-controls-cluster{width:100%;justify-content:space-between}
+  .page-tab{flex:1;justify-content:center;padding:8px 8px;font-size:11.5px}
+  .right-controls-cluster{width:100%;justify-content:space-between;gap:6px}
   .segmented-control{width:100%;overflow-x:auto;scrollbar-width:none}
   .segmented-control::-webkit-scrollbar{display:none}
-  .seg-btn{flex:1;justify-content:center;white-space:nowrap;padding:7px 10px;font-size:11.5px}
-  .btn-adv-filters{width:100%;justify-content:center;padding:9px 14px}
+  .seg-btn{flex:1;justify-content:center;white-space:nowrap;padding:6px 9px;font-size:11px}
+  .btn-adv-filters{width:100%;justify-content:center;padding:8px 12px;font-size:11.5px}
 
-  /* Esconde título redundante no mobile para economizar tela */
-  .section-label.so-painel{display:none}
+  .section-label.so-painel{margin:4px 0 0;font-size:13.5px}
 
-  /* PÁGINA 3: Indicadores Financeiros & Vendas (Visual, sem micro-gráficos) */
+  /* BLOCO 3: Receita & Vendas (Cards visuais em 2 colunas) */
   .kpi-exec-row-1{
-    min-height:calc(100dvh - 102px);
-    scroll-snap-align:start;
+    min-height:auto !important;
     grid-template-columns:1fr 1fr;
-    gap:10px;margin-bottom:0;align-content:start;
+    gap:10px;margin-bottom:0;
   }
   .kpi-exec-row-1 .exec-card:first-child{grid-column:1 / -1}
-  .kpi-exec-row-1 .exec-card{padding:14px 15px 12px;border-radius:16px}
-  .kpi-exec-row-1 .exec-main-val{font-size:21px}
-  .kpi-exec-row-1 .exec-card:first-child .exec-main-val{font-size:28px}
+  .kpi-exec-row-1 .exec-card{padding:14px 14px 12px;border-radius:16px}
+  .kpi-exec-row-1 .exec-main-val{font-size:20px}
+  .kpi-exec-row-1 .exec-card:first-child .exec-main-val{font-size:26px}
   .exec-spark-box,.exec-mini-bars{display:none !important}
   .drill-hint{font-size:10.5px}
 
-  /* PÁGINA 4: Parque, Mix & Saúde da Rede (Visual) */
+  /* BLOCO 4: Rede & Mix (Visual com barras de proporção) */
   .kpi-exec-row-2{
-    min-height:calc(100dvh - 102px);
-    scroll-snap-align:start;
+    min-height:auto !important;
     grid-template-columns:1fr 1fr;
-    gap:10px;margin-bottom:0;align-content:start;
+    gap:10px;margin-bottom:0;
   }
   .kpi-exec-row-2 .exec-card:nth-child(2),
   .kpi-exec-row-2 .exec-card:nth-child(4){grid-column:1 / -1}
-  .kpi-exec-row-2 .exec-card{padding:14px 15px 12px;border-radius:16px}
-  .kpi-exec-row-2 .exec-main-val{font-size:21px}
+  .kpi-exec-row-2 .exec-card{padding:14px 14px 12px;border-radius:16px}
+  .kpi-exec-row-2 .exec-main-val{font-size:20px}
 
-  /* PÁGINA 5: Ranking & Ocupação (Sem gráfico complexo de linhas/barras) */
-  .dashboard-grid{
-    scroll-snap-align:start;
-    margin-bottom:0;gap:12px;
-  }
+  /* BLOCO 5: Ranking & Mapa de Calor (Sem gráfico de linhas/barras) */
+  .dashboard-grid{margin-bottom:0;gap:12px}
   #chart-cycles-daily{display:none !important}
   .dashboard-grid > .card-panel:first-child{display:none !important}
-  .card-panel{padding:16px;border-radius:18px;gap:12px}
-  .pdv-ranking-container{max-height:360px}
+  .card-panel{padding:15px;border-radius:18px;gap:12px}
+  .pdv-ranking-container{max-height:320px}
   .hm-periodos{min-width:100% !important;border-spacing:4px}
-  .hm-periodos col.c-dia{width:64px}
+  .hm-periodos col.c-dia{width:62px}
   .hm-periodos thead th{font-size:11px;padding:2px}
   .hm-periodos thead th small{font-size:9.5px}
-  .hm-cel-p{min-height:44px;padding:5px 2px}
+  .hm-cel-p{min-height:42px;padding:5px 2px}
   .hm-cel-p b{font-size:13px}
   .hm-cel-p span{font-size:10px}
 
-  /* PÁGINA 6: Histórico de Transações */
+  /* BLOCO 6: Histórico de Transações */
   .table-panel{
-    min-height:calc(100dvh - 102px);
-    scroll-snap-align:start;
-    padding:16px;border-radius:18px;margin-bottom:0;
+    min-height:auto !important;
+    padding:15px;border-radius:18px;margin-bottom:0;
   }
   .search-wrapper,.search-input{width:100%}
-  .table-responsive{max-height:56dvh}
-
-  /* Resultados Financeiros também organizados em blocos visuais */
-  #page-resultados .res-kpis,
-  #page-resultados .res-secao{scroll-snap-align:start}
+  .table-responsive{max-height:52dvh}
 }
-
 </style>
 </head>
 <body>
