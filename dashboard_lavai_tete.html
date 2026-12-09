@@ -1555,10 +1555,10 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
       </div>
     </div>
 
-    <!-- 8. Giro & Eficiência -->
+    <!-- 8. giro & Eficiência -->
     <div class="exec-card accent-slate" data-drill="giro" role="button" tabindex="0" onclick="abrirDetalhe('giro')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('giro')}">
       <div class="exec-card-top">
-        <div class="exec-card-title"><span>Giro &amp; Eficiência</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
+        <div class="exec-card-title"><span>giro &amp; Eficiência</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
         <div class="exec-main-val">
           <span id="kpi-machine-cycles-val">0,0</span>
           <span class="exec-main-unit">ciclos / máq. dia</span>
@@ -1754,7 +1754,7 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
 
       <div class="sim-slider-box">
         <div class="sim-slider-head">
-          <span><i class="fas fa-rotate" style="color:var(--mint)"></i> Simular Ganho de Giro</span>
+          <span><i class="fas fa-rotate" style="color:var(--mint)"></i> Simular Ganho de giro</span>
           <span class="sim-slider-val" id="sim-giro-label">+0,0 ciclos/máq/dia</span>
         </div>
         <input type="range" id="sim-giro-slider" min="0" max="1.5" step="0.1" value="0" oninput="updateFinSimulator()">
@@ -3796,7 +3796,7 @@ function renderDetalhe() {
       linhas.map(a => _linhaPdv(a.pdv, '', [a.lav.toLocaleString('pt-BR'), a.sec.toLocaleString('pt-BR'), a.lav ? fmtN(a.sec / a.lav * 100, 0) + '%' : '—'])).join('');
   }
   else if (t === 'giro') {
-    titulo.innerHTML = '<i class="fas fa-gauge-high" style="color:#0E2A47"></i> Giro &amp; Eficiência — ciclos por máquina/dia';
+    titulo.innerHTML = '<i class="fas fa-gauge-high" style="color:#0E2A47"></i> giro &amp; Eficiência — ciclos por máquina/dia';
     const META = 2.5;
     const linhas = agg.filter(a => a.lav + a.sec > 0).map(a => { const c = findCustoPDV(a.pdv), maq = (c ? c.stack : 1) * 2;
       return { pdv: a.pdv, ciclos: a.lav + a.sec, maq, giro: (a.lav + a.sec) / maq / dias }; }).sort((a, b) => b.giro - a.giro);
@@ -3950,7 +3950,7 @@ function renderTicker() {
   itens.push(_tkItem('META DE VENDAS', `${pctMeta}%`, _tkVar(pctMeta - 100) + ' <span class="tk-sub">ritmo</span>', "abrirDetalhe('vendas')", pctMeta < 65));
   itens.push(_tkItem('TICKET MÉDIO', _tkTxt('kpi-ticket-val'), `RevPAM ${_tkTxt('kpi-revpam-val')}`, "abrirDetalhe('ticket')"));
   const giro = parseFloat(_tkTxt('kpi-machine-cycles-val').replace(',', '.')) || 0;
-  itens.push(_tkItem('GIRO', `${_tkTxt('kpi-machine-cycles-val')} ciclos/máq/dia`, _tkVar((giro / 2.5 - 1) * 100) + ' <span class="tk-sub">vs. meta 2,5</span>', "abrirDetalhe('giro')", giro < 1.5));
+  itens.push(_tkItem('giro', `${_tkTxt('kpi-machine-cycles-val')} ciclos/máq/dia`, _tkVar((giro / 2.5 - 1) * 100) + ' <span class="tk-sub">vs. meta 2,5</span>', "abrirDetalhe('giro')", giro < 1.5));
   // Rede
   const ativos = _tkTxt('kpi-health-active'), total = _tkTxt('kpi-health-total').replace(/\D/g, '');
   itens.push(_tkItem('REDE', `${ativos}/${total} PDVs ativos`, _tkTxt('kpi-health-badge'), "abrirDetalhe('saude')"));
@@ -4041,7 +4041,7 @@ function _acaoPdv(l) {
       ? { nivel: 'oportunidade', txt: `Em alta (${_pct(t.mom)} no mês) e giro de <b>${fmtN(l.giro, 1)}</b> ciclos/máq/dia. Avaliar instalar mais uma torre.` }
       : { nivel: 'oportunidade', txt: `Em alta (${_pct(t.mom)} no mês). Reforçar divulgação para manter o ritmo.` };
   }
-  if (l.giro >= 3) return { nivel: 'oportunidade', txt: `Giro alto (<b>${fmtN(l.giro, 1)}</b> ciclos/máq/dia): risco de fila. Avaliar mais uma torre.` };
+  if (l.giro >= 3) return { nivel: 'oportunidade', txt: `giro alto (<b>${fmtN(l.giro, 1)}</b> ciclos/máq/dia): risco de fila. Avaliar mais uma torre.` };
   if (t && t.status === 'new') return { nivel: 'info', txt: 'PDV novo: acompanhar o crescimento mês a mês.' };
   return { nivel: 'ok', txt: 'Saudável. Manter manutenção preventiva e acompanhar o ticket médio.' };
 }
@@ -4072,7 +4072,7 @@ function renderResultados() {
     k('Resultado líquido', fmtBRL(T.resultado), T.resultado >= 0 ? 'Lucro no período' : 'Prejuízo no período', T.resultado >= 0 ? 'pos' : 'neg') +
     k('Margem líquida', `${fmtN(T.margem, 1)}%`, 'Resultado ÷ receita', T.margem >= 15 ? 'pos' : T.margem < 0 ? 'neg' : '') +
     k('PDVs no prejuízo', `${T.neg} de ${T.n}`, T.neg ? 'Veja as ações abaixo' : 'Todos no azul', T.neg ? 'neg' : 'pos') +
-    k('Giro da rede', fmtN(giroRede, 1), 'ciclos por máquina por dia (meta 2,5)', giroRede >= 2.5 ? 'pos' : '');
+    k('giro da rede', fmtN(giroRede, 1), 'ciclos por máquina por dia (meta 2,5)', giroRede >= 2.5 ? 'pos' : '');
 
   // Por tipo de negócio
   document.getElementById('res-tipos').innerHTML = Object.entries(_TIPOS_NEG).map(([cod, info]) => {
@@ -4084,7 +4084,7 @@ function renderResultados() {
     if (s.resultado < 0) acao = `<strong>Segmento no prejuízo.</strong> Priorizar os ${s.neg} PDV${s.neg > 1 ? 's' : ''} negativos, começando por ${curto(pior.pdv)} (${fmtBRL(pior.resultado)}).`;
     else if (s.neg) acao = `<strong>${s.neg} PDV${s.neg > 1 ? 's' : ''} no prejuízo</strong> puxa${s.neg > 1 ? 'm' : ''} o resultado para baixo. Pior: ${curto(pior.pdv)} (${fmtBRL(pior.resultado)}). Melhor: ${curto(melhor.pdv)}.`;
     else if (s.margem < 10) acao = `<strong>Margem apertada (${fmtN(s.margem, 1)}%).</strong> Revisar contratos de aluguel/comissão do segmento.`;
-    else acao = `<strong>Segmento saudável.</strong> Destaque: ${curto(melhor.pdv)} (${fmtBRL(melhor.resultado)}).${giro >= 2.5 ? ' Giro alto: espaço para expandir.' : ''}`;
+    else acao = `<strong>Segmento saudável.</strong> Destaque: ${curto(melhor.pdv)} (${fmtBRL(melhor.resultado)}).${giro >= 2.5 ? ' giro alto: espaço para expandir.' : ''}`;
     return `<div class="res-tipo" style="--cor:${info.cor}">
       <div class="res-tipo-cab"><span class="res-tipo-nome"><i class="fas ${info.icone}"></i> ${info.nome}</span><span class="res-tipo-share">${ls.length} PDVs · ${fmtN(share, 0)}% da receita</span></div>
       <div class="res-tipo-barra"><span style="width:${share}%"></span></div>
@@ -4117,7 +4117,7 @@ function renderResultados() {
     : _resOrdem === 'tendencia' ? tm(b) - tm(a) : b[_resOrdem] - a[_resOrdem]);
   const spark = t => { if (!t || !t.spark) return ''; const s = t.spark.slice(-6), mx = Math.max(1, ...s.map(x => x.val));
     return `<span class="res-spark" title="Últimos meses fechados">${s.map((x, i) => `<i class="${i === s.length - 1 ? 'ult' : ''}" style="height:${Math.max(8, x.val / mx * 100)}%"></i>`).join('')}</span>`; };
-  document.getElementById('res-tabela').innerHTML = `<thead><tr><th>PDV</th><th>Receita</th><th>Custos</th><th>Resultado</th><th>Margem</th><th>Giro</th><th>Último mês</th><th class="esq">Situação e ação</th></tr></thead>
+  document.getElementById('res-tabela').innerHTML = `<thead><tr><th>PDV</th><th>Receita</th><th>Custos</th><th>Resultado</th><th>Margem</th><th>giro</th><th>Último mês</th><th class="esq">Situação e ação</th></tr></thead>
     <tbody>${ord.map(l => `<tr onclick="filtrarPorPdv('${esc(l.pdv)}')">
       <td><span class="pdv">${l.pdv}</span><br><span class="tag">${_TIPOS_NEG[l.tipo].nome}</span></td>
       <td>${fmtBRL(l.receita)}</td><td>${fmtBRL(l.custos)}</td>
@@ -4130,7 +4130,7 @@ function renderResultados() {
 function exportResultadosExcel() {
   if (!_resLinhas.length) { alert('Não há dados no período selecionado.'); return; }
   const limpa = h => h.replace(/<[^>]+>/g, '');
-  const aoa = [['PDV', 'Tipo de negócio', 'Receita (R$)', 'Custos (R$)', 'Resultado (R$)', 'Margem (%)', 'Giro (ciclos/máq/dia)', 'Último mês fechado (%)', 'Situação', 'Ação sugerida'],
+  const aoa = [['PDV', 'Tipo de negócio', 'Receita (R$)', 'Custos (R$)', 'Resultado (R$)', 'Margem (%)', 'giro (ciclos/máq/dia)', 'Último mês fechado (%)', 'Situação', 'Ação sugerida'],
     ..._resLinhas.map(l => [l.pdv, _TIPOS_NEG[l.tipo].nome, +l.receita.toFixed(2), +l.custos.toFixed(2), +l.resultado.toFixed(2), +l.margem.toFixed(1), +l.giro.toFixed(2),
       l.tend && l.tend.valPrev > 0 ? +l.tend.mom.toFixed(1) : '', _NIVEL_ROT[l.acao.nivel], limpa(l.acao.txt)])];
   const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 34 }, { wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 11 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 80 }];
@@ -4145,7 +4145,7 @@ renderFinanceiro = function () { _renderFinanceiroBase(); try { renderResultados
 // (roda no próprio navegador, sem enviar dados para fora)
 // ══════════════════════════════════════════════════════
 const QA_SUGESTOES = ['Quantas fichas vendemos este mês?', 'Onde tem mais secagens do que lavagens?', 'Quais PDVs estão no prejuízo?', 'Top 5 em faturamento no mês passado',
-  'Qual PDV tem o menor giro?', 'Quais PDVs estão sem venda?', 'Como está o Rio Branco?', 'Horário de pico nos condomínios', 'Giro abaixo de 1,5', 'Quanto faturamos hoje?'];
+  'Qual PDV tem o menor giro?', 'Quais PDVs estão sem venda?', 'Como está o Rio Branco?', 'Horário de pico nos condomínios', 'giro abaixo de 1,5', 'Quanto faturamos hoje?'];
 function _qaNorm(t) { return (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[?!.;]/g, ' ').replace(/\s+/g, ' ').trim(); }
 function _qaFmtD(d) { return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; }
 const _QA_MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -4206,7 +4206,7 @@ function _qaDados(per, seg) {
 const _QA_MET = {
   receita: { rot: 'Faturamento', f: v => fmtBRL(v) }, vendas: { rot: 'Vendas', f: v => v.toLocaleString('pt-BR') },
   ciclos: { rot: 'Ciclos', f: v => v.toLocaleString('pt-BR') }, lav: { rot: 'Lavagens', f: v => v.toLocaleString('pt-BR') },
-  sec: { rot: 'Secagens', f: v => v.toLocaleString('pt-BR') }, giro: { rot: 'Giro (ciclos/máq/dia)', f: v => fmtN(v, 1) },
+  sec: { rot: 'Secagens', f: v => v.toLocaleString('pt-BR') }, giro: { rot: 'giro (ciclos/máq/dia)', f: v => fmtN(v, 1) },
   ticket: { rot: 'Ticket médio', f: v => fmtBRL(v) }, cred: { rot: 'Créditos concedidos', f: v => v.toLocaleString('pt-BR') },
   resultado: { rot: 'Resultado', f: v => fmtBRL(v) }, margem: { rot: 'Margem', f: v => fmtN(v, 1) + '%' }
 };
@@ -4314,7 +4314,7 @@ function _qaResponder(perguntaOriginal) {
     const ult = _ultimaVendaPorPdv()[pdv];
     const pos = [...D.lista].sort((x, y) => y.receita - x.receita).findIndex(x => x.pdv === pdv) + 1;
     const linhas = [['Faturamento', fmtBRL(a.receita) + (pos ? ` · ${pos}º de ${D.lista.length}` : '')], ['Vendas', a.vendas.toLocaleString('pt-BR') + (a.cred ? ` (+${a.cred} créditos)` : '')],
-      ['Lavagens / secagens', `${a.lav.toLocaleString('pt-BR')} / ${a.sec.toLocaleString('pt-BR')}`], ['Giro', `${fmtN(a.giro, 1)} ciclos/máq/dia (${a.maq} máquinas)`],
+      ['Lavagens / secagens', `${a.lav.toLocaleString('pt-BR')} / ${a.sec.toLocaleString('pt-BR')}`], ['giro', `${fmtN(a.giro, 1)} ciclos/máq/dia (${a.maq} máquinas)`],
       ['Ticket médio', fmtBRL(a.ticket)], ['Última venda', ult ? `${_tempoDesde(ult)} (${ult.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })})` : '—']];
     if (fin && !per) linhas.push(['Resultado', `${fmtBRL(fin.resultado)} · margem ${fmtN(fin.margemLiq, 1)}%`]);
     return resp(`${pdv}`, `<table class="qa-tab"><tbody>${linhas.map(([k, v]) => `<tr onclick="filtrarPorPdv('${pdv.replace(/'/g, "\\'")}')"><td>${k}</td><td>${v}</td></tr>`).join('')}</tbody></table>`);
@@ -4337,7 +4337,7 @@ function _qaResponder(perguntaOriginal) {
     const m = _QA_MET[met] && T[met] !== undefined || met === 'giro' || met === 'ticket' ? met : 'receita';
     return resp(`${_QA_MET[m].rot}: ${_QA_MET[m].f(val)}`, _qaTabela(['Indicador', 'Valor'], [
       { cols: ['Faturamento', fmtBRL(T.receita)] }, { cols: ['Vendas', T.vendas.toLocaleString('pt-BR')] }, { cols: ['Ciclos (lav. / sec.)', `${T.ciclos.toLocaleString('pt-BR')} (${T.lav.toLocaleString('pt-BR')} / ${T.sec.toLocaleString('pt-BR')})`] },
-      { cols: ['Ticket médio', fmtBRL(T.ciclos ? T.receita / T.ciclos : 0)] }, { cols: ['Giro da rede', fmtN(T.maq ? T.ciclos / T.maq / D.dias : 0, 1)] }, { cols: ['PDVs com venda', D.lista.length] }]));
+      { cols: ['Ticket médio', fmtBRL(T.ciclos ? T.receita / T.ciclos : 0)] }, { cols: ['giro da rede', fmtN(T.maq ? T.ciclos / T.maq / D.dias : 0, 1)] }, { cols: ['PDVs com venda', D.lista.length] }]));
   }
   // 8) Ranking
   if (met || temRanking) {
@@ -4377,7 +4377,7 @@ const QA_SUG_TOPO = [
   ['fa-store', 'Como está o Rio Branco?', 'um PDV'],
   ['fa-clock', 'Horário de pico nos condomínios', 'horários'],
   ['fa-calendar-week', 'Qual o melhor dia da semana?', 'dias'],
-  ['fa-filter', 'Giro abaixo de 1,5', 'limite'],
+  ['fa-filter', 'giro abaixo de 1,5', 'limite'],
   ['fa-receipt', 'Ticket médio acima de 15', 'limite'],
   ['fa-sack-dollar', 'Quanto faturamos hoje?', 'total'],
   ['fa-soap', 'Quantas secagens em novembro?', 'total'],
@@ -4689,16 +4689,16 @@ let _finBaseSnapshot = null;
 function updateFinSimulator() {
   if (!_finBaseSnapshot) return;
   const deltaTicket = parseFloat(document.getElementById('sim-ticket-slider').value) || 0;
-  const deltaGiro = parseFloat(document.getElementById('sim-giro-slider').value) || 0;
+  const deltagiro = parseFloat(document.getElementById('sim-giro-slider').value) || 0;
 
   document.getElementById('sim-ticket-label').textContent = `${deltaTicket >= 0 ? '+' : ''}${fmtBRL(deltaTicket)} / ciclo`;
-  document.getElementById('sim-giro-label').textContent = `+${fmtN(deltaGiro, 1)} ciclos/máq/dia`;
+  document.getElementById('sim-giro-label').textContent = `+${fmtN(deltagiro, 1)} ciclos/máq/dia`;
 
   const { totReceita, totCMV, totOPEX, totResultado, totCiclos, totalMaquinas, diasPeriodo, avgComissaoRate } = _finBaseSnapshot;
   const ticketAtual = totCiclos > 0 ? totReceita / totCiclos : 12.5;
   const cmvUnitAtual = totCiclos > 0 ? totCMV / totCiclos : 1.45;
 
-  const extraCiclos = Math.round(deltaGiro * totalMaquinas * diasPeriodo);
+  const extraCiclos = Math.round(deltagiro * totalMaquinas * diasPeriodo);
   const novosCiclos = totCiclos + extraCiclos;
   const novoTicket = Math.max(0, ticketAtual + deltaTicket);
 
@@ -4860,7 +4860,7 @@ async function fetchWeatherData() {
 }
 function closeWeatherModal(e) { if (!e || e.target === document.getElementById('weather-modal-overlay')) document.getElementById('weather-modal-overlay').classList.remove('open'); }
 // ══════════════════════════════════════════════════════
-// CLIMA × GIRO — segue o filtro de datas do painel (De/Até, Ano/Mês, 7d/15d, Este mês, Mês anterior, Ver Tudo)
+// CLIMA × giro — segue o filtro de datas do painel (De/Até, Ano/Mês, 7d/15d, Este mês, Mês anterior, Ver Tudo)
 // histórico em archive-api.open-meteo.com (até ~6 dias atrás) + previsão/recente em api.open-meteo.com
 // ══════════════════════════════════════════════════════
 let _primeiraDataDados = null;
@@ -4939,7 +4939,7 @@ function renderWeatherChart() {
   const ch = (v, l) => `<div class="drill-chip"><strong>${v}</strong>${l}</div>`;
   // diagnóstico automático
   const frase = [];
-  if (gTot != null) frase.push(`Giro médio de <b>${fmtN(gTot, 2)}</b> ciclos por máquina por dia (meta 2,5).`);
+  if (gTot != null) frase.push(`giro médio de <b>${fmtN(gTot, 2)}</b> ciclos por máquina por dia (meta 2,5).`);
   if (dFrio != null && frios.length) frase.push(`Nos ${nd(frios.length)} frios (mín. abaixo de ${FRIO}°C) o giro foi <b style="color:${cor(dFrio)}">${pct(dFrio)}</b> em relação aos ${refRot}.`);
   else frase.push(`Nenhum dia frio (mín. abaixo de ${FRIO}°C) no período.`);
   if (dChuva != null && chuvosos.length) frase.push(`Com chuva (${nd(chuvosos.length)}), o giro ficou <b style="color:${cor(dChuva)}">${pct(dChuva)}</b>.`);
@@ -4962,13 +4962,13 @@ function renderWeatherChart() {
     serie = Object.values(sem).sort((a, b) => a.t < b.t ? -1 : 1).map(o => ({ t: o.t, g: Math.round(o.g / o.n * 100) / 100, r: Math.round(o.r * 10) / 10, tmin: o.nt ? Math.round(o.tmin / o.nt * 10) / 10 : null, tmax: o.nt ? Math.round(o.tmax / o.nt * 10) / 10 : null }));
     rotX = serie.map(x => fmtDA(x.t)); agrupado = 'Período longo: cada ponto é a média de uma semana (chuva somada na semana). ';
   }
-  document.getElementById('weather-nota').textContent = `${agrupado}Giro = ciclos do dia ÷ máquinas dos PDVs com movimento no período. Dia frio = mínima abaixo de ${FRIO}°C; com chuva = 1 mm ou mais. Hoje fica fora das médias por estar incompleto.`;
+  document.getElementById('weather-nota').textContent = `${agrupado}giro = ciclos do dia ÷ máquinas dos PDVs com movimento no período. Dia frio = mínima abaixo de ${FRIO}°C; com chuva = 1 mm ou mais. Hoje fica fora das médias por estar incompleto.`;
   const temps = serie.flatMap(x => [x.tmin, x.tmax]).filter(v => v != null), tMin = Math.floor(Math.min(...temps, 30) - 2), tMax = Math.ceil(Math.max(...temps, 0) + 2);
   const cel = window.innerWidth < 640;
   if (typeof ApexCharts !== 'function') return;
   if (weatherChart) weatherChart.destroy();
   weatherChart = new ApexCharts(document.querySelector('#weather-monthly-chart'), {
-    series: [{ name: 'Giro (ciclos/máq/dia)', type: 'column', data: serie.map(x => x.g) }, { name: 'Chuva (mm)', type: 'area', data: serie.map(x => x.r) },
+    series: [{ name: 'giro (ciclos/máq/dia)', type: 'column', data: serie.map(x => x.g) }, { name: 'Chuva (mm)', type: 'area', data: serie.map(x => x.r) },
              { name: 'Frio · mín. (°C)', type: 'line', data: serie.map(x => x.tmin) }, { name: 'Máx. (°C)', type: 'line', data: serie.map(x => x.tmax) }],
     chart: { height: cel ? 300 : 350, type: 'line', toolbar: { show: false }, fontFamily: 'Figtree, sans-serif', background: 'transparent', parentHeightOffset: 0, animations: { enabled: serie.length < 200 } },
     colors: ['#0E2A47', '#1AAFD0', '#4F46E5', '#E9A23B'], stroke: { width: [0, 2, 2.5, 2], curve: 'straight', dashArray: [0, 0, 0, 4] },
@@ -4976,7 +4976,7 @@ function renderWeatherChart() {
     dataLabels: { enabled: false }, legend: { position: 'top', horizontalAlign: 'left', fontSize: cel ? '11px' : '12px', labels: { colors: '#475569' } },
     xaxis: { categories: rotX, labels: { style: { colors: '#5B6E82', fontSize: '10px' }, rotate: -45, hideOverlappingLabels: true }, tickAmount: Math.min(rotX.length, cel ? 6 : 16) },
     yaxis: [
-      { seriesName: 'Giro (ciclos/máq/dia)', min: 0, title: { text: cel ? undefined : 'Giro (ciclos/máq/dia)', style: { color: '#0E2A47', fontWeight: 600 } }, labels: { style: { colors: '#5B6E82' }, formatter: v => fmtN(v, 1) } },
+      { seriesName: 'giro (ciclos/máq/dia)', min: 0, title: { text: cel ? undefined : 'giro (ciclos/máq/dia)', style: { color: '#0E2A47', fontWeight: 600 } }, labels: { style: { colors: '#5B6E82' }, formatter: v => fmtN(v, 1) } },
       { seriesName: 'Chuva (mm)', opposite: true, min: 0, show: !cel, title: { text: 'Chuva (mm)', style: { color: '#0E8FAE', fontWeight: 600 } }, labels: { style: { colors: '#5B6E82' }, formatter: v => Math.round(v) } },
       { seriesName: 'Frio · mín. (°C)', opposite: true, show: false, min: tMin, max: tMax },
       { seriesName: 'Máx. (°C)', opposite: true, show: false, min: tMin, max: tMax }
