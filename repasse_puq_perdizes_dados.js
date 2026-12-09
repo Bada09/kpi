@@ -279,6 +279,8 @@ Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25007 - LAVA - 02;7;
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;26489 - SECA - 04;7;Aguardando;7;Não utilizado;08/12/2026;20:22:00;A66C44B59CFB49208277479FEE92BB6D;120841744877;11A0DCE862;Débito;PagBank;MAESTRO;Gabriel Donati;44764338807;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25004 - SECA - 01;6,99;Aguardando;6,99;Não utilizado;08/12/2026;20:48:12;B6DF67F13B5F4732A3A2A2F4479D1C6F;120871044878;27888CE809;Débito;PagBank;MAESTRO;Gabriel Donati;44764338807;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25006 - SECA - 02;7;Aguardando;7;Não utilizado;08/12/2026;20:49:37;393B661D815A4CB1B88CB9C6946069F5;120817744879;13832FA9D9;Débito;PagBank;MAESTRO;Gabriel Donati;44764338807;040920241459
+Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;26489 - SECA - 04;6,99;Aguardando;6,99;Não utilizado;08/12/2026;21:17:32;4BE2F60094DE4720906AAD49EBC93AC0;120898544880;AD35718686;Débito;PagBank;MAESTRO;Gabriel Donati;44764338807;040920241459
+Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;26490 - LAVA - 04;7;Aguardando;7;Não utilizado;08/12/2026;21:22:14;FC9D0CA03DB3420B8A93BC436BF9EBBC;120891244881;003D147C80;Débito;PagBank;MAESTRO;Bruna Haber;48758303863;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;26490;6,99;Não Informado;6,99;Não utilizado;01/11/2026;01:32:45;FC9DB520E5974C57B6EE11FA274932F8;110134543295;D08C8C8F23;Débito;PagSeguro;MASTER;Clayton Takemoto;30741749866;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25006;7;Não Informado;7;Não utilizado;01/11/2026;02:14:38;DB423C27FEF44315975A014792D797AF;110187843296;1E5883FA82;Débito;PagSeguro;MASTER;Clayton Takemoto;30741749866;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25005;6,99;Não Informado;6,99;Não utilizado;01/11/2026;06:51:34;F146E05375B94E27B91BA88C23D6FFD0;110146043297;4EE79D0C80;Crédito;PagSeguro;MASTER;Eleonora;03324384575;040920241459
@@ -20858,4 +20860,4 @@ Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$
   "SQInsights": `
 Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$);Total;Código Promocional;Data;Hora;Nº Logico;NSU;Autorização;Tipo Cartão;Rede;Bandeira;Usuário;Nº Cartão;Matricula`
 };
-window.LAVAI_REPASSE_ATUALIZADO = "08/12/2026 às 21:16";
+window.LAVAI_REPASSE_ATUALIZADO = "08/12/2026 às 21:26";
