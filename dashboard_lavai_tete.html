@@ -996,7 +996,7 @@ body{padding-bottom:88px}
 /* ══ MÓBILE: LAYOUT LIMPO, VISUAL E NAVEGAÇÃO POR BLOCOS ══ */
 .mob-swipe-hint,.mob-page-nav{display:none}
 @media (max-width:760px){
-  /* Oculta o histórico de ciclos e transações somente em telas mobile */
+  /* Oculta o histórico de utilizações e transações somente em telas mobile */
   #historico-ciclos-transacoes{display:none !important}
 
   html{scroll-snap-type:none;scroll-behavior:smooth}
@@ -1235,7 +1235,7 @@ body{padding-bottom:88px}
         <span class="qa-hero-tag">novo</span>
       </div>
     </div>
-    <p class="qa-top-sub">Veja a resposta calculada com os dados: faturamento, fichas (SQI), ciclos, lavagens × secagens, giro, prejuízo, PDVs parados e horários — por PDV, tipo de negócio ou período. Clique no campo para ver sugestões.</p>
+    <p class="qa-top-sub">Veja a resposta calculada com os dados: faturamento, fichas (SQI), utilizações, lavagens × secagens, ciclos médios, prejuízo, PDVs parados e horários — por PDV, tipo de negócio ou período. Clique no campo para ver sugestões.</p>
     <form class="qa-hero-form" onsubmit="event.preventDefault();perguntarDoTopo()">
       <input id="qa-hero-input" type="text" autocomplete="off" placeholder="Ex.: onde tem mais secagens do que lavagens?" aria-label="Sua pergunta" role="combobox" aria-controls="qa-sugestoes" aria-expanded="false" onfocus="mostrarSugestoes()" oninput="mostrarSugestoes()" onkeydown="navegarSugestoes(event)" onblur="setTimeout(esconderSugestoes,150)">
       <button type="button" class="qa-mic" data-alvo="qa-hero-input" onclick="ouvirPergunta(this)" aria-label="Perguntar falando" title="Perguntar falando" hidden><i class="fas fa-microphone"></i></button>
@@ -1247,7 +1247,7 @@ body{padding-bottom:88px}
       <button type="button" onclick="perguntarDoTopo('Onde tem mais secagens do que lavagens?')"><i class="fas fa-scale-unbalanced"></i>Mais secagem que lavagem</button>
       <button type="button" onclick="perguntarDoTopo('Quais PDVs estão no prejuízo?')"><i class="fas fa-triangle-exclamation"></i>PDVs no prejuízo</button>
       <button type="button" onclick="perguntarDoTopo('Quais PDVs estão sem venda há mais de 24h?')"><i class="fas fa-plug-circle-xmark"></i>Sem venda &gt;24h</button>
-      <button type="button" onclick="perguntarDoTopo('Qual PDV tem o menor giro?')"><i class="fas fa-gauge"></i>Menor giro</button>
+      <button type="button" onclick="perguntarDoTopo('Qual PDV tem os menores ciclos médios?')"><i class="fas fa-gauge"></i>Menores ciclos médios</button>
     </div>
     <button type="button" class="mob-swipe-hint" onclick="mobIrPagina(1)">
       <span>Deslize para ver os indicadores</span> <i class="fas fa-chevron-down"></i>
@@ -1264,7 +1264,7 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
         <h1>Dashboard LAVAÍ</h1>
         <p style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">Todas as Unidades • Dashboard Consolidado <span id="last-update" style="opacity:0.9;font-size:11px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);padding:2px 8px;border-radius:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px"><i class="fas fa-clock" style="font-size:10px"></i> Atualizando...</span></p>
         <div class="header-context-badges">
-          <span class="ctx-pill clickable" id="kpi-weather-card" onclick="abrirModalClima()" title="Clique para ver frio e chuva × giro no período filtrado">
+          <span class="ctx-pill clickable" id="kpi-weather-card" onclick="abrirModalClima()" title="Clique para ver frio e chuva × ciclos médios no período filtrado">
             <span id="kpi-weather-icon-box" style="display:inline-flex"><i class="fas fa-cloud-sun"></i></span>
             <span id="kpi-weather-sub"><span>São Paulo: carregando...</span></span>
             <strong id="kpi-weather-temp" style="color:var(--aqua);margin-left:2px">--°C</strong>
@@ -1468,7 +1468,7 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
         </div>
         <div class="exec-prog-wrap" style="margin-top:4px">
           <div class="exec-prog-labels">
-            <span id="kpi-today-sub">Meta: 0 ciclos</span>
+            <span id="kpi-today-sub">Meta: 0 utilizações</span>
             <span id="kpi-sales-pct-txt">0%</span>
           </div>
           <div class="exec-prog-track">
@@ -1481,16 +1481,16 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
       </div>
     </div>
 
-    <!-- 4. Ciclos Hoje (vs. Mesmo Dia da Semana) -->
+    <!-- 4. Utilizações Hoje (vs. Mesmo Dia da Semana) -->
     <div class="exec-card accent-aqua" data-drill="hoje" role="button" tabindex="0" onclick="abrirDetalhe('hoje')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('hoje')}">
       <div class="exec-card-top">
-        <div class="exec-card-title"><span id="kpi-today-yesterday-title">Ciclos Hoje</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
+        <div class="exec-card-title"><span id="kpi-today-yesterday-title">Utilizações Hoje</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
         <div class="exec-main-val">
           <span id="kpi-today-count">0</span>
-          <span class="exec-main-unit">ciclos</span>
+          <span class="exec-main-unit">utilizações</span>
         </div>
         <div class="exec-sub-line">
-          <span>Ontem: <strong id="kpi-yesterday-count" style="color:var(--ink)">0</strong> ciclos</span>
+          <span>Ontem: <strong id="kpi-yesterday-count" style="color:var(--ink)">0</strong> utilizações</span>
         </div>
         <div class="exec-sub-line" id="kpi-wow-compare">
           <span class="exec-delta-up">Calculando comparativo...</span>
@@ -1506,14 +1506,14 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
         <div class="exec-card-title"><span>Ticket Médio &amp; RevPAM</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
         <div class="exec-main-val">
           <span id="kpi-ticket-val">R$ 0,00</span>
-          <span class="exec-main-unit">/ ciclo</span>
+          <span class="exec-main-unit">/ utilização</span>
         </div>
         <div class="exec-sub-line" style="font-weight:600;color:var(--ink-2)">
           <span id="kpi-revpam-val">R$ 0,00 / máq / dia</span>
         </div>
       </div>
       <div class="exec-card-footer">
-        <span>Ciclos por máquina/dia: <strong id="kpi-ticket-cycles-ref" style="color:var(--ink)">0,0</strong></span>
+        <span>Utilizações por máquina/dia: <strong id="kpi-ticket-cycles-ref" style="color:var(--ink)">0,0</strong></span>
       </div>
     </div>
   </div>
@@ -1539,13 +1539,13 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
       </div>
     </div>
 
-    <!-- 7. Mix de Ciclos -->
+    <!-- 7. Mix de Utilizações -->
     <div class="exec-card accent-aqua" data-drill="mix" role="button" tabindex="0" onclick="abrirDetalhe('mix')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('mix')}">
       <div class="exec-card-top">
-        <div class="exec-card-title"><span>Mix de Ciclos (Lavagem vs Secagem)</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
+        <div class="exec-card-title"><span>Mix de Utilizações (Lavagem vs Secagem)</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
         <div class="exec-main-val">
           <span id="kpi-total-cycles-val">0</span>
-          <span class="exec-main-unit">Ciclos Totais</span>
+          <span class="exec-main-unit">Utilizações Totais</span>
         </div>
         <div class="exec-mix-bar">
           <div class="exec-mix-wash" id="mix-bar-wash" style="width:50%"></div>
@@ -1567,13 +1567,13 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
       </div>
     </div>
 
-    <!-- 8. giro & Eficiência -->
+    <!-- 8. Ciclos médios & Eficiência -->
     <div class="exec-card accent-slate" data-drill="giro" role="button" tabindex="0" onclick="abrirDetalhe('giro')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();abrirDetalhe('giro')}">
       <div class="exec-card-top">
-        <div class="exec-card-title"><span>giro &amp; Eficiência</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
+        <div class="exec-card-title"><span>Ciclos médios &amp; Eficiência</span><span class="drill-hint">Ver PDVs <i class="fas fa-chevron-right"></i></span></div>
         <div class="exec-main-val">
           <span id="kpi-machine-cycles-val">0,0</span>
-          <span class="exec-main-unit">ciclos / máq. dia</span>
+          <span class="exec-main-unit">utilizações / máq. dia</span>
         </div>
         <div class="exec-spark-box" id="spark-efficiency-box"></div>
       </div>
@@ -1593,7 +1593,7 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
         <div><span class="exec-pill mint" id="kpi-health-badge">100% Operacional</span></div>
       </div>
       <div class="exec-card-footer" id="kpi-health-footer">
-        <span class="status-dot ok"></span><span>Verificando giro nas últimas 24h...</span>
+        <span class="status-dot ok"></span><span>Verificando utilizações nas últimas 24h...</span>
       </div>
     </div>
   </div>
@@ -1623,12 +1623,12 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
       </div>
     </div>
 
-    <!-- GRÁFICOS LINHA 1: CICLOS POR DIA (MÉDIA MÓVEL 7D + CHUVA) + RANKING TURBINADO -->
+    <!-- GRÁFICOS LINHA 1: UTILIZAÇÕES POR DIA (MÉDIA MÓVEL 7D + CHUVA) + RANKING TURBINADO -->
     <div class="dashboard-grid">
       <div class="card-panel">
         <div class="card-header">
-          <h2 id="tit-ciclos-dia"><i class="fas fa-chart-area"></i> Ciclos por Dia, Média Móvel 7d &amp; Chuva</h2>
-          <span id="average-cycles-badge" style="background:var(--foam);color:var(--ink);font-family:var(--font-heading);font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px">Média: 0,0 ciclos/dia</span>
+          <h2 id="tit-ciclos-dia"><i class="fas fa-chart-area"></i> Utilizações por Dia, Média Móvel 7d &amp; Chuva</h2>
+          <span id="average-cycles-badge" style="background:var(--foam);color:var(--ink);font-family:var(--font-heading);font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px">Média: 0,0 utilizações/dia</span>
         </div>
         <div id="chart-cycles-daily"></div>
       </div>
@@ -1638,7 +1638,7 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
           <h2><i class="fas fa-trophy" style="color:var(--sun);"></i> Ranking de PDVs</h2>
           <div class="rank-tabs" id="rank-mode-tabs">
             <button class="rank-tab-btn active" data-mode="revenue" onclick="setRankMode('revenue')">Faturamento</button>
-            <button class="rank-tab-btn" data-mode="efficiency" onclick="setRankMode('efficiency')">Ciclos/Máq</button>
+            <button class="rank-tab-btn" data-mode="efficiency" onclick="setRankMode('efficiency')">Utilizações/Máq</button>
             <button class="rank-tab-btn" data-mode="delta" onclick="setRankMode('delta')">Variação %</button>
           </div>
         </div>
@@ -1661,7 +1661,7 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
     <div class="table-panel" id="historico-ciclos-transacoes">
       <div class="table-header-bar">
         <div class="card-header" style="margin-bottom:0;padding:0">
-          <h2><i class="fas fa-list-check"></i> Histórico de Ciclos e Transações</h2>
+          <h2><i class="fas fa-list-check"></i> Histórico de Utilizações e Transações</h2>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
           <button id="btn-sync-api" class="btn-export" style="background-color: var(--aqua);color:var(--ink)"><i class="fas fa-rotate"></i> Atualizar VMPay</button>
@@ -1741,13 +1741,13 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
     </section>
 
     <details class="res-sim">
-      <summary><i class="fas fa-sliders" style="color:var(--aqua-d)"></i> Simulador: reajuste de preço e ganho de giro</summary>
+      <summary><i class="fas fa-sliders" style="color:var(--aqua-d)"></i> Simulador: reajuste de preço e ganho de ciclos médios</summary>
     <!-- SIMULADOR DE BREAK-EVEN / REAJUSTE EM TEMPO REAL -->
     <div class="fin-sim-card">
       <div class="sim-slider-box">
         <div class="sim-slider-head">
           <span><i class="fas fa-tag" style="color:var(--aqua-d)"></i> Simular Reajuste no Ticket Médio</span>
-          <span class="sim-slider-val" id="sim-ticket-label">+R$ 0,00 / ciclo</span>
+          <span class="sim-slider-val" id="sim-ticket-label">+R$ 0,00 / utilização</span>
         </div>
         <input type="range" id="sim-ticket-slider" min="-2" max="5" step="0.5" value="0" oninput="updateFinSimulator()">
         <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--slate)"><span>-R$ 2,00</span><span>Atual</span><span>+R$ 5,00</span></div>
@@ -1755,11 +1755,11 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
 
       <div class="sim-slider-box">
         <div class="sim-slider-head">
-          <span><i class="fas fa-rotate" style="color:var(--mint)"></i> Simular Ganho de giro</span>
-          <span class="sim-slider-val" id="sim-giro-label">+0,0 ciclos/máq/dia</span>
+          <span><i class="fas fa-rotate" style="color:var(--mint)"></i> Simular Ganho de ciclos médios</span>
+          <span class="sim-slider-val" id="sim-giro-label">+0,0 utilizações/máq/dia</span>
         </div>
         <input type="range" id="sim-giro-slider" min="0" max="1.5" step="0.1" value="0" oninput="updateFinSimulator()">
-        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--slate)"><span>Atual</span><span>+0,7</span><span>+1,5 ciclos/máq/dia</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--slate)"><span>Atual</span><span>+0,7</span><span>+1,5 utilizações/máq/dia</span></div>
       </div>
 
       <div class="sim-output-grid">
@@ -1793,7 +1793,7 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
       <div class="fin-kpi cost">
         <div class="fin-kpi-label">CMV Total (Produto + Água + Luz)</div>
         <div class="fin-kpi-value" id="fin-kpi-cmv">R$ 0,00</div>
-        <div class="fin-kpi-sub"><i class="fas fa-box" style="color:#f97316"></i> Custo direto por ciclo</div>
+        <div class="fin-kpi-sub"><i class="fas fa-box" style="color:#f97316"></i> Custo direto por utilização</div>
       </div>
       <div class="fin-kpi ebitda">
         <div class="fin-kpi-label">OPEX Total (Aluguel + Internet + Técnico + MP)</div>
@@ -1816,9 +1816,9 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
         <div class="fin-kpi-sub" id="fin-kpi-margem-liq-sub">Após todos os custos</div>
       </div>
       <div class="fin-kpi ebitda">
-        <div class="fin-kpi-label">Média de Ciclos/Máquina/Dia</div>
+        <div class="fin-kpi-label">Média de Utilizações/Máquina/Dia</div>
         <div class="fin-kpi-value" id="fin-kpi-media-ciclos">0,0</div>
-        <div class="fin-kpi-sub" id="fin-kpi-media-ciclos-sub">Total: 0 ciclos no período</div>
+        <div class="fin-kpi-sub" id="fin-kpi-media-ciclos-sub">Total: 0 utilizações no período</div>
       </div>
     </div>
 
@@ -1839,9 +1839,9 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
         <table class="fin-table" id="fin-summary-table">
           <thead>
             <tr>
-              <th>PDV</th><th>Tipo</th><th>Ciclos Lav.</th><th>Ciclos Sec.</th><th>Receita</th>
+              <th>PDV</th><th>Tipo</th><th>Utilizações Lav.</th><th>Utilizações Sec.</th><th>Receita</th>
               <th>CMV Produto</th><th>CMV Água</th><th>CMV Energia</th><th>Total CMV</th><th>OPEX</th>
-              <th>Margem Bruta</th><th>Resultado Líq.</th><th>EBITDA</th><th>Ciclos BE</th><th>Diferença BE</th><th>Status</th>
+              <th>Margem Bruta</th><th>Resultado Líq.</th><th>EBITDA</th><th>Utilizações BE</th><th>Diferença BE</th><th>Status</th>
             </tr>
           </thead>
           <tbody id="fin-table-body"></tbody>
@@ -1884,7 +1884,7 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
               <option value="resultado">Maior resultado</option>
               <option value="pior">Pior resultado</option>
               <option value="ebitda">Maior margem</option>
-              <option value="ciclos">Mais ciclos</option>
+              <option value="ciclos">Mais utilizações</option>
               <option value="pdv">PDV (A→Z)</option>
             </select>
           </div>
@@ -1894,7 +1894,7 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
             <thead>
               <tr>
                 <th class="esq">PDV</th><th class="centro">Tipo</th><th>Lav.</th><th>Sec.</th><th>Receita</th><th>CMV</th><th>OPEX</th>
-                <th>Margem bruta</th><th>Resultado</th><th>Margem líq.</th><th title="Ciclos necessários no período para empatar">Ciclos p/ empatar</th><th class="centro">Situação</th>
+                <th>Margem bruta</th><th>Resultado</th><th>Margem líq.</th><th title="Utilizações necessárias no período para empatar">Utilizações p/ empatar</th><th class="centro">Situação</th>
               </tr>
             </thead>
             <tbody id="report-table-body"></tbody>
@@ -2394,7 +2394,7 @@ function getYesterdayStr() {
   const d = new Date(); d.setDate(d.getDate() - 1);
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
 }
-// Venda de R$ 0,00 = crédito concedido (ciclo grátis): conta como ciclo, não como venda
+// Venda de R$ 0,00 = crédito concedido (ciclo grátis): conta como utilização, não como venda
 function isCredito(r){
   const t = (r[C.tipo] || '').toLowerCase();
   return toNum(r[C.total]) === 0 || t.includes('crédito concedido') || t.includes('credito concedido') || t === 'grátis' || t === 'gratis';
@@ -2937,7 +2937,7 @@ function renderKPIs(){
   document.getElementById('kpi-today-title').textContent = numDays === 1 ? 'Vendas do Dia' : 'Vendas no Período';
   document.getElementById('kpi-today-val').textContent = periodSales.toLocaleString('pt-BR');
   document.getElementById('kpi-sales-goal-denom').textContent = periodGoal > 0 ? `/ ${periodGoal.toLocaleString('pt-BR')}` : '';
-  document.getElementById('kpi-today-sub').textContent = `Meta: ${periodGoal.toLocaleString('pt-BR')} ciclos`;
+  document.getElementById('kpi-today-sub').textContent = `Meta: ${periodGoal.toLocaleString('pt-BR')} utilizações`;
   document.getElementById('kpi-sales-pct-txt').textContent = `${pctGoal}%`;
   document.getElementById('kpi-sales-bar').style.width = `${barWidth}%`;
 
@@ -2975,7 +2975,7 @@ function renderKPIs(){
   const now = new Date();
   const todayDow = now.getDay();
   const dowShort = ['domingos', 'segundas', 'terças', 'quartas', 'quintas', 'sextas', 'sábados'][todayDow];
-  document.getElementById('kpi-today-yesterday-title').textContent = `Ciclos Hoje (vs. ${DOW[todayDow]})`;
+  document.getElementById('kpi-today-yesterday-title').textContent = `Utilizações Hoje (vs. ${DOW[todayDow]})`;
   document.getElementById('kpi-today-count').textContent = todayCount.toLocaleString('pt-BR');
   document.getElementById('kpi-yesterday-count').textContent = yesterdayCount.toLocaleString('pt-BR');
 
@@ -3079,7 +3079,7 @@ function renderKPIs(){
     healthBadge.textContent = '100% Operacional';
     healthBadge.className = 'exec-pill mint';
     healthCard.className = 'exec-card accent-mint';
-    healthFooter.innerHTML = `<span class="status-dot ok"></span><span>Nenhum PDV sem giro &gt; 24h</span>`;
+    healthFooter.innerHTML = `<span class="status-dot ok"></span><span>Nenhum PDV sem utilização &gt; 24h</span>`;
   } else {
     healthBadge.textContent = `${healthPct}% Operacional`;
     healthBadge.className = silentPdvs.length <= 2 ? 'exec-pill amber' : 'exec-pill red';
@@ -3149,8 +3149,8 @@ function renderInsights(){
   }
 
   document.getElementById('strip-best-dow').textContent = `${WEEKDAYS_FULL[bestDow]} (média ${fmtBRL(dowAvg[bestDow])})`;
-  document.getElementById('strip-peak-hour').textContent = `${String(bHr).padStart(2,'0')}h (${maxHr} ciclos)`;
-  document.getElementById('strip-quiet-slot').textContent = `${WEEKDAYS_FULL[quietDow]} às ${String(quietHr).padStart(2,'0')}h (${quietVal} ${quietVal === 1 ? 'ciclo' : 'ciclos'})`;
+  document.getElementById('strip-peak-hour').textContent = `${String(bHr).padStart(2,'0')}h (${maxHr} utilizações)`;
+  document.getElementById('strip-quiet-slot').textContent = `${WEEKDAYS_FULL[quietDow]} às ${String(quietHr).padStart(2,'0')}h (${quietVal} ${quietVal === 1 ? 'utilização' : 'utilizações'})`;
   document.getElementById('strip-best-day').textContent = bDate ? `${String(bDate.getDate()).padStart(2,'0')}/${String(bDate.getMonth()+1).padStart(2,'0')} (${fmtBRL(busiest[1].total)})` : '--';
 }
 
@@ -3197,12 +3197,12 @@ function _hmTabelaHtml(rows, rotulo) {
     const tot = m[d].reduce((a, b) => a + b, 0), nDias = datas[d].size, media = nDias ? tot / nDias : 0;
     html += `<tr><th class="hm-dow-col">${HM_DIAS[d]}</th>` + m[d].map((v, p) => {
       const pc = tot ? v / tot * 100 : 0;
-      return `<td><div class="hm-cell hm-cel-p" style="${_hmEstilo(v, maxVal)}" title="${HM_DIAS[d]} · ${HM_PERIODOS[p].rot} (${HM_PERIODOS[p].faixa}): ${v} ciclos, ${fmtN(pc, 1)}% do dia"><b>${v ? v.toLocaleString('pt-BR') : '—'}</b>${v ? `<span>${fmtN(pc, 0)}%</span>` : ''}</div></td>`;
+      return `<td><div class="hm-cell hm-cel-p" style="${_hmEstilo(v, maxVal)}" title="${HM_DIAS[d]} · ${HM_PERIODOS[p].rot} (${HM_PERIODOS[p].faixa}): ${v} utilizações, ${fmtN(pc, 1)}% do dia"><b>${v ? v.toLocaleString('pt-BR') : '—'}</b>${v ? `<span>${fmtN(pc, 0)}%</span>` : ''}</div></td>`;
     }).join('') + `<td class="hm-tot"><b>${tot.toLocaleString('pt-BR')}</b><span>${nDias ? fmtN(media, 1) + ' por dia' : '—'}</span></td></tr>`;
   });
   html += `</tbody><tfoot><tr><th class="hm-dow-col">Total</th>` + totCol.map(v => `<td class="hm-tot"><b>${v.toLocaleString('pt-BR')}</b><span>${totGeral ? fmtN(v / totGeral * 100, 0) + '%' : '—'}</span></td>`).join('') +
-    `<td class="hm-tot"><b>${totGeral.toLocaleString('pt-BR')}</b><span>ciclos</span></td></tr></tfoot></table></div>` +
-    `<div class="hm-nota">${rotulo} · cada célula mostra os ciclos do período e quanto ele representa daquele dia da semana. Quanto mais escuro, mais uso.</div>`;
+    `<td class="hm-tot"><b>${totGeral.toLocaleString('pt-BR')}</b><span>utilizações</span></td></tr></tfoot></table></div>` +
+    `<div class="hm-nota">${rotulo} · cada célula mostra as utilizações do período e quanto ele representa daquele dia da semana. Quanto mais escuro, mais uso.</div>`;
   return { html, totGeral };
 }
 // Resumo compacto na página
@@ -3219,12 +3219,12 @@ function renderHeatmap() {
   const cores = ['#CBEBF3', '#63CCE3', '#1AAFD0', '#0E2A47'], txt = ['#0E2A47', '#0E2A47', '#fff', '#fff'];
   const pdvSel = document.getElementById('filter-pdv').value;
   container.innerHTML = `<div class="hm-fatos">
-      <div class="hm-fato">Mais movimentado<b>${desc(mx)}</b>${mx.v.toLocaleString('pt-BR')} ciclos</div>
-      <div class="hm-fato">Mais parado<b>${desc(mn)}</b>${mn.v.toLocaleString('pt-BR')} ciclo${mn.v === 1 ? '' : 's'}</div>
-      <div class="hm-fato">Dia mais forte<b>${HM_DIAS[dTop]}</b>${fmtN(totDia[dTop] / totGeral * 100, 0)}% dos ciclos da semana</div>
+      <div class="hm-fato">Mais movimentado<b>${desc(mx)}</b>${mx.v.toLocaleString('pt-BR')} utilizações</div>
+      <div class="hm-fato">Mais parado<b>${desc(mn)}</b>${mn.v.toLocaleString('pt-BR')} ${mn.v === 1 ? 'utilização' : 'utilizações'}</div>
+      <div class="hm-fato">Dia mais forte<b>${HM_DIAS[dTop]}</b>${fmtN(totDia[dTop] / totGeral * 100, 0)}% das utilizações da semana</div>
     </div>
-    <div class="hm-barra" title="Divisão dos ciclos pelos períodos do dia${pdvSel === 'all' ? '' : ' — ' + pdvSel}">` +
-    totCol.map((v, p) => { const pc = v / totGeral * 100; return pc > 0 ? `<div style="flex:${pc};background:${cores[p]};color:${txt[p]}${p === pDom ? ';box-shadow:inset 0 0 0 2px #E9A23B' : ''}" title="${HM_PERIODOS[p].rot} (${HM_PERIODOS[p].faixa}): ${v.toLocaleString('pt-BR')} ciclos">${pc >= 9 ? `${HM_PERIODOS[p].rot} ${fmtN(pc, 0)}%` : pc >= 4 ? fmtN(pc, 0) + '%' : ''}</div>` : ''; }).join('') +
+    <div class="hm-barra" title="Divisão das utilizações pelos períodos do dia${pdvSel === 'all' ? '' : ' — ' + pdvSel}">` +
+    totCol.map((v, p) => { const pc = v / totGeral * 100; return pc > 0 ? `<div style="flex:${pc};background:${cores[p]};color:${txt[p]}${p === pDom ? ';box-shadow:inset 0 0 0 2px #E9A23B' : ''}" title="${HM_PERIODOS[p].rot} (${HM_PERIODOS[p].faixa}): ${v.toLocaleString('pt-BR')} utilizações">${pc >= 9 ? `${HM_PERIODOS[p].rot} ${fmtN(pc, 0)}%` : pc >= 4 ? fmtN(pc, 0) + '%' : ''}</div>` : ''; }).join('') +
     `</div>
     <div class="hm-perg">
       <button type="button" onclick="perguntarDoTopo('Qual o horário de pico?')"><i class="fas fa-clock"></i>Horário de pico</button>
@@ -3265,8 +3265,8 @@ function renderChartCycles(){
     ord.forEach(k => byDay[k] = agg[k]); days = ord.map(String); grpLabel = lab;
   }
   const tit = document.getElementById('tit-ciclos-dia');
-  if (tit) tit.innerHTML = grupo === 'dia' ? '<i class="fas fa-chart-area"></i> Ciclos por Dia, Média Móvel 7d &amp; Chuva'
-    : `<i class="fas fa-chart-area"></i> Ciclos por ${grupo === 'mes' ? 'Mês' : 'Semana'} &amp; Média Móvel ${grupo === 'mes' ? '3 meses' : '4 semanas'}`;
+  if (tit) tit.innerHTML = grupo === 'dia' ? '<i class="fas fa-chart-area"></i> Utilizações por Dia, Média Móvel 7d &amp; Chuva'
+    : `<i class="fas fa-chart-area"></i> Utilizações por ${grupo === 'mes' ? 'Mês' : 'Semana'} &amp; Média Móvel ${grupo === 'mes' ? '3 meses' : '4 semanas'}`;
   const janela = grupo === 'dia' ? 7 : grupo === 'mes' ? 3 : 4, nomeMM = grupo === 'dia' ? 'Média Móvel 7d' : grupo === 'mes' ? 'Média Móvel 3m' : 'Média Móvel 4 sem.';
   const washData = days.map(d=>byDay[d].wash);
   const dryData = days.map(d=>byDay[d].dry);
@@ -3288,7 +3288,7 @@ function renderChartCycles(){
     return rain >= 2 ? `${base} 🌧️` : base;
   });
 
-  document.getElementById('average-cycles-badge').textContent = `Média: ${((washData.reduce((s,v)=>s+v,0)+dryData.reduce((s,v)=>s+v,0))/getFilteredDaysCount()).toFixed(1).replace('.', ',')} ciclos/dia`;
+  document.getElementById('average-cycles-badge').textContent = `Média: ${((washData.reduce((s,v)=>s+v,0)+dryData.reduce((s,v)=>s+v,0))/getFilteredDaysCount()).toFixed(1).replace('.', ',')} utilizações/dia`;
 
   const opts = {
     series: [
@@ -3310,8 +3310,8 @@ function renderChartCycles(){
       intersect: false,
       y: {
         formatter: function (val, { seriesIndex }) {
-          if (seriesIndex === 2) return grupo === 'dia' ? `${val} ciclos/dia (MM7)` : `${val} ciclos (${nomeMM})`;
-          return `${val} ciclos`;
+          if (seriesIndex === 2) return grupo === 'dia' ? `${val} utilizações/dia (MM7)` : `${val} utilizações (${nomeMM})`;
+          return `${val} utilizações`;
         }
       }
     }
@@ -3424,7 +3424,7 @@ function renderPdvList(){
           <span class="${valClass}">${metricDisplay}</span>
         </div>
         <div class="pdv-ranking-sub">
-          <span>${item.totalCycles} ciclos (${item.wash} lav / ${item.dry} sec)</span>
+          <span>${item.totalCycles} utilizações (${item.wash} lav / ${item.dry} sec)</span>
           <span>${isSel ? '✓ Filtrado (clique p/ limpar)' : `${fmtN(item.eff, 1)}/máq/dia`}</span>
         </div>
         <div class="pdv-ranking-bar-bg">
@@ -3728,9 +3728,9 @@ function calcCustoPDV(custo, washCycles, dryCycles, receita, diasPeriodo) {
 
 function gerarAlerta(calc, custo) {
   if (calc.receita === 0) return {cls:'warn', icon:'fa-circle-pause', msg:'Sem receita no período — PDV inativo ou sem dados de vendas.'};
-  if (calc.resultado < 0) return {cls:'danger', icon:'fa-triangle-exclamation', msg:`Prejuízo de ${fmtBRL(Math.abs(calc.resultado))}. Ação: aumentar ≈ ${custo.produto>0?Math.ceil(Math.abs(calc.resultado)/(custo.produto+custo.agua+custo.energiaLav)):'–'} ciclos/período OU renegociar aluguel.`};
+  if (calc.resultado < 0) return {cls:'danger', icon:'fa-triangle-exclamation', msg:`Prejuízo de ${fmtBRL(Math.abs(calc.resultado))}. Ação: aumentar ≈ ${custo.produto>0?Math.ceil(Math.abs(calc.resultado)/(custo.produto+custo.agua+custo.energiaLav)):'–'} utilizações/período OU renegociar aluguel.`};
   if (calc.margemLiq < 10) return {cls:'warn', icon:'fa-circle-exclamation', msg:`Margem líquida baixa (${fmtN(calc.margemLiq,1)}%). Revisar custo fixo ou aumentar ticket médio.`};
-  if (calc.margemLiq < 20) return {cls:'warn', icon:'fa-lightbulb', msg:`Margem razoável (${fmtN(calc.margemLiq,1)}%). Potencial de melhora com aumento de ciclos ou redução de OPEX.`};
+  if (calc.margemLiq < 20) return {cls:'warn', icon:'fa-lightbulb', msg:`Margem razoável (${fmtN(calc.margemLiq,1)}%). Potencial de melhora com aumento de utilizações ou redução de OPEX.`};
   return {cls:'ok', icon:'fa-circle-check', msg:`Operação saudável — margem líquida de ${fmtN(calc.margemLiq,1)}%.`};
 }
 
@@ -3909,7 +3909,7 @@ function renderDetalhe() {
         l.torres + (l.semCad ? '<span class="drill-sub">sem cadastro</span>' : ''), l.torres * 2])).join('');
   }
   else if (t === 'mix') {
-    titulo.innerHTML = '<i class="fas fa-rotate" style="color:#1AAFD0"></i> Mix de Ciclos — por PDV';
+    titulo.innerHTML = '<i class="fas fa-rotate" style="color:#1AAFD0"></i> Mix de Utilizações — por PDV';
     const linhas = agg.filter(a => a.lav + a.sec > 0).sort((a, b) => (b.lav + b.sec) - (a.lav + a.sec));
     const L = linhas.reduce((s, a) => s + a.lav, 0), S = linhas.reduce((s, a) => s + a.sec, 0);
     resumo.innerHTML = chip(L.toLocaleString('pt-BR'), 'lavagens') + chip(S.toLocaleString('pt-BR'), 'secagens') + chip(L ? fmtN(S / L * 100, 1) + '%' : '—', 'taxa de secagem');
@@ -3917,7 +3917,7 @@ function renderDetalhe() {
       linhas.map(a => _linhaPdv(a.pdv, '', [a.lav.toLocaleString('pt-BR'), a.sec.toLocaleString('pt-BR'), a.lav ? fmtN(a.sec / a.lav * 100, 0) + '%' : '—'])).join('');
   }
   else if (t === 'giro') {
-    titulo.innerHTML = '<i class="fas fa-gauge-high" style="color:#0E2A47"></i> giro &amp; Eficiência — ciclos por máquina/dia';
+    titulo.innerHTML = '<i class="fas fa-gauge-high" style="color:#0E2A47"></i> Ciclos médios &amp; Eficiência — utilizações por máquina/dia';
     const META = 2.5, hojeS = getTodayStr(), dF = _diasFechados(), parcialG = dF === 0, diasG = parcialG ? 1 : dF;
     const aggG = _aggPorPdv(parcialG ? filtered : filtered.filter(r => r[C.data] !== hojeS));
     const linhas = aggG.filter(a => a.lav + a.sec > 0).map(a => { const c = findCustoPDV(a.pdv), maq = (c ? c.stack : 1) * 2;
@@ -3926,7 +3926,7 @@ function renderDetalhe() {
     titulo.innerHTML += parcialG ? ' <span style="font-weight:500;color:var(--slate);font-size:13px">(hoje, parcial)</span>' : ` <span style="font-weight:500;color:var(--slate);font-size:13px">(até ontem · ${dF} dias)</span>`;
     resumo.innerHTML = chip(fmtN(geral.valor, 1), 'média da rede') + chip(fmtN(META, 1), 'meta ideal') + chip(linhas.filter(l => l.giro < META).length, 'PDVs abaixo da meta');
     const max = Math.max(META, ...linhas.map(l => l.giro));
-    html = `<div class="drill-row cab"><span></span><span>PDV</span><span class="drill-num">Ciclos</span><span class="drill-num">Máquinas</span><span class="drill-num">Ciclos/máq/dia</span></div>` +
+    html = `<div class="drill-row cab"><span></span><span>PDV</span><span class="drill-num">Utilizações</span><span class="drill-num">Máquinas</span><span class="drill-num">Utilizações/máq/dia</span></div>` +
       linhas.map(l => _linhaPdv(l.pdv, l.giro >= META ? '' : l.giro >= META * 0.6 ? 'warn' : 'danger', [l.ciclos.toLocaleString('pt-BR'), l.maq,
         `${fmtN(l.giro, 1)}<div class="drill-barra"><span class="${l.giro < META ? 'baixo' : ''}" style="width:${Math.min(100, l.giro / max * 100)}%"></span></div>`])).join('');
   }
@@ -3966,7 +3966,7 @@ function renderDetalhe() {
       `<div class="drill-rodape" style="padding:10px 14px">Meta por PDV = máquinas × 2,56 vendas × ${dias} dia${dias > 1 ? 's' : ''}. Créditos concedidos não contam como venda.</div>`;
   }
   else if (t === 'hoje') {
-    titulo.innerHTML = '<i class="fas fa-calendar-day" style="color:#1AAFD0"></i> Ciclos hoje vs. ontem — por PDV';
+    titulo.innerHTML = '<i class="fas fa-calendar-day" style="color:#1AAFD0"></i> Utilizações hoje vs. ontem — por PDV';
     const hojeS = getTodayStr(), ontemS = getYesterdayStr(), m = {};
     allRows.forEach(r => { const d = r[C.data]; if ((d !== hojeS && d !== ontemS) || isCredito(r) || !_passaFiltrosAtivos(r)) return;
       const n = getCanonicalPdvName(r); if (!n || n === 'Desconhecido') return; const o = m[n] || (m[n] = { h: 0, o: 0 }); if (d === hojeS) o.h++; else o.o++; });
@@ -3985,7 +3985,7 @@ function renderDetalhe() {
       return { pdv: a.pdv, ticket: a.receita / ci, revpam: a.receita / maq / dias, ciclos: ci, receita: a.receita, maq }; }).sort((a, b) => b.revpam - a.revpam);
     const R = linhas.reduce((s, l) => s + l.receita, 0), CI = linhas.reduce((s, l) => s + l.ciclos, 0), M = linhas.reduce((s, l) => s + l.maq, 0), max = linhas.length ? linhas[0].revpam : 1;
     resumo.innerHTML = chip(fmtBRL(CI ? R / CI : 0), 'ticket médio da rede') + chip(fmtBRL(M ? R / M / dias : 0), 'RevPAM (por máq/dia)') + chip(linhas.length, 'PDVs');
-    html = `<div class="drill-row cab"><span></span><span>PDV</span><span class="drill-num">Ticket médio</span><span class="drill-num">RevPAM /máq/dia</span><span class="drill-num">Ciclos</span></div>` +
+    html = `<div class="drill-row cab"><span></span><span>PDV</span><span class="drill-num">Ticket médio</span><span class="drill-num">RevPAM /máq/dia</span><span class="drill-num">Utilizações</span></div>` +
       linhas.map(l => _linhaPdv(l.pdv, '', [fmtBRL(l.ticket), `${fmtBRL(l.revpam)}${_barra(l.revpam, max)}`, l.ciclos.toLocaleString('pt-BR')])).join('');
   }
   else if (t === 'dias') {
@@ -4013,12 +4013,12 @@ function renderDetalhe() {
     let horas = [...Array(24).keys()];
     if (_drillAba !== 'hora') horas = horas.filter(h => n[h] > 0).sort((a, b) => _drillAba === 'asc' ? n[a] - n[b] : n[b] - n[a]);
     const pico = n.indexOf(max);
-    resumo.innerHTML = chip(tot.toLocaleString('pt-BR'), 'ciclos') + chip(`${String(pico).padStart(2, '0')}h`, 'horário de pico') + chip(n.filter(v => v === 0).length, 'horas sem uso');
-    html = `<div class="drill-row cab"><span></span><span>Horário</span><span class="drill-num">Ciclos</span><span class="drill-num">% do total</span><span class="drill-num">PDV que mais usa</span></div>` +
+    resumo.innerHTML = chip(tot.toLocaleString('pt-BR'), 'utilizações') + chip(`${String(pico).padStart(2, '0')}h`, 'horário de pico') + chip(n.filter(v => v === 0).length, 'horas sem uso');
+    html = `<div class="drill-row cab"><span></span><span>Horário</span><span class="drill-num">Utilizações</span><span class="drill-num">% do total</span><span class="drill-num">PDV que mais usa</span></div>` +
       horas.map(h => { const top = Object.entries(pdv[h]).sort((a, b) => b[1] - a[1])[0];
         return _linhaInfo(`${String(h).padStart(2, '0')}h – ${String(h).padStart(2, '0')}h59`, n[h] === 0 ? 'off' : n[h] >= max * 0.6 ? '' : n[h] >= max * 0.25 ? 'warn' : 'danger',
           [`${n[h].toLocaleString('pt-BR')}${_barra(n[h], max)}<span class="drill-sub">${fmtBRL(rec[h])}</span>`, tot ? fmtN(n[h] / tot * 100, 1) + '%' : '—',
-           top ? `<span style="font-family:var(--font-body,inherit);font-size:12px">${top[0]}</span><span class="drill-sub">${top[1]} ciclos</span>` : '—']); }).join('');
+           top ? `<span style="font-family:var(--font-body,inherit);font-size:12px">${top[0]}</span><span class="drill-sub">${top[1]} utilizações</span>` : '—']); }).join('');
   }
   else if (t === 'semana') {
     titulo.innerHTML = '<i class="fas fa-calendar-week" style="color:#0E2A47"></i> Desempenho por dia da semana';
@@ -4071,7 +4071,7 @@ function renderTicker() {
   itens.push(_tkItem('META DE VENDAS', `${pctMeta}%`, _tkVar(pctMeta - 100) + ' <span class="tk-sub">ritmo</span>', "abrirDetalhe('vendas')", pctMeta < 65));
   itens.push(_tkItem('TICKET MÉDIO', _tkTxt('kpi-ticket-val'), `RevPAM ${_tkTxt('kpi-revpam-val')}`, "abrirDetalhe('ticket')"));
   const giro = parseFloat(_tkTxt('kpi-machine-cycles-val').replace(',', '.')) || 0;
-  itens.push(_tkItem('giro', `${_tkTxt('kpi-machine-cycles-val')} ciclos/máq/dia`, _tkVar((giro / 2.5 - 1) * 100) + ' <span class="tk-sub">vs. meta 2,5</span>', "abrirDetalhe('giro')", giro < 1.5));
+  itens.push(_tkItem('CICLOS MÉDIOS', `${_tkTxt('kpi-machine-cycles-val')} utilizações/máq/dia`, _tkVar((giro / 2.5 - 1) * 100) + ' <span class="tk-sub">vs. meta 2,5</span>', "abrirDetalhe('giro')", giro < 1.5));
   // Rede
   const ativos = _tkTxt('kpi-health-active'), total = _tkTxt('kpi-health-total').replace(/\D/g, '');
   itens.push(_tkItem('REDE', `${ativos}/${total} PDVs ativos`, _tkTxt('kpi-health-badge'), "abrirDetalhe('saude')"));
@@ -4147,7 +4147,7 @@ function _acaoPdv(l) {
   const t = l.tend;
   if (l.receita <= 0) return { nivel: 'urgente', txt: 'Sem vendas no período. Verificar máquinas, internet e meios de pagamento no local.' };
   if (l.resultado < 0) {
-    const falta = l.faltaMes > 0 && isFinite(l.faltaMes) ? ` Faltam <b>~${Math.ceil(l.faltaMes).toLocaleString('pt-BR')} ciclos/mês</b> para empatar.` : '';
+    const falta = l.faltaMes > 0 && isFinite(l.faltaMes) ? ` Faltam <b>~${Math.ceil(l.faltaMes).toLocaleString('pt-BR')} utilizações/mês</b> para empatar.` : '';
     const como = l.giro < 1.2 ? 'Demanda baixa: divulgação local (condomínios e comércio vizinho) ou avaliar realocar as máquinas.'
                : 'Custo fixo alto para o volume: renegociar aluguel/comissão ou reajustar o preço.';
     return { nivel: 'urgente', txt: `Prejuízo de <b>${fmtBRL(Math.abs(l.resultado))}</b> no período.${falta} ${como}` };
@@ -4159,10 +4159,10 @@ function _acaoPdv(l) {
   if (l.margem < 10) return { nivel: 'atencao', txt: `Margem baixa (<b>${fmtN(l.margem, 1)}%</b>). Revisar custos fixos ou reajustar o preço.` };
   if (t && t.status === 'up') {
     return l.giro >= 2.5
-      ? { nivel: 'oportunidade', txt: `Em alta (${_pct(t.mom)} no mês) e giro de <b>${fmtN(l.giro, 1)}</b> ciclos/máq/dia. Avaliar instalar mais uma torre.` }
+      ? { nivel: 'oportunidade', txt: `Em alta (${_pct(t.mom)} no mês) e ciclos médios de <b>${fmtN(l.giro, 1)}</b> utilizações/máq/dia. Avaliar instalar mais uma torre.` }
       : { nivel: 'oportunidade', txt: `Em alta (${_pct(t.mom)} no mês). Reforçar divulgação para manter o ritmo.` };
   }
-  if (l.giro >= 3) return { nivel: 'oportunidade', txt: `giro alto (<b>${fmtN(l.giro, 1)}</b> ciclos/máq/dia): risco de fila. Avaliar mais uma torre.` };
+  if (l.giro >= 3) return { nivel: 'oportunidade', txt: `Ciclos médios altos (<b>${fmtN(l.giro, 1)}</b> utilizações/máq/dia): risco de fila. Avaliar mais uma torre.` };
   if (t && t.status === 'new') return { nivel: 'info', txt: 'PDV novo: acompanhar o crescimento mês a mês.' };
   return { nivel: 'ok', txt: 'Saudável. Manter manutenção preventiva e acompanhar o ticket médio.' };
 }
@@ -4192,12 +4192,12 @@ function renderResultados() {
     : `<div class="res-kpi ${PR.resultado >= 0 ? 'pos' : 'neg'}"><div class="rot">Resultado projetado ${hz}</div><div class="val">${fmtBRL(PR.resultado)}</div><div class="sub">Receita proj. ${fmtBRL(PR.receita)} · margem ${fmtN(PR.receita > 0 ? PR.resultado / PR.receita * 100 : 0, 1)}% · média de ${PR.P.passados} dia${PR.P.passados > 1 ? 's' : ''} até ontem, ${PR.P.restantes} rest. até ${_fmtDataCurta(PR.P.fim)}</div></div>`;
   const k = (rot, val, sub, cls) => `<div class="res-kpi ${cls || ''}"><div class="rot">${rot}</div><div class="val">${val}</div><div class="sub">${sub}</div></div>`;
   document.getElementById('res-kpis').innerHTML =
-    k('Receita', fmtBRL(T.receita), `${T.ciclos.toLocaleString('pt-BR')} ciclos`) +
+    k('Receita', fmtBRL(T.receita), `${T.ciclos.toLocaleString('pt-BR')} utilizações`) +
     k('Custos (produto, água, luz e fixos)', fmtBRL(T.custos), `${T.receita > 0 ? fmtN(T.custos / T.receita * 100, 1) : '0'}% da receita`) +
     k('Resultado líquido', fmtBRL(T.resultado), `${T.resultado >= 0 ? 'Lucro' : 'Prejuízo'} ${parcial ? 'de hoje (parcial)' : 'até ontem'}`, T.resultado >= 0 ? 'pos' : 'neg') + kProj +
     k('Margem líquida', `${fmtN(T.margem, 1)}%`, 'Resultado ÷ receita', T.margem >= 15 ? 'pos' : T.margem < 0 ? 'neg' : '') +
     k('PDVs no prejuízo', `${T.neg} de ${T.n}`, T.neg ? 'Veja as ações abaixo' : 'Todos no azul', T.neg ? 'neg' : 'pos') +
-    k('giro da rede', fmtN(giroRede, 1), `ciclos/máq/dia ${parcial ? 'hoje (parcial)' : 'até ontem'} (meta 2,5)`, giroRede >= 2.5 ? 'pos' : '');
+    k('Ciclos médios da rede', fmtN(giroRede, 1), `utilizações/máq/dia ${parcial ? 'hoje (parcial)' : 'até ontem'} (meta 2,5)`, giroRede >= 2.5 ? 'pos' : '');
 
   // Por tipo de negócio
   document.getElementById('res-tipos').innerHTML = Object.entries(_TIPOS_NEG).map(([cod, info]) => {
@@ -4209,14 +4209,14 @@ function renderResultados() {
     if (s.resultado < 0) acao = `<strong>Segmento no prejuízo.</strong> Priorizar os ${s.neg} PDV${s.neg > 1 ? 's' : ''} negativos, começando por ${curto(pior.pdv)} (${fmtBRL(pior.resultado)}).`;
     else if (s.neg) acao = `<strong>${s.neg} PDV${s.neg > 1 ? 's' : ''} no prejuízo</strong> puxa${s.neg > 1 ? 'm' : ''} o resultado para baixo. Pior: ${curto(pior.pdv)} (${fmtBRL(pior.resultado)}). Melhor: ${curto(melhor.pdv)}.`;
     else if (s.margem < 10) acao = `<strong>Margem apertada (${fmtN(s.margem, 1)}%).</strong> Revisar contratos de aluguel/comissão do segmento.`;
-    else acao = `<strong>Segmento saudável.</strong> Destaque: ${curto(melhor.pdv)} (${fmtBRL(melhor.resultado)}).${giro >= 2.5 ? ' giro alto: espaço para expandir.' : ''}`;
+    else acao = `<strong>Segmento saudável.</strong> Destaque: ${curto(melhor.pdv)} (${fmtBRL(melhor.resultado)}).${giro >= 2.5 ? ' ciclos médios altos: espaço para expandir.' : ''}`;
     return `<div class="res-tipo" style="--cor:${info.cor}">
       <div class="res-tipo-cab"><span class="res-tipo-nome"><i class="fas ${info.icone}"></i> ${info.nome}</span><span class="res-tipo-share">${ls.length} PDVs · ${fmtN(share, 0)}% da receita</span></div>
       <div class="res-tipo-barra"><span style="width:${share}%"></span></div>
       <div class="res-tipo-nums">
         <div><b>${fmtBRL(s.receita)}</b><span>Receita</span></div>
         <div><b class="${s.resultado < 0 ? 'neg' : 'pos'}">${fmtBRL(s.resultado)}</b><span>Resultado</span></div>
-        <div><b>${fmtN(s.margem, 1)}%</b><span>Margem · giro ${fmtN(giro, 1)}</span></div>
+        <div><b>${fmtN(s.margem, 1)}%</b><span>Margem · ciclos médios ${fmtN(giro, 1)}</span></div>
       </div>
       <div class="res-tipo-acao">${acao}</div></div>`;
   }).join('');
@@ -4242,7 +4242,7 @@ function renderResultados() {
     : _resOrdem === 'tendencia' ? tm(b) - tm(a) : b[_resOrdem] - a[_resOrdem]);
   const spark = t => { if (!t || !t.spark) return ''; const s = t.spark.slice(-6), mx = Math.max(1, ...s.map(x => x.val));
     return `<span class="res-spark" title="Últimos meses fechados">${s.map((x, i) => `<i class="${i === s.length - 1 ? 'ult' : ''}" style="height:${Math.max(8, x.val / mx * 100)}%"></i>`).join('')}</span>`; };
-  document.getElementById('res-tabela').innerHTML = `<thead><tr><th>PDV</th><th>Receita</th><th>Custos</th><th>Resultado</th><th>Margem</th><th>giro</th><th>Último mês</th><th class="esq">Situação e ação</th></tr></thead>
+  document.getElementById('res-tabela').innerHTML = `<thead><tr><th>PDV</th><th>Receita</th><th>Custos</th><th>Resultado</th><th>Margem</th><th>Ciclos médios</th><th>Último mês</th><th class="esq">Situação e ação</th></tr></thead>
     <tbody>${ord.map(l => `<tr onclick="filtrarPorPdv('${esc(l.pdv)}')">
       <td><span class="pdv">${l.pdv}</span><br><span class="tag">${_TIPOS_NEG[l.tipo].nome}</span></td>
       <td>${fmtBRL(l.receita)}</td><td>${fmtBRL(l.custos)}</td>
@@ -4255,7 +4255,7 @@ function renderResultados() {
 function exportResultadosExcel() {
   if (!_resLinhas.length) { alert('Não há dados no período selecionado.'); return; }
   const limpa = h => h.replace(/<[^>]+>/g, '');
-  const aoa = [['PDV', 'Tipo de negócio', 'Receita (R$)', 'Custos (R$)', 'Resultado (R$)', 'Margem (%)', 'giro (ciclos/máq/dia)', 'Último mês fechado (%)', 'Situação', 'Ação sugerida'],
+  const aoa = [['PDV', 'Tipo de negócio', 'Receita (R$)', 'Custos (R$)', 'Resultado (R$)', 'Margem (%)', 'Ciclos médios (utilizações/máq/dia)', 'Último mês fechado (%)', 'Situação', 'Ação sugerida'],
     ..._resLinhas.map(l => [l.pdv, _TIPOS_NEG[l.tipo].nome, +l.receita.toFixed(2), +l.custos.toFixed(2), +l.resultado.toFixed(2), +l.margem.toFixed(1), +l.giro.toFixed(2),
       l.tend && l.tend.valPrev > 0 ? +l.tend.mom.toFixed(1) : '', _NIVEL_ROT[l.acao.nivel], limpa(l.acao.txt)])];
   const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 34 }, { wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 11 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 80 }];
@@ -4270,7 +4270,7 @@ renderFinanceiro = function () { _renderFinanceiroBase(); try { renderResultados
 // (roda no próprio navegador, sem enviar dados para fora)
 // ══════════════════════════════════════════════════════
 const QA_SUGESTOES = ['Quanto tem de combo Lav+Sec por PDV?', 'Quantas fichas vendemos este mês?', 'Onde tem mais secagens do que lavagens?', 'Quais PDVs estão no prejuízo?', 'Top 5 em faturamento no mês passado',
-  'Qual PDV tem o menor giro?', 'Quais PDVs estão sem venda?', 'Como está o Rio Branco?', 'Horário de pico nos condomínios', 'giro abaixo de 1,5', 'Quanto faturamos hoje?'];
+  'Qual PDV tem os menores ciclos médios?', 'Quais PDVs estão sem venda?', 'Como está o Rio Branco?', 'Horário de pico nos condomínios', 'Ciclos médios abaixo de 1,5', 'Quanto faturamos hoje?'];
 function _qaNorm(t) { return (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[?!.;]/g, ' ').replace(/\s+/g, ' ').trim(); }
 function _qaFmtD(d) { return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; }
 const _QA_MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -4325,15 +4325,15 @@ function _qaDados(per, seg) {
 }
 const _QA_MET = {
   receita: { rot: 'Faturamento', f: v => fmtBRL(v) }, vendas: { rot: 'Vendas', f: v => v.toLocaleString('pt-BR') },
-  ciclos: { rot: 'Ciclos', f: v => v.toLocaleString('pt-BR') }, lav: { rot: 'Lavagens', f: v => v.toLocaleString('pt-BR') },
-  sec: { rot: 'Secagens', f: v => v.toLocaleString('pt-BR') }, giro: { rot: 'giro (ciclos/máq/dia)', f: v => fmtN(v, 1) },
+  ciclos: { rot: 'Utilizações', f: v => v.toLocaleString('pt-BR') }, lav: { rot: 'Lavagens', f: v => v.toLocaleString('pt-BR') },
+  sec: { rot: 'Secagens', f: v => v.toLocaleString('pt-BR') }, giro: { rot: 'Ciclos médios (utilizações/máq/dia)', f: v => fmtN(v, 1) },
   ticket: { rot: 'Ticket médio', f: v => fmtBRL(v) }, cred: { rot: 'Créditos concedidos', f: v => v.toLocaleString('pt-BR') },
   resultado: { rot: 'Resultado', f: v => fmtBRL(v) }, margem: { rot: 'Margem', f: v => fmtN(v, 1) + '%' }
 };
 function _qaMetrica(q) {
   if (/(prejuiz|lucr|resultado)/.test(q)) return 'resultado';
   if (/margem/.test(q)) return 'margem';
-  if (/giro|ciclos? por maquina|eficien/.test(q)) return 'giro';
+  if (/giro|ciclos? medios?|ciclos? por maquina|eficien/.test(q)) return 'giro';
   if (/ticket/.test(q)) return 'ticket';
   if (/credito/.test(q)) return 'cred';
   if (/secag|secador/.test(q)) return 'sec';
@@ -4356,7 +4356,7 @@ function _qaResponder(perguntaOriginal) {
   const D = _qaDados(per, seg), curto = n => n.replace(/^\d+#\s*/, '');
   const resp = (tit, corpo, extra) => ({ tit, corpo: corpo || '', nota: extra === undefined ? nota : extra });
   if (!q || /^(ajuda|help|o que (voce|vc) sabe|exemplos?)$/.test(q))
-    return resp('Posso responder sobre faturamento, vendas, ciclos, lavagens, secagens, giro, ticket, resultado e PDVs parados — por PDV, por tipo (GPA, rua, condomínio) e por período (hoje, ontem, este mês, mês passado, um mês pelo nome).', '', '');
+    return resp('Posso responder sobre faturamento, vendas, utilizações, lavagens, secagens, ciclos médios, ticket, resultado e PDVs parados — por PDV, por tipo (GPA, rua, condomínio) e por período (hoje, ontem, este mês, mês passado, um mês pelo nome).', '', '');
 
   // 0) Combo Lav+Sec (lavagem seguida de secagem pelo mesmo cliente)
   if (/(combo|lav ?\+ ?sec|lavagem e secagem|lava e seca|lavou e secou|lavar e secar)/.test(q)) {
@@ -4428,7 +4428,7 @@ function _qaResponder(perguntaOriginal) {
     const pdvM = _qaPdvCitado(q), rows = pdvM ? D.rows.filter(r => getCanonicalPdvName(r) === pdvM) : D.rows;
     const T = _hmTabelaHtml(rows, pdvM || 'Todos os PDVs do filtro');
     if (!T.totGeral) return resp('Sem uso registrado no período.');
-    return resp(`Mapa de calor${pdvM ? ' — ' + pdvM : ''}: ${T.totGeral.toLocaleString('pt-BR')} ciclos por dia da semana e período do dia`, T.html,
+    return resp(`Mapa de calor${pdvM ? ' — ' + pdvM : ''}: ${T.totGeral.toLocaleString('pt-BR')} utilizações por dia da semana e período do dia`, T.html,
       nota + ' Para um PDV, pergunte por exemplo "mapa de calor do PUQ".');
   }
   // 4) Horários e dias da semana
@@ -4437,8 +4437,8 @@ function _qaResponder(perguntaOriginal) {
     const menos = /(menos|menor|ocios|vazi|fraco)/.test(q), tot = n.reduce((s, v) => s + v, 0);
     const ord = [...Array(24).keys()].filter(h => n[h] > 0).sort((a, b) => menos ? n[a] - n[b] : n[b] - n[a]).slice(0, 6);
     if (!ord.length) return resp('Sem uso registrado no período.');
-    return resp(`Horário de ${menos ? 'menor' : 'maior'} uso: ${String(ord[0]).padStart(2, '0')}h, com ${n[ord[0]]} ciclos (${fmtN(n[ord[0]] / tot * 100, 1)}% do total).`,
-      _qaTabela(['Horário', 'Ciclos', '% do total'], ord.map(h => ({ cols: [`${String(h).padStart(2, '0')}h–${String(h).padStart(2, '0')}h59`, n[h].toLocaleString('pt-BR'), fmtN(n[h] / tot * 100, 1) + '%'] }))));
+    return resp(`Horário de ${menos ? 'menor' : 'maior'} uso: ${String(ord[0]).padStart(2, '0')}h, com ${n[ord[0]]} utilizações (${fmtN(n[ord[0]] / tot * 100, 1)}% do total).`,
+      _qaTabela(['Horário', 'Utilizações', '% do total'], ord.map(h => ({ cols: [`${String(h).padStart(2, '0')}h–${String(h).padStart(2, '0')}h59`, n[h].toLocaleString('pt-BR'), fmtN(n[h] / tot * 100, 1) + '%'] }))));
   }
   if (/(dia da semana|dias da semana|melhor dia|pior dia|qual dia)/.test(q)) {
     const pd = {}; D.rows.forEach(r => { const d = parseDate(r[C.data]); if (!d) return; const k = r[C.data]; pd[k] = pd[k] || { dow: d.getDay(), v: 0, c: 0 }; pd[k].v += toNum(r[C.total]); pd[k].c += getRowCycles(r); });
@@ -4447,7 +4447,7 @@ function _qaResponder(perguntaOriginal) {
     const ls = w.filter(x => x.n).map(x => ({ ...x, mv: x.v / x.n, mc: x.c / x.n })).sort((a, b) => pior ? a.mv - b.mv : b.mv - a.mv);
     if (!ls.length) return resp('Sem vendas no período.');
     return resp(`${pior ? 'Pior' : 'Melhor'} dia da semana: ${nomes[ls[0].i]}, com média de ${fmtBRL(ls[0].mv)} por dia.`,
-      _qaTabela(['Dia', 'Média faturada', 'Ciclos/dia', 'Dias no período'], ls.map(x => ({ cols: [nomes[x.i], fmtBRL(x.mv), fmtN(x.mc, 0), x.n] }))));
+      _qaTabela(['Dia', 'Média faturada', 'Utilizações/dia', 'Dias no período'], ls.map(x => ({ cols: [nomes[x.i], fmtBRL(x.mv), fmtN(x.mc, 0), x.n] }))));
   }
   // 5) Um PDV específico
   const pdv = _qaPdvCitado(q), met = _qaMetrica(q);
@@ -4458,12 +4458,12 @@ function _qaResponder(perguntaOriginal) {
     const ult = _ultimaVendaPorPdv()[pdv];
     const pos = [...D.lista].sort((x, y) => y.receita - x.receita).findIndex(x => x.pdv === pdv) + 1;
     const linhas = [['Faturamento', fmtBRL(a.receita) + (pos ? ` · ${pos}º de ${D.lista.length}` : '')], ['Vendas', a.vendas.toLocaleString('pt-BR') + (a.cred ? ` (+${a.cred} créditos)` : '')],
-      ['Lavagens / secagens', `${a.lav.toLocaleString('pt-BR')} / ${a.sec.toLocaleString('pt-BR')}`], ['giro', `${fmtN(a.giro, 1)} ciclos/máq/dia (${a.maq} máquinas)`],
+      ['Lavagens / secagens', `${a.lav.toLocaleString('pt-BR')} / ${a.sec.toLocaleString('pt-BR')}`], ['Ciclos médios', `${fmtN(a.giro, 1)} utilizações/máq/dia (${a.maq} máquinas)`],
       ['Ticket médio', fmtBRL(a.ticket)], ['Última venda', ult ? `${_tempoDesde(ult)} (${ult.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })})` : '—']];
     if (fin && !per) linhas.push(['Resultado', `${fmtBRL(fin.resultado)} · margem ${fmtN(fin.margemLiq, 1)}%`]);
     return resp(`${pdv}`, `<table class="qa-tab"><tbody>${linhas.map(([k, v]) => `<tr onclick="filtrarPorPdv('${pdv.replace(/'/g, "\\'")}')"><td>${k}</td><td>${v}</td></tr>`).join('')}</tbody></table>`);
   }
-  // 6) Limite: "giro abaixo de 1,5", "ticket acima de 15"
+  // 6) Limite: "Ciclos médios abaixo de 1,5", "ticket acima de 15"
   const lim = q.match(/(abaixo|menor|menos|inferior|acima|maior|mais|superior)\s*(de|que|do que|a)?\s*(r\$\s*)?(\d+(?:[.,]\d+)?)/);
   if (lim && met && !/top/.test(q)) {
     const v = parseFloat(lim[4].replace(',', '.')), abaixo = /(abaixo|menor|menos|inferior)/.test(lim[1]);
@@ -4474,14 +4474,14 @@ function _qaResponder(perguntaOriginal) {
         ls.length ? _qaTabela(['PDV', _QA_MET[met].rot, 'Faturamento'], ls.map(a => ({ pdv: a.pdv, cols: [a.pdv, _QA_MET[met].f(a[met]), fmtBRL(a.receita)] }))) : '');
     }
   }
-  // 7) Totais: "quanto faturamos", "total de ciclos"
+  // 7) Totais: "quanto faturamos", "total de utilizações"
   if (met && /(quanto|total|soma|quantos|quantas)/.test(q) && !/(quais|qual pdv|quem|onde|top|ranking)/.test(q)) {
     const T = D.lista.reduce((s, a) => { ['receita', 'vendas', 'ciclos', 'lav', 'sec', 'cred'].forEach(k => s[k] += a[k] || 0); s.maq += a.maq; return s; }, { receita: 0, vendas: 0, ciclos: 0, lav: 0, sec: 0, cred: 0, maq: 0 });
     const val = met === 'giro' ? (T.maq ? T.ciclos / T.maq / D.dias : 0) : met === 'ticket' ? (T.ciclos ? T.receita / T.ciclos : 0) : (T[met] !== undefined ? T[met] : T.receita);
     const m = _QA_MET[met] && T[met] !== undefined || met === 'giro' || met === 'ticket' ? met : 'receita';
     return resp(`${_QA_MET[m].rot}: ${_QA_MET[m].f(val)}`, _qaTabela(['Indicador', 'Valor'], [
-      { cols: ['Faturamento', fmtBRL(T.receita)] }, { cols: ['Vendas', T.vendas.toLocaleString('pt-BR')] }, { cols: ['Ciclos (lav. / sec.)', `${T.ciclos.toLocaleString('pt-BR')} (${T.lav.toLocaleString('pt-BR')} / ${T.sec.toLocaleString('pt-BR')})`] },
-      { cols: ['Ticket médio', fmtBRL(T.ciclos ? T.receita / T.ciclos : 0)] }, { cols: ['giro da rede', fmtN(T.maq ? T.ciclos / T.maq / D.dias : 0, 1)] }, { cols: ['PDVs com venda', D.lista.length] }]));
+      { cols: ['Faturamento', fmtBRL(T.receita)] }, { cols: ['Vendas', T.vendas.toLocaleString('pt-BR')] }, { cols: ['Utilizações (lav. / sec.)', `${T.ciclos.toLocaleString('pt-BR')} (${T.lav.toLocaleString('pt-BR')} / ${T.sec.toLocaleString('pt-BR')})`] },
+      { cols: ['Ticket médio', fmtBRL(T.ciclos ? T.receita / T.ciclos : 0)] }, { cols: ['Ciclos médios da rede', fmtN(T.maq ? T.ciclos / T.maq / D.dias : 0, 1)] }, { cols: ['PDVs com venda', D.lista.length] }]));
   }
   // 8) Ranking
   if (met || temRanking) {
@@ -4495,8 +4495,8 @@ function _qaResponder(perguntaOriginal) {
     ls.sort((a, b) => asc ? a[m] - b[m] : b[m] - a[m]); ls = ls.slice(0, n);
     if (!ls.length) return resp('Não encontrei dados para essa pergunta no período.');
     if (!asc && !ls[0][m] && m !== 'resultado') return resp(`Nenhum PDV teve ${_QA_MET[m].rot.toLowerCase()} no período.`);
-    const extra = m === 'receita' ? ['Ciclos', a => a.ciclos.toLocaleString('pt-BR')] : ['Faturamento', a => fmtBRL(a.receita)];
-    return resp(`${asc ? 'Menor' : 'Maior'} ${_QA_MET[m].rot.toLowerCase()}: ${curto(ls[0].pdv)} (${_QA_MET[m].f(ls[0][m])}).`,
+    const extra = m === 'receita' ? ['Utilizações', a => a.ciclos.toLocaleString('pt-BR')] : ['Faturamento', a => fmtBRL(a.receita)];
+    return resp(`${m === 'giro' ? (asc ? 'Menores' : 'Maiores') : asc ? 'Menor' : 'Maior'} ${_QA_MET[m].rot.toLowerCase()}: ${curto(ls[0].pdv)} (${_QA_MET[m].f(ls[0][m])}).`,
       _qaTabela(['PDV', _QA_MET[m].rot, extra[0]], ls.map(a => ({ pdv: a.pdv, cols: [a.pdv, { v: _QA_MET[m].f(a[m]), cls: (m === 'resultado' && a[m] < 0) ? 'neg' : '' }, extra[1](a)] }))),
       (m === 'resultado' || m === 'margem') ? `Resultado usa o período filtrado no painel (${_qaRotuloFiltro()}), até ontem${rotSeg}.` : nota);
   }
@@ -4506,7 +4506,7 @@ function abrirPerguntas() {
   const p = document.getElementById('qa-painel'); p.classList.add('aberto'); 
   document.getElementById('qa-per').textContent = `Filtro atual: ${_qaRotuloFiltro()}`;
   const h = document.getElementById('qa-hist');
-  if (!h.children.length) h.innerHTML = `<div class="qa-a"><div class="qa-tit">Faça uma pergunta sobre as vendas, ciclos ou PDVs.</div>
+  if (!h.children.length) h.innerHTML = `<div class="qa-a"><div class="qa-tit">Faça uma pergunta sobre as vendas, utilizações ou PDVs.</div>
     <div class="qa-sug">${QA_SUGESTOES.map(s => `<button type="button" onclick="perguntar('${s.replace(/'/g, "\\'")}')">${s}</button>`).join('')}</div></div>`;
   setTimeout(() => document.getElementById('qa-input').focus(), 50);
 }
@@ -4517,12 +4517,12 @@ const QA_SUG_TOPO = [
   ['fa-scale-unbalanced', 'Onde tem mais secagens do que lavagens?', 'mix'],
   ['fa-triangle-exclamation', 'Quais PDVs estão no prejuízo?', 'financeiro'],
   ['fa-trophy', 'Top 5 em faturamento no mês passado', 'ranking'],
-  ['fa-gauge', 'Qual PDV tem o menor giro?', 'giro'],
+  ['fa-gauge', 'Qual PDV tem os menores ciclos médios?', 'giro'],
   ['fa-plug-circle-xmark', 'Quais PDVs estão sem venda?', 'operação'],
   ['fa-store', 'Como está o Rio Branco?', 'um PDV'],
   ['fa-clock', 'Horário de pico nos condomínios', 'horários'],
   ['fa-calendar-week', 'Qual o melhor dia da semana?', 'dias'],
-  ['fa-filter', 'giro abaixo de 1,5', 'limite'],
+  ['fa-filter', 'Ciclos médios abaixo de 1,5', 'limite'],
   ['fa-receipt', 'Ticket médio acima de 15', 'limite'],
   ['fa-sack-dollar', 'Quanto faturamos hoje?', 'total'],
   ['fa-soap', 'Quantas secagens em novembro?', 'total'],
@@ -4599,7 +4599,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.g
 const MN_TOPICOS = [
   { grupo: 'Painel', itens: [
     { id: 'visao', rot: 'Visão geral', ic: 'fa-gauge-high' },
-    { id: 'ciclos', rot: 'Ciclos por dia', ic: 'fa-chart-column' },
+    { id: 'ciclos', rot: 'Utilizações por dia', ic: 'fa-chart-column' },
     { id: 'ranking', rot: 'Ranking de PDVs', curto: 'Ranking', ic: 'fa-trophy' },
     { id: 'calor', rot: 'Mapa de calor', ic: 'fa-fire' },
     { id: 'historico', rot: 'Histórico', ic: 'fa-list-check' } ] },
@@ -4607,11 +4607,11 @@ const MN_TOPICOS = [
     { id: 'resultados', rot: 'Resultados financeiros', curto: 'Resultados', ic: 'fa-chart-pie' },
     { id: 'repasse', rot: 'Repasse condomínios', curto: 'Repasse', ic: 'fa-hand-holding-dollar' } ] },
   { grupo: 'Ferramentas', itens: [
-    { id: 'clima', rot: 'Clima × ciclos', curto: 'Clima', ic: 'fa-cloud-sun-rain' },
+    { id: 'clima', rot: 'Clima × utilizações', curto: 'Clima', ic: 'fa-cloud-sun-rain' },
     { id: 'filtros', rot: 'Filtros e período', curto: 'Filtros', ic: 'fa-sliders' } ] }
 ];
 function _mnMarcarSecoes() {
-  const porTitulo = { ciclos: 'Ciclos por Dia', ranking: 'Ranking de PDVs', calor: 'Mapa de Calor', historico: 'Histórico de Ciclos' };
+  const porTitulo = { ciclos: 'Utilizações por Dia', ranking: 'Ranking de PDVs', calor: 'Mapa de Calor', historico: 'Histórico de Utilizações' };
   const v = document.querySelector('.section-label.so-painel'); if (v) v.dataset.secao = 'visao';
   document.querySelectorAll('#page-dashboard .card-header h2').forEach(h => {
     Object.entries(porTitulo).forEach(([id, t]) => { if (h.textContent.includes(t)) { const c = h.closest('.card-panel, .table-panel'); if (c) c.dataset.secao = id; } });
@@ -4700,7 +4700,7 @@ function renderTrends() {
     const avg2025 = m2025.length > 0 ? val2025 / m2025.length : 0, avg2026 = m2026Closed.length > 0 ? val2026 / m2026Closed.length : 0;
     const yoy = avg2025 > 0 ? ((avg2026 - avg2025) / avg2025 * 100) : (avg2026 > 0 ? 100 : 0);
 
-    // Média mensal de ciclos (todos os ciclos / número de meses com dados)
+    // Média mensal de utilizações (todas as utilizações / número de meses com dados)
     const allMonthsWithData = Object.values(months).filter(d => d.count > 0);
     const numMonths = Math.max(allMonthsWithData.length, 1);
     const avgCiclosMes = totalCount / numMonths;
@@ -4781,7 +4781,7 @@ function renderTrends() {
     const momStr = t.valPrev > 0 ? `<span class="trend-yoy" style="color:${t.mom>=0?'#10b981':'#ef4444'}">${t.mom>=0?'+':''}${fmtN(t.mom,1)}%</span>` : '<span class="trend-yoy" style="color:var(--text-muted)">–</span>';
 
     const avg2025Str = t.avg2025 > 0 ? fmtBRL(t.avg2025) : '<span style="color:var(--text-muted);font-size:10px">—</span>';
-    return `<div class="trend-card ${t.status}"><div class="trend-header"><div class="trend-pdv-name">${t.statusIcon} ${t.pdv}</div><span class="trend-badge ${t.status}">${t.statusLabel}</span></div><div class="trend-metrics" style="grid-template-columns:1fr 1fr 1fr 1fr"><div class="trend-metric"><div class="trend-metric-label">Méd/Mês 2025</div><div class="trend-metric-value" style="font-size:12px">${avg2025Str}</div></div><div class="trend-metric"><div class="trend-metric-label">Méd/Mês 2026</div><div class="trend-metric-value" style="font-size:12px">${fmtBRL(t.avg2026)}</div></div><div class="trend-metric"><div class="trend-metric-label">Var. YoY</div><div class="trend-metric-value">${yoyStr}</div></div><div class="trend-metric"><div class="trend-metric-label">Var. MoM</div><div class="trend-metric-value">${momStr}</div></div></div><div class="trend-metrics" style="margin-bottom:6px"><div class="trend-metric"><div class="trend-metric-label">Ticket Médio</div><div class="trend-metric-value">${fmtBRL(t.ticket)}</div></div><div class="trend-metric"><div class="trend-metric-label">Lavagem</div><div class="trend-metric-value">${fmtN(t.totalCount > 0 ? ((t.totalLav / t.totalCount) * 100) : 0,0)}%</div></div><div class="trend-metric"><div class="trend-metric-label">Méd. Ciclos/Mês</div><div class="trend-metric-value">${fmtN(t.avgCiclosMes,0)}</div></div></div><div class="trend-sparkline">${sparkBars}</div><div class="trend-action ${t.status}"><div class="trend-action-title"><i class="fas fa-bullseye"></i> Ação Recomendada</div><div class="trend-action-text">${t.action}</div></div></div>`;
+    return `<div class="trend-card ${t.status}"><div class="trend-header"><div class="trend-pdv-name">${t.statusIcon} ${t.pdv}</div><span class="trend-badge ${t.status}">${t.statusLabel}</span></div><div class="trend-metrics" style="grid-template-columns:1fr 1fr 1fr 1fr"><div class="trend-metric"><div class="trend-metric-label">Méd/Mês 2025</div><div class="trend-metric-value" style="font-size:12px">${avg2025Str}</div></div><div class="trend-metric"><div class="trend-metric-label">Méd/Mês 2026</div><div class="trend-metric-value" style="font-size:12px">${fmtBRL(t.avg2026)}</div></div><div class="trend-metric"><div class="trend-metric-label">Var. YoY</div><div class="trend-metric-value">${yoyStr}</div></div><div class="trend-metric"><div class="trend-metric-label">Var. MoM</div><div class="trend-metric-value">${momStr}</div></div></div><div class="trend-metrics" style="margin-bottom:6px"><div class="trend-metric"><div class="trend-metric-label">Ticket Médio</div><div class="trend-metric-value">${fmtBRL(t.ticket)}</div></div><div class="trend-metric"><div class="trend-metric-label">Lavagem</div><div class="trend-metric-value">${fmtN(t.totalCount > 0 ? ((t.totalLav / t.totalCount) * 100) : 0,0)}%</div></div><div class="trend-metric"><div class="trend-metric-label">Méd. Utilizações/Mês</div><div class="trend-metric-value">${fmtN(t.avgCiclosMes,0)}</div></div></div><div class="trend-sparkline">${sparkBars}</div><div class="trend-action ${t.status}"><div class="trend-action-title"><i class="fas fa-bullseye"></i> Ação Recomendada</div><div class="trend-action-text">${t.action}</div></div></div>`;
   }).join('');
 }
 
@@ -4856,8 +4856,8 @@ function updateFinSimulator() {
   const deltaTicket = parseFloat(document.getElementById('sim-ticket-slider').value) || 0;
   const deltagiro = parseFloat(document.getElementById('sim-giro-slider').value) || 0;
 
-  document.getElementById('sim-ticket-label').textContent = `${deltaTicket >= 0 ? '+' : ''}${fmtBRL(deltaTicket)} / ciclo`;
-  document.getElementById('sim-giro-label').textContent = `+${fmtN(deltagiro, 1)} ciclos/máq/dia`;
+  document.getElementById('sim-ticket-label').textContent = `${deltaTicket >= 0 ? '+' : ''}${fmtBRL(deltaTicket)} / utilização`;
+  document.getElementById('sim-giro-label').textContent = `+${fmtN(deltagiro, 1)} utilizações/máq/dia`;
 
   const { totReceita, totCMV, totOPEX, totResultado, totCiclos, totalMaquinas, diasPeriodo, avgComissaoRate } = _finBaseSnapshot;
   const ticketAtual = totCiclos > 0 ? totReceita / totCiclos : 12.5;
@@ -4913,7 +4913,7 @@ function renderFinanceiro() {
 
   let totalMaquinasConsolidado = 0; result.forEach(({custo, calc}) => { if (calc.washCycles + calc.dryCycles > 0) totalMaquinasConsolidado += custo.stack * 2; });
   document.getElementById('fin-kpi-media-ciclos').textContent = fmtN(totalMaquinasConsolidado > 0 ? (totCiclos / totalMaquinasConsolidado) / (diasPeriodo || 1) : 0, 1);
-  document.getElementById('fin-kpi-media-ciclos-sub').textContent = `Total: ${totCiclos.toLocaleString('pt-BR')} ciclos no período`;
+  document.getElementById('fin-kpi-media-ciclos-sub').textContent = `Total: ${totCiclos.toLocaleString('pt-BR')} utilizações no período`;
   const mlEl = document.getElementById('fin-kpi-margem-liq'); mlEl.textContent = fmtN(margemLiq,1) + '%'; mlEl.className = 'fin-kpi-value ' + (margemLiq >= 20 ? 'fin-delta-pos' : margemLiq >= 5 ? 'fin-delta-warn' : 'fin-delta-neg');
   document.getElementById('fin-kpi-margem-liq-sub').textContent = `CMV: ${fmtBRL(totCMV)} · OPEX: ${fmtBRL(totOPEX)} · Período: ${diasPeriodo} dias`;
 
@@ -4928,7 +4928,7 @@ function renderFinanceiro() {
   document.getElementById('fin-pdv-grid').innerHTML = result.map(({custo, calc}) => {
     const mediaCiclos = custo.stack * 2 > 0 ? ((calc.washCycles + calc.dryCycles) / (custo.stack * 2)) / (diasPeriodo || 1) : 0, alerta = gerarAlerta(calc, custo);
     const barClass = calc.margemLiq >= 20 ? 'good' : calc.margemLiq >= 5 ? 'warn' : 'bad', resClass = calc.resultado >= 0 ? 'lucro' : 'prejuizo';
-    return `<div class="fin-pdv-card"><div class="fin-pdv-header"><div class="fin-pdv-header-left"><div class="fin-pdv-name">${custo.pdv}</div><div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap"><span class="fin-pdv-type-badge ${custo.tipo.toLowerCase()}">${custo.tipo === 'RUA' ? '🏪 Rua' : '🏢 Condomínio'}</span><span class="fin-pdv-type-badge cycles" style="background:rgba(139,92,246,.08);color:#8b5cf6;border:1px solid rgba(139,92,246,.25)">🔄 Média: ${fmtN(mediaCiclos, 1)}/maq/dia</span><span style="font-size:10px;color:var(--slate);padding:2px 0">${custo.stack} stack · ${calc.washCycles} lav · ${calc.dryCycles} sec</span></div></div><span class="fin-result-badge ${resClass}">${calc.resultado >= 0 ? `Lucro ${fmtBRL(calc.resultado)}` : `Prejuízo ${fmtBRL(Math.abs(calc.resultado))}`}</span></div><div class="fin-pdv-body"><div class="fin-cost-row" style="background:rgba(16,185,129,.04);border-radius:6px;padding:6px 8px;margin-bottom:6px"><span class="fin-cost-label"><i class="fas fa-wallet" style="color:#10b981"></i> <strong>Receita</strong></span><span class="fin-cost-value" style="color:#059669;font-size:13px">${fmtBRL(calc.receita)}</span></div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--slate);margin:8px 0 4px">CMV — Custo Direto</div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-box" style="color:#f97316"></i> Produto</span><span class="fin-cost-value cmv">${fmtBRL(calc.cmvProduto)}</span></div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-droplet" style="color:#0ea5e9"></i> Água</span><span class="fin-cost-value water">${fmtBRL(calc.cmvAgua)}</span></div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-bolt" style="color:#f59e0b"></i> Energia</span><span class="fin-cost-value energy">${fmtBRL(calc.cmvEnergia)}</span></div><div class="fin-cost-subtotal"><span class="lbl">Total CMV</span><span style="color:#f97316;font-family:var(--font-heading)">${fmtBRL(calc.totalCMV)}</span></div><div class="fin-margin-bar"><div class="fin-margin-bar-fill ${barClass}" style="width:${Math.max(0, Math.min(100, calc.margemBruta))}%"></div></div><div class="fin-margin-labels"><span>Margem Bruta</span><span>${fmtN(calc.margemBruta,1)}%</span></div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--slate);margin:10px 0 4px">OPEX — Custo Fixo / Proporcional</div>${custo.aluguel > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-building" style="color:#8b5cf6"></i> Aluguel</span><span class="fin-cost-value opex">${fmtBRL(calc.opexAluguel)}</span></div>` : ''}${custo.internet > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-wifi" style="color:#8b5cf6"></i> Internet</span><span class="fin-cost-value opex">${fmtBRL(calc.opexInternet)}</span></div>` : ''}<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-wrench" style="color:#8b5cf6"></i> Custo Técnico</span><span class="fin-cost-value opex">${fmtBRL(calc.opexTecnico)}</span></div>${calc.opexMP > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-credit-card" style="color:#8b5cf6"></i> MP</span><span class="fin-cost-value opex">${fmtBRL(calc.opexMP)}</span></div>` : ''}${calc.opexComissao > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-percent" style="color:#8b5cf6"></i> Comissão</span><span class="fin-cost-value opex">${fmtBRL(calc.opexComissao)}</span></div>` : ''}<div class="fin-cost-subtotal"><span class="lbl">Total OPEX</span><span style="color:#8b5cf6;font-family:var(--font-heading)">${fmtBRL(calc.totalOPEX)}</span></div><div class="fin-margin-bar" style="margin-top:10px"><div class="fin-margin-bar-fill ${barClass}" style="width:${Math.max(0, Math.min(100, calc.margemLiq))}%"></div></div><div class="fin-margin-labels"><span>EBITDA</span><span>${fmtN(calc.margemLiq,1)}%</span></div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--slate);margin:12px 0 4px">Break-Even Operacional</div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-bullseye" style="color:var(--aqua-d)"></i> Ciclos (BE)</span><span class="fin-cost-value">${calc.ciclosBE === Infinity ? 'Impossível' : Math.ceil(calc.ciclosBE).toLocaleString('pt-BR')}</span></div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-scale-balanced" style="color:#64748b"></i> vs BE</span><span class="fin-cost-value ${calc.varCiclosBE >= 0 ? 'pos' : 'neg'}" style="font-weight:700">${calc.ciclosBE === Infinity ? '🔴 Abaixo' : calc.varCiclosBE >= 0 ? `+${Math.floor(calc.varCiclosBE)} (Acima)` : `${Math.ceil(calc.varCiclosBE)} (Abaixo)`}</span></div><div class="fin-alert ${alerta.cls}"><i class="fas ${alerta.icon}"></i><span>${alerta.msg}</span></div></div></div>`;
+    return `<div class="fin-pdv-card"><div class="fin-pdv-header"><div class="fin-pdv-header-left"><div class="fin-pdv-name">${custo.pdv}</div><div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap"><span class="fin-pdv-type-badge ${custo.tipo.toLowerCase()}">${custo.tipo === 'RUA' ? '🏪 Rua' : '🏢 Condomínio'}</span><span class="fin-pdv-type-badge cycles" style="background:rgba(139,92,246,.08);color:#8b5cf6;border:1px solid rgba(139,92,246,.25)">🔄 Média: ${fmtN(mediaCiclos, 1)}/maq/dia</span><span style="font-size:10px;color:var(--slate);padding:2px 0">${custo.stack} stack · ${calc.washCycles} lav · ${calc.dryCycles} sec</span></div></div><span class="fin-result-badge ${resClass}">${calc.resultado >= 0 ? `Lucro ${fmtBRL(calc.resultado)}` : `Prejuízo ${fmtBRL(Math.abs(calc.resultado))}`}</span></div><div class="fin-pdv-body"><div class="fin-cost-row" style="background:rgba(16,185,129,.04);border-radius:6px;padding:6px 8px;margin-bottom:6px"><span class="fin-cost-label"><i class="fas fa-wallet" style="color:#10b981"></i> <strong>Receita</strong></span><span class="fin-cost-value" style="color:#059669;font-size:13px">${fmtBRL(calc.receita)}</span></div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--slate);margin:8px 0 4px">CMV — Custo Direto</div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-box" style="color:#f97316"></i> Produto</span><span class="fin-cost-value cmv">${fmtBRL(calc.cmvProduto)}</span></div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-droplet" style="color:#0ea5e9"></i> Água</span><span class="fin-cost-value water">${fmtBRL(calc.cmvAgua)}</span></div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-bolt" style="color:#f59e0b"></i> Energia</span><span class="fin-cost-value energy">${fmtBRL(calc.cmvEnergia)}</span></div><div class="fin-cost-subtotal"><span class="lbl">Total CMV</span><span style="color:#f97316;font-family:var(--font-heading)">${fmtBRL(calc.totalCMV)}</span></div><div class="fin-margin-bar"><div class="fin-margin-bar-fill ${barClass}" style="width:${Math.max(0, Math.min(100, calc.margemBruta))}%"></div></div><div class="fin-margin-labels"><span>Margem Bruta</span><span>${fmtN(calc.margemBruta,1)}%</span></div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--slate);margin:10px 0 4px">OPEX — Custo Fixo / Proporcional</div>${custo.aluguel > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-building" style="color:#8b5cf6"></i> Aluguel</span><span class="fin-cost-value opex">${fmtBRL(calc.opexAluguel)}</span></div>` : ''}${custo.internet > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-wifi" style="color:#8b5cf6"></i> Internet</span><span class="fin-cost-value opex">${fmtBRL(calc.opexInternet)}</span></div>` : ''}<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-wrench" style="color:#8b5cf6"></i> Custo Técnico</span><span class="fin-cost-value opex">${fmtBRL(calc.opexTecnico)}</span></div>${calc.opexMP > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-credit-card" style="color:#8b5cf6"></i> MP</span><span class="fin-cost-value opex">${fmtBRL(calc.opexMP)}</span></div>` : ''}${calc.opexComissao > 0 ? `<div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-percent" style="color:#8b5cf6"></i> Comissão</span><span class="fin-cost-value opex">${fmtBRL(calc.opexComissao)}</span></div>` : ''}<div class="fin-cost-subtotal"><span class="lbl">Total OPEX</span><span style="color:#8b5cf6;font-family:var(--font-heading)">${fmtBRL(calc.totalOPEX)}</span></div><div class="fin-margin-bar" style="margin-top:10px"><div class="fin-margin-bar-fill ${barClass}" style="width:${Math.max(0, Math.min(100, calc.margemLiq))}%"></div></div><div class="fin-margin-labels"><span>EBITDA</span><span>${fmtN(calc.margemLiq,1)}%</span></div><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--slate);margin:12px 0 4px">Break-Even Operacional</div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-bullseye" style="color:var(--aqua-d)"></i> Utilizações (BE)</span><span class="fin-cost-value">${calc.ciclosBE === Infinity ? 'Impossível' : Math.ceil(calc.ciclosBE).toLocaleString('pt-BR')}</span></div><div class="fin-cost-row"><span class="fin-cost-label"><i class="fas fa-scale-balanced" style="color:#64748b"></i> vs BE</span><span class="fin-cost-value ${calc.varCiclosBE >= 0 ? 'pos' : 'neg'}" style="font-weight:700">${calc.ciclosBE === Infinity ? '🔴 Abaixo' : calc.varCiclosBE >= 0 ? `+${Math.floor(calc.varCiclosBE)} (Acima)` : `${Math.ceil(calc.varCiclosBE)} (Abaixo)`}</span></div><div class="fin-alert ${alerta.cls}"><i class="fas ${alerta.icon}"></i><span>${alerta.msg}</span></div></div></div>`;
   }).join('');
 
   const tbody = document.getElementById('fin-table-body');
@@ -4955,7 +4955,7 @@ function openReportModal() {
     {r:'Margem bruta', v: fmtN(mBruta,1)+'%', c: cls(mBruta, 40, 20), i:'fa-percent'},
     {r:'Resultado líquido', v: fmtBRL(totRes), c: totRes >= 0 ? 'pos' : 'neg', i: totRes >= 0 ? 'fa-arrow-trend-up' : 'fa-arrow-trend-down'},
     {r:'Margem líquida', v: fmtN(mLiq,1)+'%', c: cls(mLiq, 20, 5), i:'fa-chart-pie'},
-    {r:'Ciclos', v: totCic.toLocaleString('pt-BR'), i:'fa-rotate'},
+    {r:'Utilizações', v: totCic.toLocaleString('pt-BR'), i:'fa-rotate'},
     {r:'PDVs no prejuízo', v: `${neg} de ${result.length}`, c: neg ? 'neg' : 'pos', i:'fa-store'}
   ].map(k => `<div class="rel-kpi"><div class="r"><i class="fas ${k.i}"></i> ${k.r}</div><div class="v ${k.c || ''}">${k.v}</div></div>`).join('');
   document.getElementById('report-search').value = ''; document.getElementById('report-filter-tipo').value = 'all'; document.getElementById('report-sort').value = 'receita';
@@ -4999,14 +4999,14 @@ function exportRelatorioExcel() {
   const result = _reportData ? _reportData.result : getFilteredPdvData().result;
   const wb = XLSX.utils.book_new();
   const rowsPdv = result.map(({custo, calc}) => [custo.pdv, ({RUA:'Rua / Varejo',GPA:'GPA (Extra)',CONDO:'Condomínio'})[_tipoNegocio(custo)], custo.stack, calc.washCycles, calc.dryCycles, calc.washCycles + calc.dryCycles, calc.receita, calc.cmvProduto, calc.cmvAgua, calc.cmvEnergia, calc.totalCMV, calc.opexAluguel, calc.opexInternet, calc.opexTecnico, calc.opexMP, calc.opexComissao, calc.totalOPEX, calc.receita - calc.totalCMV, calc.margemBruta / 100, calc.resultado, calc.margemLiq / 100, calc.ciclosBE === Infinity ? 'Impossível' : Math.ceil(calc.ciclosBE), calc.ciclosBE === Infinity ? 'N/A' : Math.round(calc.varCiclosBE), calc.resultado >= 0 ? 'LUCRO' : 'PREJUÍZO']);
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['PDV', 'Tipo', 'Stacks', 'Ciclos Lav.', 'Ciclos Sec.', 'Total Ciclos', 'Receita (R$)', 'CMV Produto (R$)', 'CMV Água (R$)', 'CMV Energia (R$)', 'Total CMV (R$)', 'Aluguel (R$)', 'Internet (R$)', 'Técnico (R$)', 'MP (R$)', 'Comissão (R$)', 'Total OPEX (R$)', 'Margem Bruta (R$)', 'Margem Bruta (%)', 'Resultado Líq. (R$)', 'EBITDA (%)', 'BE - Ciclos Necessários', 'Diferença vs BE', 'Status'], ...rowsPdv]), '📋 Resultado por PDV');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['PDV', 'Tipo', 'Stacks', 'Utilizações Lav.', 'Utilizações Sec.', 'Total Utilizações', 'Receita (R$)', 'CMV Produto (R$)', 'CMV Água (R$)', 'CMV Energia (R$)', 'Total CMV (R$)', 'Aluguel (R$)', 'Internet (R$)', 'Técnico (R$)', 'MP (R$)', 'Comissão (R$)', 'Total OPEX (R$)', 'Margem Bruta (R$)', 'Margem Bruta (%)', 'Resultado Líq. (R$)', 'EBITDA (%)', 'BE - Utilizações Necessários', 'Diferença vs BE', 'Status'], ...rowsPdv]), '📋 Resultado por PDV');
   XLSX.writeFile(wb, `LAVAI_Relatorio_Financeiro_${Date.now()}.xlsx`);
 }
 
 function exportFinTableExcel() { exportRelatorioExcel(); }
 
 
-// Clima São Paulo (atualiza também ícones de chuva no gráfico Ciclos por Dia)
+// Clima São Paulo (atualiza também ícones de chuva no gráfico Utilizações por Dia)
 let weatherData = null, weatherChart = null, lastWeatherStart = "", lastWeatherEnd = "";
 async function fetchWeatherData() {
   try {
@@ -5024,7 +5024,7 @@ async function fetchWeatherData() {
 }
 function closeWeatherModal(e) { if (!e || e.target === document.getElementById('weather-modal-overlay')) document.getElementById('weather-modal-overlay').classList.remove('open'); }
 // ══════════════════════════════════════════════════════
-// CLIMA × giro — segue o filtro de datas do painel (De/Até, Ano/Mês, 7d/15d, Este mês, Mês anterior, Ver Tudo)
+// CLIMA × ciclos médios — segue o filtro de datas do painel (De/Até, Ano/Mês, 7d/15d, Este mês, Mês anterior, Ver Tudo)
 // histórico em archive-api.open-meteo.com (até ~6 dias atrás) + previsão/recente em api.open-meteo.com
 // ══════════════════════════════════════════════════════
 let _primeiraDataDados = null;
@@ -5098,21 +5098,21 @@ function renderWeatherChart() {
   const ch = (v, l) => `<div class="drill-chip"><strong>${v}</strong>${l}</div>`;
   // diagnóstico automático
   const frase = [];
-  if (gTot != null) frase.push(`giro médio de <b>${fmtN(gTot, 2)}</b> ciclos por máquina por dia (meta 2,5).`);
-  if (dFrio != null && frios.length) frase.push(`Nos ${nd(frios.length)} frios (mín. abaixo de ${FRIO}°C) o giro foi <b style="color:${cor(dFrio)}">${pct(dFrio)}</b> em relação aos ${refRot}.`);
+  if (gTot != null) frase.push(`Ciclos médios de <b>${fmtN(gTot, 2)}</b> utilizações por máquina por dia (meta 2,5).`);
+  if (dFrio != null && frios.length) frase.push(`Nos ${nd(frios.length)} frios (mín. abaixo de ${FRIO}°C) os ciclos médios foram <b style="color:${cor(dFrio)}">${pct(dFrio)}</b> em relação aos ${refRot}.`);
   else frase.push(`Nenhum dia frio (mín. abaixo de ${FRIO}°C) no período.`);
-  if (dChuva != null && chuvosos.length) frase.push(`Com chuva (${nd(chuvosos.length)}), o giro ficou <b style="color:${cor(dChuva)}">${pct(dChuva)}</b>.`);
+  if (dChuva != null && chuvosos.length) frase.push(`Com chuva (${nd(chuvosos.length)}), os ciclos médios ficaram <b style="color:${cor(dChuva)}">${pct(dChuva)}</b>.`);
   else frase.push('Nenhum dia com chuva no período.');
   if (!base.length) frase.splice(0, frase.length, 'Sem movimento registrado no período para comparar com o clima.');
   diag.innerHTML = frase.join(' ');
   resumo.innerHTML =
-    ch(gTot == null ? '—' : fmtN(gTot, 2), `giro médio por dia (${maqRede} máquinas)`) +
-    ch(gFrio == null ? '—' : `${fmtN(gFrio, 2)} <span style="font-size:12px;color:${cor(dFrio)}">${pct(dFrio)}</span>`, `giro em dias frios (${nd(frios.length)})`) +
-    ch(gChuva == null ? '—' : `${fmtN(gChuva, 2)} <span style="font-size:12px;color:${cor(dChuva)}">${pct(dChuva)}</span>`, `giro em dias com chuva (${nd(chuvosos.length)})`) +
-    ch(gRef == null ? '—' : fmtN(gRef, 2), `giro em ${refRot} (${nd(ref.length)})`) +
-    (maisFrio ? ch(`${fmtN(maisFrio.tmin, 1)}°C`, `dia mais frio: ${fmtD(maisFrio.t)} (giro ${fmtN(maisFrio.g, 2)})`) : '') +
-    (maisChuva && maisChuva.r > 0 ? ch(`${fmtN(maisChuva.r, 0)} mm`, `dia mais chuvoso: ${fmtD(maisChuva.t)} (giro ${fmtN(maisChuva.g, 2)})`) : '');
-  document.getElementById('weather-modal-title').innerHTML = `<i class="fas fa-cloud-sun-rain" style="color:var(--aqua)"></i> Frio e chuva × giro — ${fmtDA(D.time[0])} a ${fmtDA(D.time[D.time.length - 1])}`;
+    ch(gTot == null ? '—' : fmtN(gTot, 2), `Ciclos médios por dia (${maqRede} máquinas)`) +
+    ch(gFrio == null ? '—' : `${fmtN(gFrio, 2)} <span style="font-size:12px;color:${cor(dFrio)}">${pct(dFrio)}</span>`, `Ciclos médios em dias frios (${nd(frios.length)})`) +
+    ch(gChuva == null ? '—' : `${fmtN(gChuva, 2)} <span style="font-size:12px;color:${cor(dChuva)}">${pct(dChuva)}</span>`, `Ciclos médios em dias com chuva (${nd(chuvosos.length)})`) +
+    ch(gRef == null ? '—' : fmtN(gRef, 2), `Ciclos médios em ${refRot} (${nd(ref.length)})`) +
+    (maisFrio ? ch(`${fmtN(maisFrio.tmin, 1)}°C`, `dia mais frio: ${fmtD(maisFrio.t)} (ciclos médios ${fmtN(maisFrio.g, 2)})`) : '') +
+    (maisChuva && maisChuva.r > 0 ? ch(`${fmtN(maisChuva.r, 0)} mm`, `dia mais chuvoso: ${fmtD(maisChuva.t)} (ciclos médios ${fmtN(maisChuva.g, 2)})`) : '');
+  document.getElementById('weather-modal-title').innerHTML = `<i class="fas fa-cloud-sun-rain" style="color:var(--aqua)"></i> Frio e chuva × ciclos médios — ${fmtDA(D.time[0])} a ${fmtDA(D.time[D.time.length - 1])}`;
   // períodos longos: agrupa por semana para o gráfico ficar legível
   let serie = dias, rotX = dias.map(x => fmtD(x.t)), agrupado = '';
   if (dias.length > 120) {
@@ -5121,13 +5121,13 @@ function renderWeatherChart() {
     serie = Object.values(sem).sort((a, b) => a.t < b.t ? -1 : 1).map(o => ({ t: o.t, g: Math.round(o.g / o.n * 100) / 100, r: Math.round(o.r * 10) / 10, tmin: o.nt ? Math.round(o.tmin / o.nt * 10) / 10 : null, tmax: o.nt ? Math.round(o.tmax / o.nt * 10) / 10 : null }));
     rotX = serie.map(x => fmtDA(x.t)); agrupado = 'Período longo: cada ponto é a média de uma semana (chuva somada na semana). ';
   }
-  document.getElementById('weather-nota').textContent = `${agrupado}giro = ciclos do dia ÷ máquinas dos PDVs com movimento no período. Dia frio = mínima abaixo de ${FRIO}°C; com chuva = 1 mm ou mais. Hoje fica fora das médias por estar incompleto.`;
+  document.getElementById('weather-nota').textContent = `${agrupado}Ciclos médios = utilizações do dia ÷ máquinas dos PDVs com movimento no período. Dia frio = mínima abaixo de ${FRIO}°C; com chuva = 1 mm ou mais. Hoje fica fora das médias por estar incompleto.`;
   const temps = serie.flatMap(x => [x.tmin, x.tmax]).filter(v => v != null), tMin = Math.floor(Math.min(...temps, 30) - 2), tMax = Math.ceil(Math.max(...temps, 0) + 2);
   const cel = window.innerWidth < 640;
   if (typeof ApexCharts !== 'function') return;
   if (weatherChart) weatherChart.destroy();
   weatherChart = new ApexCharts(document.querySelector('#weather-monthly-chart'), {
-    series: [{ name: 'giro (ciclos/máq/dia)', type: 'column', data: serie.map(x => x.g) }, { name: 'Chuva (mm)', type: 'area', data: serie.map(x => x.r) },
+    series: [{ name: 'Ciclos médios (utilizações/máq/dia)', type: 'column', data: serie.map(x => x.g) }, { name: 'Chuva (mm)', type: 'area', data: serie.map(x => x.r) },
              { name: 'Frio · mín. (°C)', type: 'line', data: serie.map(x => x.tmin) }, { name: 'Máx. (°C)', type: 'line', data: serie.map(x => x.tmax) }],
     chart: { height: cel ? 300 : 350, type: 'line', toolbar: { show: false }, fontFamily: 'Figtree, sans-serif', background: 'transparent', parentHeightOffset: 0, animations: { enabled: serie.length < 200 } },
     colors: ['#0E2A47', '#1AAFD0', '#4F46E5', '#E9A23B'], stroke: { width: [0, 2, 2.5, 2], curve: 'straight', dashArray: [0, 0, 0, 4] },
@@ -5135,14 +5135,14 @@ function renderWeatherChart() {
     dataLabels: { enabled: false }, legend: { position: 'top', horizontalAlign: 'left', fontSize: cel ? '11px' : '12px', labels: { colors: '#475569' } },
     xaxis: { categories: rotX, labels: { style: { colors: '#5B6E82', fontSize: '10px' }, rotate: -45, hideOverlappingLabels: true }, tickAmount: Math.min(rotX.length, cel ? 6 : 16) },
     yaxis: [
-      { seriesName: 'giro (ciclos/máq/dia)', min: 0, title: { text: cel ? undefined : 'giro (ciclos/máq/dia)', style: { color: '#0E2A47', fontWeight: 600 } }, labels: { style: { colors: '#5B6E82' }, formatter: v => fmtN(v, 1) } },
+      { seriesName: 'Ciclos médios (utilizações/máq/dia)', min: 0, title: { text: cel ? undefined : 'Ciclos médios (utilizações/máq/dia)', style: { color: '#0E2A47', fontWeight: 600 } }, labels: { style: { colors: '#5B6E82' }, formatter: v => fmtN(v, 1) } },
       { seriesName: 'Chuva (mm)', opposite: true, min: 0, show: !cel, title: { text: 'Chuva (mm)', style: { color: '#0E8FAE', fontWeight: 600 } }, labels: { style: { colors: '#5B6E82' }, formatter: v => Math.round(v) } },
       { seriesName: 'Frio · mín. (°C)', opposite: true, show: false, min: tMin, max: tMax },
       { seriesName: 'Máx. (°C)', opposite: true, show: false, min: tMin, max: tMax }
     ],
-    annotations: { yaxis: [{ y: 2.5, yAxisIndex: 0, borderColor: '#14A67E', strokeDashArray: 4, label: { text: 'meta de giro 2,5', borderColor: 'transparent', style: { background: 'transparent', color: '#0B8A66', fontSize: '10px' } } }] },
+    annotations: { yaxis: [{ y: 2.5, yAxisIndex: 0, borderColor: '#14A67E', strokeDashArray: 4, label: { text: 'meta de ciclos médios 2,5', borderColor: 'transparent', style: { background: 'transparent', color: '#0B8A66', fontSize: '10px' } } }] },
     grid: { borderColor: '#E8EDF5', strokeDashArray: 4 },
-    tooltip: { shared: true, intersect: false, y: { formatter: (v, o) => v == null ? '—' : o.seriesIndex === 0 ? `${fmtN(v, 2)} ciclos por máquina` : o.seriesIndex === 1 ? `${fmtN(v, 1)} mm` : `${fmtN(v, 1)} °C` } }
+    tooltip: { shared: true, intersect: false, y: { formatter: (v, o) => v == null ? '—' : o.seriesIndex === 0 ? `${fmtN(v, 2)} utilizações por máquina` : o.seriesIndex === 1 ? `${fmtN(v, 1)} mm` : `${fmtN(v, 1)} °C` } }
   });
   weatherChart.render();
 }
