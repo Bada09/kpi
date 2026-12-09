@@ -313,6 +313,9 @@ Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25344 - SECA - 1;7;N
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;PIX;Indefinido;25005 - LAVA - 01;7;Aguardando;7;Não utilizado;09/12/2026;16:08:12;0325EEE0CAA959F48CC09E242E11F928;44903;0325EEE0CA;Pix;PagBank;Pix;Gustavo Arteiro;09510110493;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;PIX;Indefinido;25007 - LAVA - 02;6,99;Aguardando;6,99;Não utilizado;09/12/2026;16:09:47;25D2C8F2D51C5F439591F5CCC48C330D;44904;25D2C8F2D5;Pix;PagBank;Pix;Gustavo Arteiro;09510110493;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;PIX;Indefinido;25006 - SECA - 02;7;Aguardando;7;Não utilizado;09/12/2026;16:48:47;3F0CE81EA2555DCAA92BBCA2CB550035;44905;3F0CE81EA2;Pix;PagBank;Pix;Gustavo Arteiro;09510110493;040920241459
+Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;PIX;Indefinido;19973 - SECA - 03;6,99;Aguardando;6,99;Não utilizado;09/12/2026;16:50:18;69FF10E6CA2D5C4DAC37B62AC5F01823;44906;69FF10E6CA;Pix;PagBank;Pix;Gustavo Arteiro;09510110493;040920241459
+Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25474 - LAVA - 1;7;Aguardando;7;Não utilizado;09/12/2026;17:35:56;A002FB4AB84B4D9DA3050DED41CD2FBF;120959710425;1332FEE790;Débito;PagBank;MAESTRO;Laura;50411151843;020924
+Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25344 - SECA - 1;6,99;Aguardando;6,99;Não utilizado;09/12/2026;18:09:47;F3D4EE3F470A45D9B16D0B02CEBA0899;120969110426;ECDE72EF9E;Débito;PagBank;MAESTRO;Laura;50411151843;020924
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;26490;6,99;Não Informado;6,99;Não utilizado;01/11/2026;01:32:45;FC9DB520E5974C57B6EE11FA274932F8;110134543295;D08C8C8F23;Débito;PagSeguro;MASTER;Clayton Takemoto;30741749866;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25006;7;Não Informado;7;Não utilizado;01/11/2026;02:14:38;DB423C27FEF44315975A014792D797AF;110187843296;1E5883FA82;Débito;PagSeguro;MASTER;Clayton Takemoto;30741749866;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25005;6,99;Não Informado;6,99;Não utilizado;01/11/2026;06:51:34;F146E05375B94E27B91BA88C23D6FFD0;110146043297;4EE79D0C80;Crédito;PagSeguro;MASTER;Eleonora;03324384575;040920241459
@@ -20892,4 +20895,4 @@ Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$
   "SQInsights": `
 Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$);Total;Código Promocional;Data;Hora;Nº Logico;NSU;Autorização;Tipo Cartão;Rede;Bandeira;Usuário;Nº Cartão;Matricula`
 };
-window.LAVAI_REPASSE_ATUALIZADO = "09/12/2026 às 16:51";
+window.LAVAI_REPASSE_ATUALIZADO = "09/12/2026 às 18:50";

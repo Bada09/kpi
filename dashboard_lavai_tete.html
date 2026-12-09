@@ -480,6 +480,18 @@ header > *{position:relative;z-index:1}
 .hm-periodos td.hm-tot span{font-size:11px;color:var(--slate)}
 .hm-periodos tfoot th,.hm-periodos tfoot td{padding-top:6px}
 .hm-nota{font-size:11.5px;color:var(--slate);margin-top:8px}
+.hm-resumo-card .card-header{margin-bottom:10px}
+.hm-ver{border:1px solid var(--mist);background:#fff;color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;border-radius:10px;padding:7px 12px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.hm-ver:hover{border-color:var(--aqua-d);color:var(--aqua-d)}
+.hm-fatos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px}
+.hm-fato{background:var(--foam);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--slate);line-height:1.35}
+.hm-fato b{display:block;font-family:var(--font-heading);font-size:15px;color:var(--ink)}
+.hm-barra{display:flex;height:30px;border-radius:9px;overflow:hidden;gap:2px}
+.hm-barra div{display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;min-width:0}
+.hm-perg{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.hm-perg button{border:1px solid var(--mist);background:#fff;border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.hm-perg button i{color:var(--aqua-d)}
+.hm-perg button:hover{border-color:var(--aqua-d)}
 .hm-legend-swatch{width:14px;height:14px;border-radius:4px;display:inline-block}
 
 /* ── Ranking Turbinado de PDVs ──────────────────── */
@@ -1634,25 +1646,14 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
       </div>
     </div>
 
-    <!-- MAPA DE CALOR (HEATMAP): DIA DA SEMANA × HORA -->
+    <!-- MAPA DE CALOR — RESUMO COMPACTO (o mapa completo abre pelo Perguntar) -->
     <div style="margin-bottom:16px">
-      <div class="card-panel">
+      <div class="card-panel hm-resumo-card">
         <div class="card-header">
-          <h2><i class="fas fa-fire"></i> Mapa de Calor de Ocupação (Dia da Semana × Período)</h2>
-          <div class="hm-ctrl">
-          <label class="hm-pdv"><i class="fas fa-store"></i><select id="heatmap-pdv-select" onchange="hmTrocarPdv(this.value)" aria-label="Filtrar mapa por PDV"><option value="all">Todos os PDVs</option></select></label>
-          <div class="hm-legend">
-            <span>Menos uso</span>
-            <span class="hm-legend-swatch" style="background:#F2F7FA;border:1px solid #DCE6EE"></span>
-            <span class="hm-legend-swatch" style="background:#CBEBF3"></span>
-            <span class="hm-legend-swatch" style="background:#63CCE3"></span>
-            <span class="hm-legend-swatch" style="background:#1AAFD0"></span>
-            <span class="hm-legend-swatch" style="background:#0E2A47"></span>
-            <span>Pico</span>
-          </div>
-          </div>
+          <h2><i class="fas fa-fire"></i> Mapa de Calor — resumo</h2>
+          <button type="button" class="hm-ver" onclick="perguntarDoTopo('Mostre o mapa de calor por período do dia')"><i class="fas fa-table-cells"></i> Ver mapa completo</button>
         </div>
-        <div class="heatmap-wrapper" id="heatmap-container"></div>
+        <div id="heatmap-container"></div>
       </div>
     </div>
 
@@ -3159,26 +3160,16 @@ const HM_PERIODOS = [
   { rot: 'Tarde', faixa: '12h–17h', de: 12, ate: 17, ic: 'fa-cloud-sun' },
   { rot: 'Noite', faixa: '18h–23h', de: 18, ate: 23, ic: 'fa-star-and-crescent' }
 ];
-function _hmSincronizarSeletor() {
-  const sel = document.getElementById('heatmap-pdv-select'), top = document.getElementById('filter-pdv');
-  if (!sel || !top) return;
-  const opts = [...top.options].map(o => `<option value="${o.value.replace(/"/g, '&quot;')}">${o.value === 'all' ? 'Todos os PDVs' : o.textContent}</option>`).join('');
-  if (sel.dataset.assinatura !== opts) { sel.innerHTML = opts; sel.dataset.assinatura = opts; }
-  sel.value = top.value;
-}
 function hmTrocarPdv(v) {
   const top = document.getElementById('filter-pdv'); if (!top) return;
   if (![...top.options].some(o => o.value === v)) { const o = document.createElement('option'); o.value = o.textContent = v; top.appendChild(o); }
   top.value = v; applyFilter();
 }
-function renderHeatmap() {
-  const container = document.getElementById('heatmap-container');
-  if (!container) return;
-  _hmSincronizarSeletor();
-  const dowOrder = [1, 2, 3, 4, 5, 6, 0];
-  const dowNames = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const HM_DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+// Matriz dia da semana × período do dia
+function _hmMatriz(rows) {
   const m = Array.from({ length: 7 }, () => Array(4).fill(0)), datas = Array.from({ length: 7 }, () => new Set());
-  filtered.forEach(r => {
+  rows.forEach(r => {
     const dt = parseDate(r[C.data]); if (!dt) return;
     const hr = parseInt((r[C.hora] || '').split(':')[0], 10); if (isNaN(hr) || hr < 0 || hr > 23) return;
     const p = HM_PERIODOS.findIndex(x => hr >= x.de && hr <= x.ate);
@@ -3186,29 +3177,61 @@ function renderHeatmap() {
   });
   let maxVal = 0; m.forEach(l => l.forEach(v => { if (v > maxVal) maxVal = v; }));
   const totCol = HM_PERIODOS.map((_, p) => m.reduce((s, l) => s + l[p], 0)), totGeral = totCol.reduce((a, b) => a + b, 0);
-  const estilo = v => {
-    if (!v || !maxVal) return 'background:#F2F7FA;color:#94A3B8;';
-    const r = v / maxVal;
-    if (r < 0.25) return 'background:#CBEBF3;color:#0E2A47;';
-    if (r < 0.50) return 'background:#63CCE3;color:#0E2A47;';
-    if (r < 0.78) return 'background:#1AAFD0;color:#fff;';
-    return 'background:#0E2A47;color:#fff;';
-  };
-  const pdvSel = document.getElementById('filter-pdv').value;
-  let html = `<table class="heatmap-table hm-periodos"><colgroup><col class="c-dia"><col><col><col><col><col class="c-tot"></colgroup><thead><tr><th class="hm-dow-col">Dia</th>` +
+  return { m, datas, maxVal, totCol, totGeral };
+}
+function _hmEstilo(v, maxVal) {
+  if (!v || !maxVal) return 'background:#F2F7FA;color:#94A3B8;';
+  const r = v / maxVal;
+  if (r < 0.25) return 'background:#CBEBF3;color:#0E2A47;';
+  if (r < 0.50) return 'background:#63CCE3;color:#0E2A47;';
+  if (r < 0.78) return 'background:#1AAFD0;color:#fff;';
+  return 'background:#0E2A47;color:#fff;';
+}
+// Tabela completa (usada na resposta do Perguntar)
+function _hmTabelaHtml(rows, rotulo) {
+  const { m, datas, maxVal, totCol, totGeral } = _hmMatriz(rows);
+  let html = `<div class="heatmap-wrapper"><table class="heatmap-table hm-periodos"><colgroup><col class="c-dia"><col><col><col><col><col class="c-tot"></colgroup><thead><tr><th class="hm-dow-col">Dia</th>` +
     HM_PERIODOS.map(p => `<th><i class="fas ${p.ic}"></i> ${p.rot}<small>${p.faixa}</small></th>`).join('') +
     `<th class="hm-tot">Total<small>média/dia</small></th></tr></thead><tbody>`;
-  dowOrder.forEach(d => {
+  [1, 2, 3, 4, 5, 6, 0].forEach(d => {
     const tot = m[d].reduce((a, b) => a + b, 0), nDias = datas[d].size, media = nDias ? tot / nDias : 0;
-    html += `<tr><th class="hm-dow-col">${dowNames[d]}</th>` + m[d].map((v, p) => {
+    html += `<tr><th class="hm-dow-col">${HM_DIAS[d]}</th>` + m[d].map((v, p) => {
       const pc = tot ? v / tot * 100 : 0;
-      return `<td><div class="hm-cell hm-cel-p" style="${estilo(v)}" title="${dowNames[d]} · ${HM_PERIODOS[p].rot} (${HM_PERIODOS[p].faixa}): ${v} ciclos, ${fmtN(pc, 1)}% do dia"><b>${v ? v.toLocaleString('pt-BR') : '—'}</b>${v ? `<span>${fmtN(pc, 0)}%</span>` : ''}</div></td>`;
+      return `<td><div class="hm-cell hm-cel-p" style="${_hmEstilo(v, maxVal)}" title="${HM_DIAS[d]} · ${HM_PERIODOS[p].rot} (${HM_PERIODOS[p].faixa}): ${v} ciclos, ${fmtN(pc, 1)}% do dia"><b>${v ? v.toLocaleString('pt-BR') : '—'}</b>${v ? `<span>${fmtN(pc, 0)}%</span>` : ''}</div></td>`;
     }).join('') + `<td class="hm-tot"><b>${tot.toLocaleString('pt-BR')}</b><span>${nDias ? fmtN(media, 1) + ' por dia' : '—'}</span></td></tr>`;
   });
   html += `</tbody><tfoot><tr><th class="hm-dow-col">Total</th>` + totCol.map(v => `<td class="hm-tot"><b>${v.toLocaleString('pt-BR')}</b><span>${totGeral ? fmtN(v / totGeral * 100, 0) + '%' : '—'}</span></td>`).join('') +
-    `<td class="hm-tot"><b>${totGeral.toLocaleString('pt-BR')}</b><span>ciclos</span></td></tr></tfoot></table>` +
-    `<div class="hm-nota">${pdvSel === 'all' ? 'Todos os PDVs' : pdvSel} · cada célula mostra os ciclos do período do dia e quanto ele representa daquele dia da semana. "Média/dia" divide o total pelos dias com movimento.</div>`;
-  container.innerHTML = html;
+    `<td class="hm-tot"><b>${totGeral.toLocaleString('pt-BR')}</b><span>ciclos</span></td></tr></tfoot></table></div>` +
+    `<div class="hm-nota">${rotulo} · cada célula mostra os ciclos do período e quanto ele representa daquele dia da semana. Quanto mais escuro, mais uso.</div>`;
+  return { html, totGeral };
+}
+// Resumo compacto na página
+function renderHeatmap() {
+  const container = document.getElementById('heatmap-container');
+  if (!container) return;
+  const { m, totCol, totGeral } = _hmMatriz(filtered);
+  if (!totGeral) { container.innerHTML = '<div class="hm-nota">Sem uso registrado no período filtrado.</div>'; return; }
+  let mx = { v: -1 }, mn = { v: Infinity };
+  m.forEach((l, d) => l.forEach((v, p) => { if (v > mx.v) mx = { v, d, p }; if (v < mn.v) mn = { v, d, p }; }));
+  const desc = x => `${HM_DIAS[x.d]} · ${HM_PERIODOS[x.p].rot.toLowerCase()} (${HM_PERIODOS[x.p].faixa})`;
+  const pDom = totCol.indexOf(Math.max(...totCol));
+  const totDia = m.map(l => l.reduce((a, b) => a + b, 0)), dTop = totDia.indexOf(Math.max(...totDia));
+  const cores = ['#CBEBF3', '#63CCE3', '#1AAFD0', '#0E2A47'], txt = ['#0E2A47', '#0E2A47', '#fff', '#fff'];
+  const pdvSel = document.getElementById('filter-pdv').value;
+  container.innerHTML = `<div class="hm-fatos">
+      <div class="hm-fato">Mais movimentado<b>${desc(mx)}</b>${mx.v.toLocaleString('pt-BR')} ciclos</div>
+      <div class="hm-fato">Mais parado<b>${desc(mn)}</b>${mn.v.toLocaleString('pt-BR')} ciclo${mn.v === 1 ? '' : 's'}</div>
+      <div class="hm-fato">Dia mais forte<b>${HM_DIAS[dTop]}</b>${fmtN(totDia[dTop] / totGeral * 100, 0)}% dos ciclos da semana</div>
+    </div>
+    <div class="hm-barra" title="Divisão dos ciclos pelos períodos do dia${pdvSel === 'all' ? '' : ' — ' + pdvSel}">` +
+    totCol.map((v, p) => { const pc = v / totGeral * 100; return pc > 0 ? `<div style="flex:${pc};background:${cores[p]};color:${txt[p]}${p === pDom ? ';box-shadow:inset 0 0 0 2px #E9A23B' : ''}" title="${HM_PERIODOS[p].rot} (${HM_PERIODOS[p].faixa}): ${v.toLocaleString('pt-BR')} ciclos">${pc >= 9 ? `${HM_PERIODOS[p].rot} ${fmtN(pc, 0)}%` : pc >= 4 ? fmtN(pc, 0) + '%' : ''}</div>` : ''; }).join('') +
+    `</div>
+    <div class="hm-perg">
+      <button type="button" onclick="perguntarDoTopo('Qual o horário de pico?')"><i class="fas fa-clock"></i>Horário de pico</button>
+      <button type="button" onclick="perguntarDoTopo('Qual o horário mais fraco?')"><i class="fas fa-moon"></i>Horário mais fraco</button>
+      <button type="button" onclick="perguntarDoTopo('Qual o melhor dia da semana?')"><i class="fas fa-calendar-check"></i>Melhor dia da semana</button>
+      <button type="button" onclick="perguntarDoTopo('Mostre o mapa de calor por período do dia')"><i class="fas fa-table-cells"></i>Mapa completo</button>
+    </div>`;
 }
 
 function renderChartCycles(){
@@ -4285,6 +4308,8 @@ function _qaPdvCitado(q) {
     const nucleo = _qaNorm(n).replace(/^\d+#\s*/, '');
     const variantes = [nucleo, nucleo.replace(/^(mini extra|extra|dia|gestao|merc\.?|mercado|condominio|ahi)\s*-?\s*/, '').replace(/^-\s*/, '')];
     variantes.forEach(v => { v = v.trim(); if (v.length >= 4 && q.includes(v) && v.length > tam) { melhor = n; tam = v.length; } });
+    // partes separadas por " - " (ex.: "PUQ", "Perdizes", "Cunha Gago") valem como palavra inteira
+    variantes[1].split(/\s+-\s+/).forEach(v => { v = v.trim(); if (v.length >= 3 && v.length > tam && new RegExp(`(^|\\s)${v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s|$)`).test(q)) { melhor = n; tam = v.length; } });
     const num = (n.match(/^(\d+)#/) || [])[1]; if (num && new RegExp(`(^|\\s)${num}#`).test(q) && 99 > tam) { melhor = n; tam = 99; }
   });
   return melhor;
@@ -4397,6 +4422,14 @@ function _qaResponder(perguntaOriginal) {
     return resp(ls.length ? `${ls.length} PDV${ls.length > 1 ? 's' : ''} sem venda há mais de ${horas >= 48 ? horas / 24 + ' dias' : horas + 'h'}:` : `Todos os PDVs venderam nas últimas ${horas}h.`,
       ls.length ? _qaTabela(['PDV', 'Última venda', 'Há quanto tempo'], ls.map(x => ({ pdv: x.pdv, cols: [x.pdv, x.d ? x.d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—', { v: _tempoDesde(x.d), cls: 'neg' }] }))) : '',
       `Considera todos os PDVs ativos${rotSeg}, até agora.`);
+  }
+  // 4a) Mapa de calor (dia da semana × período do dia)
+  if (/(mapa de calor|heatmap|periodo do dia|periodos do dia|madrugada|manha|tarde|noite)/.test(q) && !/(fatur|receita|vend)/.test(q)) {
+    const pdvM = _qaPdvCitado(q), rows = pdvM ? D.rows.filter(r => getCanonicalPdvName(r) === pdvM) : D.rows;
+    const T = _hmTabelaHtml(rows, pdvM || 'Todos os PDVs do filtro');
+    if (!T.totGeral) return resp('Sem uso registrado no período.');
+    return resp(`Mapa de calor${pdvM ? ' — ' + pdvM : ''}: ${T.totGeral.toLocaleString('pt-BR')} ciclos por dia da semana e período do dia`, T.html,
+      nota + ' Para um PDV, pergunte por exemplo "mapa de calor do PUQ".');
   }
   // 4) Horários e dias da semana
   if (/(horario|que horas|hora de pico|pico|horas? mais|hora mais|hora menos|horas? de menor)/.test(q)) {
