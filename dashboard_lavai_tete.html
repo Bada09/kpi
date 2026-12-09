@@ -974,6 +974,142 @@ body{padding-bottom:44px}
   .ticker-grupo + .ticker-grupo{display:none}
 }
 @media print{.ticker{display:none}body{padding-bottom:0}}
+
+/* ══ MÓBILE: NAVEGAÇÃO POR PÁGINAS VISUAIS (SCROLL SNAP + MENOS GRÁFICOS) ══ */
+.mob-swipe-hint,.mob-page-nav{display:none}
+@media (max-width:760px){
+  html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+  body{padding-bottom:84px}
+  .app-container{padding:10px 12px 24px;display:flex;flex-direction:column;gap:14px}
+
+  /* Barra flutuante de páginas no rodapé (acima do ticker) */
+  .mob-page-nav{
+    display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;
+    position:fixed;left:8px;right:8px;bottom:42px;z-index:89;
+    background:rgba(14,42,71,.94);backdrop-filter:blur(10px);
+    padding:6px 8px;border-radius:14px;border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 10px 26px -10px rgba(7,17,29,.65);
+  }
+  .mob-page-nav::-webkit-scrollbar{display:none}
+  .mob-pg-btn{
+    flex:0 0 auto;border:none;background:transparent;color:rgba(255,255,255,.72);
+    font-family:var(--font-body);font-size:11.5px;font-weight:600;
+    padding:6px 11px;border-radius:9px;display:inline-flex;align-items:center;gap:5px;
+    white-space:nowrap;transition:all .16s;
+  }
+  .mob-pg-btn i{font-size:11px;color:var(--aqua)}
+  .mob-pg-btn.ativo{background:var(--aqua);color:#07111D;font-weight:700}
+  .mob-pg-btn.ativo i{color:#07111D}
+  body:has(.qa-painel.aberto) .mob-page-nav,
+  body:has(.op-modal-overlay.open) .mob-page-nav,
+  body:has(.rel-overlay[style*="block"]) .mob-page-nav{display:none !important}
+  .mn-fab{bottom:92px !important}
+
+  /* PÁGINA 1: Pergunte ao painel como tela inicial */
+  .qa-top-card{
+    min-height:calc(100dvh - 102px);
+    scroll-snap-align:start;scroll-snap-stop:always;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:24px 18px 20px;margin-bottom:0;border-radius:22px;
+  }
+  .qa-top-title{font-size:20px}
+  .qa-top-sub{font-size:13px;line-height:1.55;margin-bottom:16px}
+  .qa-hero-form{gap:8px}
+  .qa-hero-form input{padding:14px 14px;border-radius:14px}
+  .qa-hero-form button[type=submit]{padding:0 16px;border-radius:14px}
+  .qa-hero-ex{margin-top:16px;gap:8px}
+  .qa-hero-ex .rot{width:100%;margin-bottom:2px;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  .qa-hero-ex button{padding:8px 12px;font-size:12px}
+  .mob-swipe-hint{
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    margin-top:auto;padding-top:18px;font-size:12px;font-weight:600;
+    color:rgba(255,255,255,.68);background:none;border:none;cursor:pointer;
+  }
+  .mob-swipe-hint i{color:var(--aqua);animation:mob-bounce 1.6s infinite}
+  @keyframes mob-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+
+  /* PÁGINA 2: Filtros & Status LAVAÍ */
+  header{
+    min-height:calc(100dvh - 102px);
+    scroll-snap-align:start;
+    padding:20px 18px;margin-bottom:0;border-radius:22px;
+    display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+  }
+  .filter-bar{width:100%;gap:8px}
+  .filter-group{flex:1 1 46%;min-width:0}
+  .filter-group:first-child{flex-basis:100%}
+  .filter-group select,.filter-group input{width:100%;min-width:0;padding:10px 11px;font-size:13px}
+  .quick-ranges{width:100%;gap:6px}
+  .btn-range{padding:7px 11px;font-size:11.5px}
+  .nav-controls-row{margin-bottom:0;gap:8px}
+  .page-nav{width:100%;justify-content:space-between}
+  .page-tab{flex:1;justify-content:center;padding:9px 10px;font-size:12px}
+  .right-controls-cluster{width:100%;justify-content:space-between}
+  .segmented-control{width:100%;overflow-x:auto;scrollbar-width:none}
+  .segmented-control::-webkit-scrollbar{display:none}
+  .seg-btn{flex:1;justify-content:center;white-space:nowrap;padding:7px 10px;font-size:11.5px}
+  .btn-adv-filters{width:100%;justify-content:center;padding:9px 14px}
+
+  /* Esconde título redundante no mobile para economizar tela */
+  .section-label.so-painel{display:none}
+
+  /* PÁGINA 3: Indicadores Financeiros & Vendas (Visual, sem micro-gráficos) */
+  .kpi-exec-row-1{
+    min-height:calc(100dvh - 102px);
+    scroll-snap-align:start;
+    grid-template-columns:1fr 1fr;
+    gap:10px;margin-bottom:0;align-content:start;
+  }
+  .kpi-exec-row-1 .exec-card:first-child{grid-column:1 / -1}
+  .kpi-exec-row-1 .exec-card{padding:14px 15px 12px;border-radius:16px}
+  .kpi-exec-row-1 .exec-main-val{font-size:21px}
+  .kpi-exec-row-1 .exec-card:first-child .exec-main-val{font-size:28px}
+  .exec-spark-box,.exec-mini-bars{display:none !important}
+  .drill-hint{font-size:10.5px}
+
+  /* PÁGINA 4: Parque, Mix & Saúde da Rede (Visual) */
+  .kpi-exec-row-2{
+    min-height:calc(100dvh - 102px);
+    scroll-snap-align:start;
+    grid-template-columns:1fr 1fr;
+    gap:10px;margin-bottom:0;align-content:start;
+  }
+  .kpi-exec-row-2 .exec-card:nth-child(2),
+  .kpi-exec-row-2 .exec-card:nth-child(4){grid-column:1 / -1}
+  .kpi-exec-row-2 .exec-card{padding:14px 15px 12px;border-radius:16px}
+  .kpi-exec-row-2 .exec-main-val{font-size:21px}
+
+  /* PÁGINA 5: Ranking & Ocupação (Sem gráfico complexo de linhas/barras) */
+  .dashboard-grid{
+    scroll-snap-align:start;
+    margin-bottom:0;gap:12px;
+  }
+  #chart-cycles-daily{display:none !important}
+  .dashboard-grid > .card-panel:first-child{display:none !important}
+  .card-panel{padding:16px;border-radius:18px;gap:12px}
+  .pdv-ranking-container{max-height:360px}
+  .hm-periodos{min-width:100% !important;border-spacing:4px}
+  .hm-periodos col.c-dia{width:64px}
+  .hm-periodos thead th{font-size:11px;padding:2px}
+  .hm-periodos thead th small{font-size:9.5px}
+  .hm-cel-p{min-height:44px;padding:5px 2px}
+  .hm-cel-p b{font-size:13px}
+  .hm-cel-p span{font-size:10px}
+
+  /* PÁGINA 6: Histórico de Transações */
+  .table-panel{
+    min-height:calc(100dvh - 102px);
+    scroll-snap-align:start;
+    padding:16px;border-radius:18px;margin-bottom:0;
+  }
+  .search-wrapper,.search-input{width:100%}
+  .table-responsive{max-height:56dvh}
+
+  /* Resultados Financeiros também organizados em blocos visuais */
+  #page-resultados .res-kpis,
+  #page-resultados .res-secao{scroll-snap-align:start}
+}
+
 </style>
 </head>
 <body>
@@ -1038,6 +1174,9 @@ body{padding-bottom:44px}
       <button type="button" onclick="perguntarDoTopo('Quais PDVs estão sem venda há mais de 24h?')"><i class="fas fa-plug-circle-xmark"></i>Sem venda &gt;24h</button>
       <button type="button" onclick="perguntarDoTopo('Qual PDV tem o menor giro?')"><i class="fas fa-gauge"></i>Menor giro</button>
     </div>
+    <button type="button" class="mob-swipe-hint" onclick="mobIrPagina(1)">
+      <span>Deslize para ver os indicadores</span> <i class="fas fa-chevron-down"></i>
+    </button>
   </section>
 
   <!-- HEADER ENXUTO COM BADGES CONTEXTUAIS E FILTROS -->
@@ -2197,13 +2336,19 @@ function isCredito(r){
 function fmtBRL(n){return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
 function fmtN(n,d=2){return n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});}
 
+async function _fetchTimeout(url, ms = 5000){
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  try { return await fetch(url, { signal: ctrl.signal }); }
+  finally { clearTimeout(id); }
+}
 async function fetchWithFallback(){
   const enc = encodeURIComponent(CSV_URL_ORIGINAL);
-  if(APPS_SCRIPT_URL){ try{ const r=await fetch(APPS_SCRIPT_URL+'?gid=40793617&nc='+Date.now()); if(r.ok){ const t=await r.text(); if(t.includes(';') || t.includes(',')) return t; } }catch(e){} }
-  try{ const r=await fetch(`https://api.allorigins.win/raw?url=${enc}&nc=${Date.now()}`); if(r.ok){ const t=await r.text(); if(t.includes(';') || t.includes(',')) return t; } }catch(e){}
-  try{ const r=await fetch(`https://corsproxy.io/?${enc}`); if(r.ok){ const t=await r.text(); if(t.includes(';') || t.includes(',')) return t; } }catch(e){}
-  try{ const r=await fetch(CSV_URL_ORIGINAL+'&nc='+Date.now()); if(r.ok){ const t=await r.text(); if(t.includes(';') || t.includes(',')) return t; } }catch(e){}
-  throw new Error('Não foi possível carregar os dados. Configure o Apps Script para garantir o acesso.');
+  if(APPS_SCRIPT_URL){ try{ const r=await _fetchTimeout(APPS_SCRIPT_URL+'?gid=40793617&nc='+Date.now()); if(r.ok){ const t=await r.text(); if(t.includes(';') || t.includes(',')) return t; } }catch(e){} }
+  try{ const r=await _fetchTimeout(`https://api.allorigins.win/raw?url=${enc}&nc=${Date.now()}`); if(r.ok){ const t=await r.text(); if(t.includes(';') || t.includes(',')) return t; } }catch(e){}
+  try{ const r=await _fetchTimeout(`https://corsproxy.io/?${enc}`); if(r.ok){ const t=await r.text(); if(t.includes(';') || t.includes(',')) return t; } }catch(e){}
+  try{ const r=await _fetchTimeout(CSV_URL_ORIGINAL+'&nc='+Date.now()); if(r.ok){ const t=await r.text(); if(t.includes(';') || t.includes(',')) return t; } }catch(e){}
+  throw new Error('Sem conexão com a planilha neste visualizador.');
 }
 
 async function loadData(){
@@ -2213,13 +2358,8 @@ async function loadData(){
       const txt = await fetchWithFallback();
       allRows = parseCSV(txt).filter(r => r.length > 10);
     } catch(e) {
-      document.getElementById('loader').innerHTML = `
-        <div style="max-width:380px;text-align:center;padding:40px 20px">
-          <i class="fas fa-triangle-exclamation" style="font-size:36px;color:#ef4444;margin-bottom:12px;display:block"></i>
-          <strong style="color:#1e293b">Nenhum dado encontrado</strong>
-          <p style="color:#64748b;font-size:12px;margin-top:8px">Execute o robô para gerar os arquivos locais ou configure o Apps Script.</p>
-        </div>`;
-      return;
+      console.warn('Modo sem dados remotos:', e.message);
+      allRows = [];
     }
   }
   allRows = applyTemporalPdvRemap(desduplicarRows(allRows).filter(r => !isRowIgnorada(r)));
@@ -3014,9 +3154,7 @@ function renderChartCycles(){
       }
     }
   };
-  if (chartCycles) { chartCycles.destroy(); }
-  chartCycles = new ApexCharts(document.getElementById('chart-cycles-daily'), opts);
-  chartCycles.render();
+  if (typeof ApexCharts === 'function') { if (chartCycles) { chartCycles.destroy(); } chartCycles = new ApexCharts(document.getElementById('chart-cycles-daily'), opts); chartCycles.render(); }
 }
 
 function setRankMode(mode) {
@@ -3347,6 +3485,7 @@ function exportExcel(){
 }
 
 function initFlatpickr() {
+  if (typeof flatpickr !== 'function') return;
   const cfg = { dateFormat: "d/m/Y", locale: "pt", allowInput: true, defaultDate: null, onChange: (dates, str, inst) => inst.element.dispatchEvent(new Event('change')) };
   fpStart = flatpickr("#date-start", cfg); fpEnd = flatpickr("#date-end", cfg); fpStart.clear(false); fpEnd.clear(false); document.getElementById('date-start').value = ''; document.getElementById('date-end').value = '';
 }
@@ -3368,6 +3507,7 @@ document.addEventListener('DOMContentLoaded', () => {
     applyFilter();
   };
   document.getElementById('loader').classList.remove('hidden');
+  setTimeout(() => document.getElementById('loader')?.classList.add('hidden'), 6000);
   loadData(); setInterval(loadData, 15*60*1000);
 });
 
@@ -4772,6 +4912,7 @@ function renderWeatherChart() {
   document.getElementById('weather-nota').textContent = `${agrupado}Giro = ciclos do dia ÷ máquinas dos PDVs com movimento no período. Dia frio = mínima abaixo de ${FRIO}°C; com chuva = 1 mm ou mais. Hoje fica fora das médias por estar incompleto.`;
   const temps = serie.flatMap(x => [x.tmin, x.tmax]).filter(v => v != null), tMin = Math.floor(Math.min(...temps, 30) - 2), tMax = Math.ceil(Math.max(...temps, 0) + 2);
   const cel = window.innerWidth < 640;
+  if (typeof ApexCharts !== 'function') return;
   if (weatherChart) weatherChart.destroy();
   weatherChart = new ApexCharts(document.querySelector('#weather-monthly-chart'), {
     series: [{ name: 'Giro (ciclos/máq/dia)', type: 'column', data: serie.map(x => x.g) }, { name: 'Chuva (mm)', type: 'area', data: serie.map(x => x.r) },
@@ -4832,6 +4973,60 @@ document.addEventListener('DOMContentLoaded', () => { fetchWeatherData(); });
   <div class="ticker-marca"><span class="ponto"></span>LAVAÍ <span class="relogio" id="ticker-relogio">--:--</span></div>
   <div class="ticker-janela"><div class="ticker-trilho" id="ticker-trilho"></div></div>
 </div>
+
+
+<!-- NAVEGAÇÃO POR PÁGINAS NO MÓBILE -->
+<nav class="mob-page-nav" id="mob-page-nav" aria-label="Páginas do painel">
+  <button type="button" class="mob-pg-btn ativo" data-mpg="0" onclick="mobIrPagina(0)"><i class="fas fa-wand-magic-sparkles"></i> Perguntar</button>
+  <button type="button" class="mob-pg-btn" data-mpg="1" onclick="mobIrPagina(1)"><i class="fas fa-sliders"></i> Filtros</button>
+  <button type="button" class="mob-pg-btn" data-mpg="2" onclick="mobIrPagina(2)"><i class="fas fa-sack-dollar"></i> Receita</button>
+  <button type="button" class="mob-pg-btn" data-mpg="3" onclick="mobIrPagina(3)"><i class="fas fa-network-wired"></i> Rede</button>
+  <button type="button" class="mob-pg-btn" data-mpg="4" onclick="mobIrPagina(4)"><i class="fas fa-trophy"></i> Ranking</button>
+  <button type="button" class="mob-pg-btn" data-mpg="5" onclick="mobIrPagina(5)"><i class="fas fa-list-check"></i> Histórico</button>
+</nav>
+<script>
+(function(){
+  const getMobTargets = () => [
+    document.querySelector('.qa-top-card'),
+    document.querySelector('header'),
+    document.querySelector('.kpi-exec-row-1'),
+    document.querySelector('.kpi-exec-row-2'),
+    document.querySelector('.dashboard-grid'),
+    document.querySelector('.table-panel')
+  ];
+  window.mobIrPagina = function(idx){
+    const targets = getMobTargets();
+    const el = targets[idx];
+    if (!el) return;
+    if (idx >= 2 && typeof currentPage !== 'undefined' && currentPage !== 'dashboard') {
+      switchPage('dashboard');
+    }
+    setTimeout(() => {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 30);
+  };
+  const syncMobNav = () => {
+    if (window.innerWidth > 760) return;
+    const targets = getMobTargets();
+    const mid = window.innerHeight * 0.38;
+    let activeIdx = 0;
+    targets.forEach((el, i) => {
+      if (!el || el.offsetParent === null) return;
+      const r = el.getBoundingClientRect();
+      if (r.top <= mid) activeIdx = i;
+    });
+    const nav = document.getElementById('mob-page-nav');
+    if (!nav) return;
+    nav.querySelectorAll('.mob-pg-btn').forEach((btn, i) => {
+      const isAct = i === activeIdx;
+      btn.classList.toggle('ativo', isAct);
+      if (isAct) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    });
+  };
+  window.addEventListener('scroll', syncMobNav, { passive: true });
+  window.addEventListener('resize', syncMobNav, { passive: true });
+})();
+</script>
 
 </body>
 </html>
