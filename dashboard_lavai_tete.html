@@ -253,8 +253,16 @@ header > *{position:relative;z-index:1}
   padding:16px 20px;margin-bottom:12px;gap:16px;flex-wrap:wrap;align-items:flex-end;
 }
 .adv-drawer.open{display:flex}
-.adv-group{display:flex;flex-direction:column;gap:4px}
-.adv-group label{font-size:11px;font-weight:600;color:var(--slate)}
+.adv-group{display:flex;flex-direction:column;gap:8px;background:var(--foam);border:1px solid var(--mist);border-radius:14px;padding:10px 12px}
+.adv-group label{font-size:11.5px;font-weight:700;color:var(--ink)}
+.adv-group label small{font-weight:500;color:var(--slate);margin-left:4px}
+.adv-drawer{align-items:stretch !important}
+.adv-mes{flex:1 1 360px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.mchip{border:1px solid var(--mist);background:#fff;color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:background .12s,border-color .12s}
+.mchip:hover{border-color:var(--aqua)}
+.mchip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.mchip.on::before{content:'✓ ';color:var(--aqua)}
 .adv-group select{
   background:var(--foam);border:1px solid var(--mist);border-radius:10px;
   padding:7px 11px;font-size:12px;color:var(--text);outline:none;min-width:135px;
@@ -1221,7 +1229,7 @@ body{padding-bottom:88px}
     </form>
     <div class="qa-hero-ex" aria-label="Atalhos de perguntas">
       <span class="rot">Atalhos:</span>
-      <button type="button" onclick="perguntarDoTopo('Quantas fichas vendemos este mês?')"><i class="fas fa-coins"></i>Fichas este mês</button>
+      <button type="button" onclick="perguntarDoTopo('Quanto tem de combo Lav+Sec por PDV?')"><i class="fas fa-link"></i>Combo Lav+Sec</button>
       <button type="button" onclick="perguntarDoTopo('Onde tem mais secagens do que lavagens?')"><i class="fas fa-scale-unbalanced"></i>Mais secagem que lavagem</button>
       <button type="button" onclick="perguntarDoTopo('Quais PDVs estão no prejuízo?')"><i class="fas fa-triangle-exclamation"></i>PDVs no prejuízo</button>
       <button type="button" onclick="perguntarDoTopo('Quais PDVs estão sem venda há mais de 24h?')"><i class="fas fa-plug-circle-xmark"></i>Sem venda &gt;24h</button>
@@ -1309,7 +1317,7 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
         <button class="seg-btn" data-seg="CONDO" onclick="setSegment('CONDO')">🏢 Condomínios</button>
       </div>
 
-      <button class="btn-adv-filters" id="btn-adv-filters" onclick="toggleAdvDrawer()">
+      <button class="btn-adv-filters open" id="btn-adv-filters" onclick="toggleAdvDrawer()" aria-expanded="true">
         <i class="fas fa-sliders"></i> Filtros Avançados
         <span class="adv-badge" id="adv-badge-cnt">0</span>
       </button>
@@ -1317,31 +1325,21 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
   </div>
 
   <!-- DRAWER DE FILTROS AVANÇADOS (ANO, MÊS, NÚCLEO, FONTES) -->
-  <div class="adv-drawer" id="adv-drawer">
+  <div class="adv-drawer open" id="adv-drawer">
     <div class="adv-group">
-      <label>Ano</label>
-      <select id="filter-year"><option value="all">Todos os anos</option></select>
+      <label>Ano <small>escolha um ou mais</small></label>
+      <div class="mchips" id="chips-ano"></div>
+    </div>
+    <div class="adv-group adv-mes">
+      <label>Mês <small>escolha um ou mais</small></label>
+      <div class="mchips" id="chips-mes"></div>
     </div>
     <div class="adv-group">
-      <label>Mês</label>
-      <select id="filter-month">
-        <option value="all">Todos os meses</option>
-        <option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option>
-        <option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option>
-        <option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option>
-        <option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
-      </select>
-    </div>
-    <div class="adv-group">
-      <label>Núcleo</label>
-      <select id="filter-nucleo">
-        <option value="all">Todos</option>
-        <option value="GPA">GPA (Extra)</option>
-        <option value="OUTROS">Outros</option>
-      </select>
+      <label>Núcleo <small>escolha um ou mais</small></label>
+      <div class="mchips" id="chips-nucleo"></div>
     </div>
     <div class="adv-group" style="flex:1;min-width:280px">
-      <label>Fonte de Pagamento</label>
+      <label>Fonte de Pagamento <small>escolha uma ou mais</small></label>
       <div class="source-pills-wrap">
         <button class="btn-source all active" id="btn-fonte-all" onclick="setFonte('all')">Todas <span class="source-count" id="cnt-all"></span></button>
         <button class="btn-source vendtef" id="btn-fonte-vendtef" onclick="setFonte('vendtef')">VendTEF <span class="source-count" id="cnt-vendtef"></span></button>
@@ -2425,24 +2423,105 @@ async function loadData(){
 }
 
 // ── Segmento Unificado & Drawer de Filtros ────────────
-function nucleoAtual(){ const el = document.getElementById('filter-nucleo'); return el ? el.value : 'all'; }
+// ── Filtros avançados de MÚLTIPLA ESCOLHA (Ano, Mês, Núcleo, Fonte) ────────────
+const FSEL = { anos: new Set(), meses: new Set(), nucleos: new Set(), fontes: new Set() };
+let _ANOS_DADOS = new Set();
+const _MESES_CURTO = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const _MESES_LONGO = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function _passaAnoMes(d) { return (!FSEL.anos.size || FSEL.anos.has(d.getFullYear())) && (!FSEL.meses.size || FSEL.meses.has(d.getMonth() + 1)); }
+function _fontePassa(r) { return !FSEL.fontes.size || FSEL.fontes.has(getRowSource(r)); }
+function _anoUnico() { return FSEL.anos.size === 1 ? [...FSEL.anos][0] : null; }
+function _mesUnico() { return FSEL.meses.size === 1 ? [...FSEL.meses][0] : null; }
+function nucleoAtual(){ return FSEL.nucleos.size === 1 ? [...FSEL.nucleos][0] : 'all'; }
 function pdvPassaNucleo(pdvName){
   const n = nucleoAtual(); if (n === 'all') return true;
   const isGpa = String(pdvName || '').toLowerCase().includes('extra');
   return n === 'GPA' ? isGpa : !isGpa;
 }
 function rowPassaNucleo(r){ return pdvPassaNucleo(getCanonicalPdvName(r)); }
+function _dia(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function _semPeriodo() { return !dtFrom && !dtTo && !FSEL.anos.size && !FSEL.meses.size; }
+// Intervalos de datas (por dia) que o filtro atual cobre
+function _intervalosPeriodo() {
+  const hoje = _dia(new Date());
+  if (dtFrom || dtTo) return [[_dia(dtFrom || _primeiraData()), _dia(dtTo || hoje)]];
+  if (_semPeriodo()) {
+    const ds = filtered.map(r => parseDate(r[C.data])).filter(Boolean);
+    const ini = ds.length ? ds.reduce((a, d) => d < a ? d : a, ds[0]) : _primeiraData();
+    return [[_dia(ini), hoje]];
+  }
+  const anos = (FSEL.anos.size ? [...FSEL.anos] : [..._ANOS_DADOS]).sort((a, b) => a - b), out = [];
+  anos.forEach(y => {
+    if (!FSEL.meses.size) out.push([new Date(y, 0, 1), new Date(y, 11, 31)]);
+    else [...FSEL.meses].sort((a, b) => a - b).forEach(m => out.push([new Date(y, m - 1, 1), new Date(y, m, 0)]));
+  });
+  return out.length ? out : [[hoje, hoje]];
+}
+function _diasNoIntervalo(iv, de, ate) {
+  let n = 0;
+  iv.forEach(([a, b]) => { const s = de && de > a ? de : a, e = ate && ate < b ? ate : b; if (e >= s) n += Math.round((e - s) / 86400000) + 1; });
+  return n;
+}
+function _ontem() { const h = _dia(new Date()); return new Date(h.getFullYear(), h.getMonth(), h.getDate() - 1); }
+function _diasFechados() { return _diasNoIntervalo(_intervalosPeriodo(), null, _ontem()); }
+function _rotuloPeriodo() {
+  const ds = document.getElementById('date-start').value, de = document.getElementById('date-end').value;
+  if (ds || de) return `${ds || 'início'} a ${de || 'hoje'}`;
+  if (_semPeriodo()) return 'todo o período';
+  const anos = [...FSEL.anos].sort((a, b) => a - b), meses = [...FSEL.meses].sort((a, b) => a - b);
+  if (anos.length === 1 && meses.length === 1) return `${_MESES_LONGO[meses[0] - 1]}/${anos[0]}`;
+  const tm = meses.length ? meses.map(m => _MESES_CURTO[m - 1]).join(', ') : 'todos os meses';
+  const ta = anos.length ? anos.join(', ') : 'todos os anos';
+  return meses.length ? `${tm} de ${ta}` : (anos.length === 1 ? `ano de ${ta}` : `anos ${ta}`);
+}
+// Projeção: faturamento até ONTEM projetado até o fim do período (mês, ou ano quando "todos os meses")
+function _projecaoInfo() {
+  const hoje = _dia(new Date()), ontem = _ontem();
+  let iv = _intervalosPeriodo(), escopo = 'periodo';
+  if (_semPeriodo()) { iv = [[new Date(hoje.getFullYear(), 0, 1), new Date(hoje.getFullYear(), 11, 31)]]; escopo = 'ano'; }
+  else if (!dtFrom && !dtTo && !FSEL.meses.size) escopo = 'ano';
+  else if (!dtFrom && !dtTo && FSEL.meses.size === 1 && FSEL.anos.size <= 1) escopo = 'mes';
+  let passados = _diasNoIntervalo(iv, null, ontem), restantes = _diasNoIntervalo(iv, hoje, null);
+  if (restantes > 0 && passados === 0 && (dtFrom || dtTo)) {           // ex.: "Hoje" → projeta o mês corrente
+    iv = [[new Date(hoje.getFullYear(), hoje.getMonth(), 1), new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0)]]; escopo = 'mes';
+    passados = _diasNoIntervalo(iv, null, ontem); restantes = _diasNoIntervalo(iv, hoje, null);
+  }
+  const dentro = d => iv.some(([a, b]) => d >= a && d <= b);
+  const rowsAte = [], rowsHoje = [];
+  allRows.forEach(r => { const d = parseDate(r[C.data]); if (!d) return; const dd = _dia(d); if (!dentro(dd) || !_passaFiltrosAtivos(r)) return;
+    if (dd <= ontem) rowsAte.push(r); else if (dd.getTime() === hoje.getTime()) rowsHoje.push(r); });
+  const fim = iv.reduce((m, x) => x[1] > m ? x[1] : m, iv[0][1]);
+  return { iv, passados, restantes, rowsAte, rowsHoje, fim, escopo, consolidado: restantes === 0 };
+}
+function _fmtDataCurta(d) { return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; }
+// Chips de múltipla escolha
+function _renderChipsFiltros() {
+  const chip = (g, v, rot, on) => `<button type="button" class="mchip${on ? ' on' : ''}" aria-pressed="${on}" onclick="toggleFiltro('${g}','${v}')">${rot}</button>`;
+  const elA = document.getElementById('chips-ano'), elM = document.getElementById('chips-mes'), elN = document.getElementById('chips-nucleo');
+  if (elA) elA.innerHTML = chip('anos', 'all', 'Todos', !FSEL.anos.size) + [..._ANOS_DADOS].sort((a, b) => b - a).map(y => chip('anos', y, y, FSEL.anos.has(y))).join('');
+  if (elM) elM.innerHTML = chip('meses', 'all', 'Todos', !FSEL.meses.size) + _MESES_CURTO.map((m, i) => chip('meses', i + 1, m, FSEL.meses.has(i + 1))).join('');
+  if (elN) elN.innerHTML = chip('nucleos', 'all', 'Todos', !FSEL.nucleos.size) + chip('nucleos', 'GPA', 'GPA (Extra)', FSEL.nucleos.has('GPA')) + chip('nucleos', 'OUTROS', 'Outros', FSEL.nucleos.has('OUTROS'));
+  document.querySelectorAll('.btn-source').forEach(b => { const k = b.id.replace('btn-fonte-', ''); const on = k === 'all' ? !FSEL.fontes.size : FSEL.fontes.has(k); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+}
+function toggleFiltro(g, v) {
+  const S = FSEL[g];
+  if (v === 'all') S.clear();
+  else { const k = (g === 'anos' || g === 'meses') ? +v : v; S.has(k) ? S.delete(k) : S.add(k); }
+  if (g === 'anos' || g === 'meses') { clearDateInputs(); document.querySelectorAll('.btn-range').forEach(b => b.classList.remove('active')); }
+  if (g === 'nucleos' && filterOpType !== 'all' && FSEL.nucleos.has('GPA')) filterOpType = 'all';
+  _renderChipsFiltros(); syncSegmentButtons(); applyFilter();
+}
+function setFonte(fonte) { toggleFiltro('fontes', fonte); }
 
 function setSegment(seg) {
-  const nucSel = document.getElementById('filter-nucleo');
   const pdvSel = document.getElementById('filter-pdv');
   if (pdvSel) pdvSel.value = 'all';
-
-  if (seg === 'ALL') { filterOpType = 'all'; nucSel.value = 'all'; }
-  else if (seg === 'RUA') { filterOpType = 'RUA'; nucSel.value = 'all'; }
-  else if (seg === 'GPA') { filterOpType = 'all'; nucSel.value = 'GPA'; }
-  else if (seg === 'CONDO') { filterOpType = 'CONDO'; nucSel.value = 'all'; }
-  syncSegmentButtons();
+  FSEL.nucleos.clear();
+  if (seg === 'ALL') filterOpType = 'all';
+  else if (seg === 'RUA') filterOpType = 'RUA';
+  else if (seg === 'GPA') { filterOpType = 'all'; FSEL.nucleos.add('GPA'); }
+  else if (seg === 'CONDO') filterOpType = 'CONDO';
+  _renderChipsFiltros(); syncSegmentButtons();
   applyFilter();
 }
 
@@ -2467,20 +2546,16 @@ function toggleAdvDrawer() {
 
 function renderActiveFilterPills() {
   const pills = [];
-  const fy = document.getElementById('filter-year').value;
-  const fm = document.getElementById('filter-month').value;
-  const fn = document.getElementById('filter-nucleo').value;
   const fp = document.getElementById('filter-pdv').value;
   const ds = document.getElementById('date-start').value;
   const de = document.getElementById('date-end').value;
-  const meses = ['','Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
-
+  const limpa = g => () => { FSEL[g].clear(); _renderChipsFiltros(); syncSegmentButtons(); applyFilter(); };
   let advCount = 0;
-  if (fy !== 'all') { pills.push({ label: `Ano: ${fy}`, clear: () => { document.getElementById('filter-year').value = 'all'; applyFilter(); } }); advCount++; }
-  if (fm !== 'all') { pills.push({ label: `Mês: ${meses[parseInt(fm,10)]}`, clear: () => { document.getElementById('filter-month').value = 'all'; applyFilter(); } }); advCount++; }
-  if (fn !== 'all') { pills.push({ label: `Núcleo: ${fn}`, clear: () => { document.getElementById('filter-nucleo').value = 'all'; syncSegmentButtons(); applyFilter(); } }); advCount++; }
+  if (FSEL.anos.size) { pills.push({ label: `Ano: ${[...FSEL.anos].sort((a,b)=>a-b).join(', ')}`, clear: limpa('anos') }); advCount++; }
+  if (FSEL.meses.size) { pills.push({ label: `Mês: ${[...FSEL.meses].sort((a,b)=>a-b).map(m => _MESES_CURTO[m-1]).join(', ')}`, clear: limpa('meses') }); advCount++; }
+  if (FSEL.nucleos.size) { pills.push({ label: `Núcleo: ${[...FSEL.nucleos].map(n => n === 'GPA' ? 'GPA' : 'Outros').join(', ')}`, clear: limpa('nucleos') }); advCount++; }
   if (filterOpType !== 'all') { pills.push({ label: `Operação: ${filterOpType === 'RUA' ? 'Rua / Varejo' : 'Condomínio'}`, clear: () => { filterOpType = 'all'; syncSegmentButtons(); applyFilter(); } }); }
-  if (filterFonte !== 'all') { pills.push({ label: `Fonte: ${filterFonte.toUpperCase()}`, clear: () => setFonte('all') }); advCount++; }
+  if (FSEL.fontes.size) { pills.push({ label: `Fonte: ${[...FSEL.fontes].map(f => f.toUpperCase()).join(', ')}`, clear: limpa('fontes') }); advCount++; }
   if (fp !== 'all') { pills.push({ label: `PDV: ${fp}`, clear: () => { document.getElementById('filter-pdv').value = 'all'; applyFilter(); } }); }
   if (ds || de) { pills.push({ label: `Datas: ${ds || '...'} até ${de || '...'}`, clear: () => setRange('all') }); }
 
@@ -2503,14 +2578,10 @@ function renderActiveFilterPills() {
 
 function resetAllFilters() {
   clearDateInputs();
-  document.getElementById('filter-year').value = 'all';
-  document.getElementById('filter-month').value = 'all';
-  document.getElementById('filter-nucleo').value = 'all';
+  Object.values(FSEL).forEach(S => S.clear());
   document.getElementById('filter-pdv').value = 'all';
   filterOpType = 'all';
-  filterFonte = 'all';
-  document.querySelectorAll('.btn-source').forEach(b => b.classList.remove('active'));
-  document.getElementById('btn-fonte-all').classList.add('active');
+  _renderChipsFiltros();
   document.querySelectorAll('.btn-range').forEach(b => b.classList.remove('active'));
   document.getElementById('btn-range-all').classList.add('active');
   syncSegmentButtons();
@@ -2518,44 +2589,42 @@ function resetAllFilters() {
 }
 
 function buildFilters(){
-  const selYear = document.getElementById('filter-year');
   const years = new Set();
   allRows.forEach(r => { const d = parseDate(r[C.data]); if (d) years.add(d.getFullYear()); });
-  const prevYearVal = selYear.value;
-  selYear.innerHTML = '<option value="all">Todos os anos</option>';
-  [...years].sort((a,b) => b - a).forEach(y => { const opt = document.createElement('option'); opt.value = y; opt.textContent = y; selYear.appendChild(opt); });
+  _ANOS_DADOS = years;
   if (isFirstLoad) {
-    const now = new Date(), curYearStr = String(now.getFullYear()), curMonthStr = String(now.getMonth() + 1);
-    if ([...years].map(String).includes(curYearStr)) selYear.value = curYearStr; else selYear.value = 'all';
-    document.getElementById('filter-month').value = curMonthStr;
+    const now = new Date();
+    FSEL.anos.clear(); FSEL.meses.clear();
+    if (years.has(now.getFullYear())) FSEL.anos.add(now.getFullYear());
+    FSEL.meses.add(now.getMonth() + 1);
     isFirstLoad = false;
   } else {
-    if ([...years].map(String).includes(String(prevYearVal))) selYear.value = prevYearVal; else selYear.value = 'all';
+    [...FSEL.anos].forEach(y => { if (!years.has(y)) FSEL.anos.delete(y); });
   }
+  _renderChipsFiltros();
   updateSourceCounts();
 }
 
 function updatePdvFilter() {
   const selPdv = document.getElementById('filter-pdv');
   if (!selPdv) return;
-  const currentPdv = selPdv.value || 'all', filterYear = document.getElementById('filter-year').value, filterMonth = document.getElementById('filter-month').value;
+  const currentPdv = selPdv.value || 'all';
   const dateFiltered = allRows.filter(r => {
     const d = parseDate(r[C.data]); if (!d) return false;
-    if (filterYear !== 'all' && d.getFullYear() !== parseInt(filterYear, 10)) return false;
-    if (filterMonth !== 'all' && d.getMonth() + 1 !== parseInt(filterMonth, 10)) return false;
+    if (!_passaAnoMes(d)) return false;
     if (dtFrom && d < dtFrom) return false;
     if (dtTo && d > dtTo) return false;
-    if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false;
+    if (!_fontePassa(r)) return false;
     return true;
   });
-  const pdvs = new Set(); const filterNucleo = document.getElementById('filter-nucleo').value;
+  const pdvs = new Set();
   dateFiltered.forEach(r => {
     const maqRaw = (r[C.maquina] || '').trim();
     if (maqRaw) {
       const maq = normalizePdvName(maqRaw), c = findCustoPDV(maq);
       if (filterOpType !== 'all') { const pdvTipo = c ? c.tipo : 'RUA'; if (pdvTipo !== filterOpType) return; }
       const pdvName = c ? c.pdv : maq;
-      if (filterNucleo !== 'all') { const isGpa = pdvName.toLowerCase().includes('extra'); if (filterNucleo === 'GPA' && !isGpa) return; if (filterNucleo === 'OUTROS' && isGpa) return; }
+      if (!pdvPassaNucleo(pdvName)) return;
       pdvs.add(pdvName);
     }
   });
@@ -2571,14 +2640,6 @@ function updateSourceCounts() {
   ['all','vendtef','vmpay','sqi','payblu'].forEach(k => { const el = document.getElementById('cnt-' + k); if (el) el.textContent = counts[k] ? counts[k].toLocaleString('pt-BR') : ''; });
 }
 
-function setFonte(fonte) {
-  filterFonte = fonte;
-  document.querySelectorAll('.btn-source').forEach(b => b.classList.remove('active'));
-  const btn = document.getElementById('btn-fonte-' + fonte);
-  if (btn) btn.classList.add('active');
-  applyFilter();
-}
-
 function clearDateInputs(){
   if (fpStart) fpStart.clear(false); else document.getElementById('date-start').value='';
   if (fpEnd) fpEnd.clear(false); else document.getElementById('date-end').value='';
@@ -2588,14 +2649,12 @@ function clearDateInputs(){
 function setRange(r){
   document.querySelectorAll('.btn-range').forEach(b=>b.classList.remove('active'));
   document.getElementById('btn-range-'+r).classList.add('active');
-  clearDateInputs(); document.getElementById('filter-year').value='all'; document.getElementById('filter-month').value='all';
+  clearDateInputs(); FSEL.anos.clear(); FSEL.meses.clear();
   if(r==='all'){ dtFrom=null; dtTo=null; }
   else if(r==='mes' || r==='mesant'){
     const n = new Date(), ref = r === 'mes' ? n : new Date(n.getFullYear(), n.getMonth() - 1, 1);
     dtFrom = null; dtTo = null;
-    const selY = document.getElementById('filter-year');
-    if (![...selY.options].some(o => o.value === String(ref.getFullYear()))) { const o = document.createElement('option'); o.value = o.textContent = String(ref.getFullYear()); selY.appendChild(o); }
-    selY.value = String(ref.getFullYear()); document.getElementById('filter-month').value = String(ref.getMonth() + 1);
+    FSEL.anos.add(ref.getFullYear()); FSEL.meses.add(ref.getMonth() + 1); _ANOS_DADOS.add(ref.getFullYear());
   }
   else if(r==='hoje'){
     dtTo=new Date(); dtFrom=new Date(dtTo.getFullYear(), dtTo.getMonth(), dtTo.getDate(), 0, 0, 0); dtTo = new Date(dtTo.getFullYear(), dtTo.getMonth(), dtTo.getDate(), 23, 59, 59);
@@ -2609,6 +2668,7 @@ function setRange(r){
     if (fpStart) fpStart.setDate(dtFrom, false); if (fpEnd) fpEnd.setDate(dtTo, false);
     dtFrom = new Date(dtFrom.getFullYear(), dtFrom.getMonth(), dtFrom.getDate(), 0, 0, 0); dtTo = new Date(dtTo.getFullYear(), dtTo.getMonth(), dtTo.getDate(), 23, 59, 59);
   }
+  _renderChipsFiltros();
   applyFilter();
 }
 
@@ -2623,10 +2683,11 @@ function getRowTimestampMs(r) {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate(), +hp[0]||0, +hp[1]||0, +hp[2]||0).getTime();
 }
 
-function detectComboSessions() {
-  comboRowSet = new WeakSet();
+function detectComboSessions() { comboRowSet = _detectarCombos(filtered); }
+function _detectarCombos(rows) {
+  const set = new WeakSet();
   const byPdv = {};
-  filtered.forEach(r => {
+  rows.forEach(r => {
     const pdv = getCanonicalPdvName(r);
     if (!byPdv[pdv]) byPdv[pdv] = [];
     byPdv[pdv].push({ r, ts: getRowTimestampMs(r), isWash: isMaqWash(r), isDry: isMaqDry(r), user: (r[C.usuario] || r[20] || '').trim().toLowerCase() });
@@ -2639,34 +2700,34 @@ function detectComboSessions() {
       for (let j = i + 1; j < list.length; j++) {
         const diffMin = (list[j].ts - list[i].ts) / 60000;
         if (diffMin > 95) break;
-        if (diffMin >= 25 && list[j].isDry && !comboRowSet.has(list[j].r)) {
+        if (diffMin >= 25 && list[j].isDry && !set.has(list[j].r)) {
           const sameUser = list[i].user && list[j].user && list[i].user === list[j].user;
           const noUserInfo = !list[i].user && !list[j].user && diffMin >= 30 && diffMin <= 65;
           if (sameUser || noUserInfo) {
-            comboRowSet.add(list[i].r);
-            comboRowSet.add(list[j].r);
+            set.add(list[i].r);
+            set.add(list[j].r);
             break;
           }
         }
       }
     }
   });
+  return set;
 }
 
 function applyFilter(){
   updatePdvFilter();
   syncSegmentButtons();
   renderActiveFilterPills();
-  const filterYear = document.getElementById('filter-year').value, filterMonth = document.getElementById('filter-month').value, filterPdv = document.getElementById('filter-pdv').value;
+  const filterPdv = document.getElementById('filter-pdv').value;
   filtered = allRows.filter(r => {
     const d = parseDate(r[C.data]); if (!d) return false;
-    if (filterYear !== 'all' && d.getFullYear() !== parseInt(filterYear, 10)) return false;
-    if (filterMonth !== 'all' && d.getMonth() + 1 !== parseInt(filterMonth, 10)) return false;
+    if (!_passaAnoMes(d)) return false;
     if (filterOpType !== 'all') { const maq = (r[C.maquina] || '').trim(); const custoObj = findCustoPDV(maq); const pdvTipo = custoObj ? custoObj.tipo : 'RUA'; if (pdvTipo !== filterOpType) return false; }
     if (!rowPassaNucleo(r)) return false;
     if (filterPdv !== 'all') { const maq = (r[C.maquina] || '').trim(); const custoObj = findCustoPDV(maq); const pdvName = custoObj ? custoObj.pdv : maq; if (pdvName !== filterPdv) return false; }
     if (dtFrom && d < dtFrom) return false; if (dtTo && d > dtTo) return false;
-    if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false;
+    if (!_fontePassa(r)) return false;
     return true;
   });
   detectComboSessions();
@@ -2698,21 +2759,7 @@ function updateElapsedTimes() {
 }
 
 function getFilteredDaysCount() {
-  const fv = document.getElementById('date-start').value, tv = document.getElementById('date-end').value, filterYear = document.getElementById('filter-year').value, filterMonth = document.getElementById('filter-month').value;
-  let d1 = null, d2 = null;
-  if (fv) d1 = parseInputDate(fv, false); if (tv) d2 = parseInputDate(tv, true);
-  if (!fv && !tv) {
-    const now = new Date();
-    if (filterYear !== 'all' && filterMonth !== 'all') {
-      const year = parseInt(filterYear, 10), month = parseInt(filterMonth, 10);
-      d1 = new Date(year, month - 1, 1); if (month === (now.getMonth() + 1) && year === now.getFullYear()) d2 = now; else d2 = new Date(year, month, 0);
-    } else if (filterYear !== 'all') {
-      const year = parseInt(filterYear, 10); d1 = new Date(year, 0, 1); if (year === now.getFullYear()) d2 = now; else d2 = new Date(year, 12, 0);
-    }
-  }
-  const dates = filtered.map(r => parseDate(r[C.data])).filter(d => d !== null); if (dates.length === 0) return 1;
-  if (!d1) d1 = new Date(dates.reduce((a, d) => d < a ? d : a, dates[0])); if (!d2) d2 = new Date(dates.reduce((a, d) => d > a ? d : a, dates[0]));
-  return Math.max(1, Math.ceil((new Date(d2.getFullYear(), d2.getMonth(), d2.getDate()) - new Date(d1.getFullYear(), d1.getMonth(), d1.getDate())) / (1000 * 60 * 60 * 24)) + 1);
+  return Math.max(1, _diasNoIntervalo(_intervalosPeriodo(), null, _dia(new Date())));
 }
 
 function buildSparklineSVG(values, strokeColor, fillId) {
@@ -2784,7 +2831,7 @@ function renderKPIs(){
       if (filterOpType !== 'all') { const c = findCustoPDV((r[C.maquina] || '').trim()); if ((c ? c.tipo : 'RUA') !== filterOpType) return s; }
       if (!rowPassaNucleo(r)) return s;
       if (filterPdv !== 'all' && getCanonicalPdvName(r) !== filterPdv) return s;
-      if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return s;
+      if (!_fontePassa(r)) return s;
       return s + toNum(r[C.total]);
     }, 0);
     if (prevTotal > 0) {
@@ -2885,7 +2932,7 @@ function renderKPIs(){
       const custoObj = findCustoPDV((r[C.maquina] || '').trim());
       if ((custoObj ? custoObj.tipo : 'RUA') !== filterOpType) return false;
     }
-    if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false;
+    if (!_fontePassa(r)) return false;
     if (!rowPassaNucleo(r)) return false;
     return true;
   };
@@ -2944,34 +2991,26 @@ function renderKPIs(){
   document.getElementById('kpi-ticket-val').textContent = fmtBRL(ticketMedio);
   document.getElementById('kpi-revpam-val').textContent = `${fmtBRL(revpam)} / máq / dia`;
 
-  const filterYear = document.getElementById('filter-year').value, filterMonth = document.getElementById('filter-month').value;
-  let isPastPeriod = false;
-  if (filterYear !== 'all' && parseInt(filterYear, 10) < now.getFullYear()) isPastPeriod = true;
-  else if (filterYear !== 'all' && parseInt(filterYear, 10) === now.getFullYear() && filterMonth !== 'all' && parseInt(filterMonth, 10) < (now.getMonth() + 1)) isPastPeriod = true;
-  if (dtTo && dtTo < new Date(now.getFullYear(), now.getMonth(), now.getDate())) isPastPeriod = true;
-
-  if (isPastPeriod) {
+  const P = _projecaoInfo();
+  if (P.consolidado) {
     document.getElementById('kpi-projection-val').textContent = fmtBRL(total);
     document.getElementById('kpi-projection-sub').innerHTML = `<span>Período encerrado • Faturamento consolidado</span>`;
     document.getElementById('proj-meta-label').textContent = 'Consolidado: 100%';
     document.getElementById('proj-target-label').textContent = 'Fechado';
     document.getElementById('proj-prog-fill').style.width = '100%';
   } else {
-    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-    const totalAteOntem = filtered.reduce((s, r) => {
-      const d = parseDate(r[C.data]);
-      return (d && new Date(d.getFullYear(), d.getMonth(), d.getDate()) <= yesterday) ? s + toNum(r[C.total]) : s;
-    }, 0);
-    const totalDiasMes = new Date(parseInt(filterYear, 10) || now.getFullYear(), parseInt(filterMonth, 10) || (now.getMonth() + 1), 0).getDate();
-    const diasPassados = Math.max(1, now.getDate() - 1), diasRestantes = Math.max(0, totalDiasMes - diasPassados);
-    const mediaDiariaAteOntem = totalAteOntem / diasPassados;
-    const projVal = totalAteOntem + (mediaDiariaAteOntem * diasRestantes);
-    const pctRealizadoProj = projVal > 0 ? Math.min(100, Math.round((total / projVal) * 100)) : 0;
-
+    const totalAteOntem = P.rowsAte.reduce((s, r) => s + toNum(r[C.total]), 0);
+    const totalHoje = P.rowsHoje.reduce((s, r) => s + toNum(r[C.total]), 0);
+    const mediaDiariaAteOntem = P.passados > 0 ? totalAteOntem / P.passados : 0;
+    const projVal = P.passados > 0 ? totalAteOntem + (mediaDiariaAteOntem * P.restantes) : totalAteOntem + totalHoje;
+    const pctRealizadoProj = projVal > 0 ? Math.min(100, Math.round(((totalAteOntem + totalHoje) / projVal) * 100)) : 0;
+    const horizonte = P.escopo === 'ano' ? `fim do ano (31/12/${P.fim.getFullYear()})` : P.escopo === 'mes' ? `fim do mês (${_fmtDataCurta(P.fim)})` : _fmtDataCurta(P.fim);
     document.getElementById('kpi-projection-val').textContent = fmtBRL(projVal);
-    document.getElementById('kpi-projection-sub').innerHTML = `<span>Média: ${fmtBRL(mediaDiariaAteOntem)}/dia • ${diasRestantes} dias rest.</span>`;
+    document.getElementById('kpi-projection-sub').innerHTML = P.passados > 0
+      ? `<span>${_semPeriodo() ? `Ano de ${P.fim.getFullYear()} • ` : ''}Média até ontem: ${fmtBRL(mediaDiariaAteOntem)}/dia (${P.passados} dia${P.passados === 1 ? '' : 's'}) • ${P.restantes} dia${P.restantes === 1 ? '' : 's'} rest. até ${horizonte}</span>`
+      : `<span>Primeiro dia do período — sem dias fechados para projetar</span>`;
     document.getElementById('proj-meta-label').textContent = `Acumulado: ${pctRealizadoProj}%`;
-    document.getElementById('proj-target-label').textContent = `Target Estimada`;
+    document.getElementById('proj-target-label').textContent = P.escopo === 'ano' ? 'Projeção do ano' : P.escopo === 'mes' ? 'Projeção do mês' : 'Projeção do período';
     document.getElementById('proj-prog-fill').style.width = `${pctRealizadoProj}%`;
   }
 
@@ -3022,7 +3061,8 @@ function renderKPIs(){
 
   document.getElementById('kpi-park-footer').innerHTML = `<span class="status-dot ok"></span><span>${pdvsAtivos.size} PDVs com movimento • Stack médio ${pdvsAtivos.size > 0 ? fmtN(totalTorres / pdvsAtivos.size, 1) : '0,0'}</span>`;
 
-  const effSeries = sortedDailyKeys.slice(-14).map(k => totalMaquinas > 0 ? dailyMap[k].cycles / totalMaquinas : 0);
+  const _hk = (() => { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; })();
+  const effSeries = sortedDailyKeys.filter(k => k !== _hk).slice(-14).map(k => totalMaquinas > 0 ? dailyMap[k].cycles / totalMaquinas : 0);
   document.getElementById('spark-efficiency-box').innerHTML = buildSparklineSVG(effSeries, '#0E2A47', 'gradEffSpark');
 }
 
@@ -3235,7 +3275,7 @@ function togglePdvFromRanking(pdvName) {
 }
 
 function renderPdvList(){
-  const pdvs = {};
+  const pdvs = {}, _hojeRank = getTodayStr(), _diasRank = _diasFechados();
   const numDays = getFilteredDaysCount() || 1;
   const activePdvFilter = document.getElementById('filter-pdv').value;
 
@@ -3245,9 +3285,10 @@ function renderPdvList(){
     if (!pdvs[maquina]) {
       const custo = findCustoPDV(maquina);
       const maqs = custo ? custo.stack * 2 : 2;
-      pdvs[maquina] = { name: maquina, revenue: 0, wash: 0, dry: 0, totalCycles: 0, maquinas: maqs, prevRev: 0 };
+      pdvs[maquina] = { name: maquina, revenue: 0, wash: 0, dry: 0, totalCycles: 0, ciclosFech: 0, maquinas: maqs, prevRev: 0 };
     }
     pdvs[maquina].revenue += toNum(r[C.total]);
+    if (r[C.data] !== _hojeRank) pdvs[maquina].ciclosFech += cycles;
     if (isMaqWash(r)) { pdvs[maquina].wash += cycles; pdvs[maquina].totalCycles += cycles; }
     else if (isMaqDry(r)) { pdvs[maquina].dry += cycles; pdvs[maquina].totalCycles += cycles; }
   });
@@ -3260,14 +3301,14 @@ function renderPdvList(){
     allRows.forEach(r => {
       const d = parseDate(r[C.data]);
       if (!d || d < prevStart || d > prevEnd) return;
-      if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return;
+      if (!_fontePassa(r)) return;
       const nome = getCanonicalPdvName(r);
       if (pdvs[nome]) pdvs[nome].prevRev += toNum(r[C.total]);
     });
   }
 
   const list = Object.values(pdvs).map(item => {
-    item.eff = (item.totalCycles / item.maquinas) / numDays;
+    item.eff = _diasRank > 0 ? (item.ciclosFech / item.maquinas) / _diasRank : item.totalCycles / item.maquinas;
     item.deltaPct = item.prevRev > 0 ? ((item.revenue - item.prevRev) / item.prevRev) * 100 : null;
     return item;
   });
@@ -3547,16 +3588,12 @@ function initFlatpickr() {
 document.addEventListener('DOMContentLoaded', () => {
   initFlatpickr();
   document.getElementById('btn-sync-api').addEventListener('click', syncVmpayAPI);
-  document.getElementById('filter-year').onchange = () => { clearDateInputs(); applyFilter(); };
-  document.getElementById('filter-month').onchange = () => { clearDateInputs(); applyFilter(); };
-  document.getElementById('filter-nucleo').onchange = () => { syncSegmentButtons(); applyFilter(); };
   document.getElementById('filter-pdv').onchange = () => applyFilter();
   document.getElementById('date-start').onchange = document.getElementById('date-end').onchange = function() {
     document.querySelectorAll('.btn-range').forEach(b=>b.classList.remove('active'));
     dtFrom = parseInputDate(document.getElementById('date-start').value, false);
     dtTo = parseInputDate(document.getElementById('date-end').value, true);
-    document.getElementById('filter-year').value='all';
-    document.getElementById('filter-month').value='all';
+    FSEL.anos.clear(); FSEL.meses.clear(); _renderChipsFiltros();
     applyFilter();
   };
   document.getElementById('loader').classList.remove('hidden');
@@ -3635,12 +3672,18 @@ function calcCiclosPorMaquinaDia(rows, dias) {
   return { lav, sec, ciclos: lav + sec, pdvs: Object.keys(porPdv).length, torres, maquinas, dias: d,
            valor: maquinas > 0 ? (lav + sec) / maquinas / d : 0 };
 }
+function _giroAteOntem(rows) {
+  const hojeS = getTodayStr(), dias = _diasFechados();
+  if (dias > 0) return { ...calcCiclosPorMaquinaDia(rows.filter(r => r[C.data] !== hojeS), dias), parcial: false };
+  return { ...calcCiclosPorMaquinaDia(rows, 1), parcial: true };
+}
 function renderMachineCycles() {
-  const r = calcCiclosPorMaquinaDia(filtered, getFilteredDaysCount());
+  const r = _giroAteOntem(filtered);
   const valStr = fmtN(r.valor, 1);
   document.getElementById('kpi-machine-cycles-val').textContent = valStr;
-  document.getElementById('kpi-machine-cycles-sub').innerHTML =
-    `<span>Meta ideal: 2,5 • ${r.pdvs} PDVs • Stack médio ${r.pdvs > 0 ? fmtN(r.torres / r.pdvs, 1) : '0,0'}</span>`;
+  document.getElementById('kpi-machine-cycles-sub').innerHTML = r.parcial
+    ? `<span>Hoje (parcial) • Meta ideal: 2,5 • ${r.pdvs} PDVs</span>`
+    : `<span>Até ontem (${r.dias} dias) • Meta ideal: 2,5 • ${r.pdvs} PDVs • Stack médio ${r.pdvs > 0 ? fmtN(r.torres / r.pdvs, 1) : '0,0'}</span>`;
   const refEl = document.getElementById('kpi-ticket-cycles-ref');
   if (refEl) refEl.textContent = valStr;
 }
@@ -3678,7 +3721,7 @@ function _aggPorPdv(rows) {
 function _ultimaVendaPorPdv() {
   const m = {};
   allRows.forEach(r => {
-    if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return;
+    if (!_fontePassa(r)) return;
     const d = parseDate(r[C.data]); if (!d) return;
     const hp = (r[C.hora] || '00:00').split(':'); d.setHours(+hp[0] || 0, +hp[1] || 0, 0);
     const n = getCanonicalPdvName(r);
@@ -3719,7 +3762,7 @@ function _passaFiltrosAtivos(r) {
   const filterPdv = document.getElementById('filter-pdv').value;
   if (filterPdv !== 'all' && getCanonicalPdvName(r) !== filterPdv) return false;
   if (filterOpType !== 'all') { const c = findCustoPDV((r[C.maquina] || '').trim()); if ((c ? c.tipo : 'RUA') !== filterOpType) return false; }
-  if (filterFonte !== 'all' && getRowSource(r) !== filterFonte) return false;
+  if (!_fontePassa(r)) return false;
   return rowPassaNucleo(r);
 }
 function _linhaInfo(label, dotCls, cols, acao, extraCls) {
@@ -3738,7 +3781,7 @@ function filtrarPorDia(str) {
   document.getElementById('date-start').value = str; document.getElementById('date-end').value = str;
   document.querySelectorAll('.btn-range').forEach(b => b.classList.remove('active'));
   dtFrom = parseInputDate(str, false); dtTo = parseInputDate(str, true);
-  document.getElementById('filter-year').value = 'all'; document.getElementById('filter-month').value = 'all';
+  FSEL.anos.clear(); FSEL.meses.clear(); _renderChipsFiltros();
   applyFilter();
 }
 function _uniaoEsperados(agg) {
@@ -3797,10 +3840,12 @@ function renderDetalhe() {
   }
   else if (t === 'giro') {
     titulo.innerHTML = '<i class="fas fa-gauge-high" style="color:#0E2A47"></i> giro &amp; Eficiência — ciclos por máquina/dia';
-    const META = 2.5;
-    const linhas = agg.filter(a => a.lav + a.sec > 0).map(a => { const c = findCustoPDV(a.pdv), maq = (c ? c.stack : 1) * 2;
-      return { pdv: a.pdv, ciclos: a.lav + a.sec, maq, giro: (a.lav + a.sec) / maq / dias }; }).sort((a, b) => b.giro - a.giro);
-    const geral = calcCiclosPorMaquinaDia(filtered, dias);
+    const META = 2.5, hojeS = getTodayStr(), dF = _diasFechados(), parcialG = dF === 0, diasG = parcialG ? 1 : dF;
+    const aggG = _aggPorPdv(parcialG ? filtered : filtered.filter(r => r[C.data] !== hojeS));
+    const linhas = aggG.filter(a => a.lav + a.sec > 0).map(a => { const c = findCustoPDV(a.pdv), maq = (c ? c.stack : 1) * 2;
+      return { pdv: a.pdv, ciclos: a.lav + a.sec, maq, giro: (a.lav + a.sec) / maq / diasG }; }).sort((a, b) => b.giro - a.giro);
+    const geral = _giroAteOntem(filtered);
+    titulo.innerHTML += parcialG ? ' <span style="font-weight:500;color:var(--slate);font-size:13px">(hoje, parcial)</span>' : ` <span style="font-weight:500;color:var(--slate);font-size:13px">(até ontem · ${dF} dias)</span>`;
     resumo.innerHTML = chip(fmtN(geral.valor, 1), 'média da rede') + chip(fmtN(META, 1), 'meta ideal') + chip(linhas.filter(l => l.giro < META).length, 'PDVs abaixo da meta');
     const max = Math.max(META, ...linhas.map(l => l.giro));
     html = `<div class="drill-row cab"><span></span><span>PDV</span><span class="drill-num">Ciclos</span><span class="drill-num">Máquinas</span><span class="drill-num">Ciclos/máq/dia</span></div>` +
@@ -3818,20 +3863,18 @@ function renderDetalhe() {
   }
   else if (t === 'projecao') {
     titulo.innerHTML = '<i class="fas fa-chart-line" style="color:#E9A23B"></i> Projeção de Faturamento — por PDV';
-    const now = new Date(), fy = document.getElementById('filter-year').value, fm = document.getElementById('filter-month').value;
-    const passado = (fy !== 'all' && +fy < now.getFullYear()) || (fy !== 'all' && +fy === now.getFullYear() && fm !== 'all' && +fm < now.getMonth() + 1)
-      || (dtTo && dtTo < new Date(now.getFullYear(), now.getMonth(), now.getDate()));
-    const ontem = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-    const diasMes = new Date(parseInt(fy, 10) || now.getFullYear(), parseInt(fm, 10) || (now.getMonth() + 1), 0).getDate();
-    const diasPass = Math.max(1, now.getDate() - 1), diasRest = Math.max(0, diasMes - diasPass);
-    const ate = {}; filtered.forEach(r => { const d = parseDate(r[C.data]); if (d && new Date(d.getFullYear(), d.getMonth(), d.getDate()) <= ontem) { const n = getCanonicalPdvName(r); ate[n] = (ate[n] || 0) + toNum(r[C.total]); } });
-    const linhas = agg.filter(a => a.receita > 0).map(a => { const base = ate[a.pdv] || 0, media = passado ? a.receita / dias : base / diasPass;
-      return { pdv: a.pdv, real: a.receita, media, proj: passado ? a.receita : base + media * diasRest }; }).sort((a, b) => b.proj - a.proj);
+    const P = _projecaoInfo(), passado = P.consolidado;
+    const ate = {}; P.rowsAte.forEach(r => { const n = getCanonicalPdvName(r); ate[n] = (ate[n] || 0) + toNum(r[C.total]); });
+    const nomes = new Set([...agg.filter(a => a.receita > 0).map(a => a.pdv), ...Object.keys(ate)]);
+    const realDe = Object.fromEntries(agg.map(a => [a.pdv, a.receita]));
+    const linhas = [...nomes].map(pdv => { const base = ate[pdv] || 0, real = realDe[pdv] || 0, media = passado ? real / Math.max(1, dias) : (P.passados ? base / P.passados : 0);
+      return { pdv, real, media, proj: passado ? real : base + media * P.restantes }; }).filter(l => l.real > 0 || l.proj > 0).sort((a, b) => b.proj - a.proj);
     const tp = linhas.reduce((s, l) => s + l.proj, 0), tm = linhas.reduce((s, l) => s + l.media, 0), max = linhas.length ? linhas[0].proj : 1;
-    resumo.innerHTML = chip(fmtBRL(tp), passado ? 'faturamento consolidado' : 'projeção do mês') + chip(fmtBRL(tm), 'média diária da rede') + chip(passado ? 'Fechado' : diasRest, passado ? 'período encerrado' : 'dias restantes');
+    const rotH = P.escopo === 'ano' ? 'projeção do ano' : P.escopo === 'mes' ? 'projeção do mês' : 'projeção do período';
+    resumo.innerHTML = chip(fmtBRL(tp), passado ? 'faturamento consolidado' : rotH) + chip(fmtBRL(tm), 'média diária até ontem') + chip(passado ? 'Fechado' : P.restantes, passado ? 'período encerrado' : `dias restantes até ${_fmtDataCurta(P.fim)}`);
     html = `<div class="drill-row cab"><span></span><span>PDV</span><span class="drill-num">Realizado</span><span class="drill-num">Média/dia</span><span class="drill-num">${passado ? 'Consolidado' : 'Projeção'}</span></div>` +
       linhas.map(l => _linhaPdv(l.pdv, '', [fmtBRL(l.real), fmtBRL(l.media), `${fmtBRL(l.proj)}${_barra(l.proj, max)}`])).join('') +
-      `<div class="drill-rodape" style="padding:10px 14px">${passado ? 'Período encerrado: valores consolidados.' : `Projeção = realizado até ontem + média diária até ontem × ${diasRest} dias restantes.`}</div>`;
+      `<div class="drill-rodape" style="padding:10px 14px">${passado ? 'Período encerrado: valores consolidados.' : `Projeção = faturamento até ontem (${P.passados} dias) + média diária até ontem × ${P.restantes} dias restantes até ${_fmtDataCurta(P.fim)}.`}</div>`;
   }
   else if (t === 'vendas') {
     titulo.innerHTML = '<i class="fas fa-bullseye" style="color:#0E2A47"></i> Vendas no período — meta por PDV';
@@ -3945,7 +3988,7 @@ function renderTicker() {
   allRows.forEach(r => { const d = r[C.data]; if ((d !== hojeS && d !== ontemS) || !_passaFiltrosAtivos(r)) return;
     const v = toNum(r[C.total]), c = isCredito(r) ? 0 : 1; if (d === hojeS) { fh += v; ch += c; } else { fo += v; co += c; } });
   itens.push(_tkItem('HOJE', fmtBRL(fh), `${ch} vendas · ontem ${fmtBRL(fo)}`, "abrirDetalhe('hoje')"));
-  itens.push(_tkItem('PROJEÇÃO DO MÊS', _tkTxt('kpi-projection-val'), '', "abrirDetalhe('projecao')"));
+  itens.push(_tkItem('PROJEÇÃO', _tkTxt('kpi-projection-val'), '', "abrirDetalhe('projecao')"));
   const pctMeta = parseFloat(_tkTxt('kpi-sales-pct-txt')) || 0;
   itens.push(_tkItem('META DE VENDAS', `${pctMeta}%`, _tkVar(pctMeta - 100) + ' <span class="tk-sub">ritmo</span>', "abrirDetalhe('vendas')", pctMeta < 65));
   itens.push(_tkItem('TICKET MÉDIO', _tkTxt('kpi-ticket-val'), `RevPAM ${_tkTxt('kpi-revpam-val')}`, "abrirDetalhe('ticket')"));
@@ -3988,7 +4031,7 @@ const _renderAllSemTicker = renderAll;
 renderAll = function () { _renderAllSemTicker(); try { renderTicker(); } catch (e) { console.error('ticker', e); } };
 
 function _syncBotoesMes() {
-  const y = document.getElementById('filter-year').value, m = document.getElementById('filter-month').value;
+  const y = FSEL.anos.size === 0 ? 'all' : (_anoUnico() !== null ? String(_anoUnico()) : 'multi'), m = FSEL.meses.size === 0 ? 'all' : (_mesUnico() !== null ? String(_mesUnico()) : 'multi');
   if (dtFrom || dtTo || document.getElementById('date-start').value || document.getElementById('date-end').value) return;
   const n = new Date(), ant = new Date(n.getFullYear(), n.getMonth() - 1, 1);
   let alvo = null;
@@ -4014,7 +4057,7 @@ const _NIVEL = { urgente: 0, atencao: 1, oportunidade: 2, info: 3, ok: 4 };
 const _NIVEL_ROT = { urgente: 'Urgente', atencao: 'Atenção', oportunidade: 'Oportunidade', info: 'Acompanhar', ok: 'Saudável' };
 function _tipoNegocio(custo) { return custo.tipo === 'CONDO' ? 'CONDO' : (/extra/i.test(custo.pdv) ? 'GPA' : 'RUA'); }
 function _tendenciasPorPdv() {
-  const chave = allRows.length + '|' + (document.getElementById('filter-nucleo') || {}).value;
+  const chave = allRows.length + '|' + nucleoAtual();
   if (_tendCache.chave !== chave) {
     let t = []; try { t = renderTrends() || []; } catch (e) { console.error('tendências', e); }
     _tendCache = { chave, mapa: Object.fromEntries(t.map(x => [x.pdv, x])) };
@@ -4063,16 +4106,20 @@ function _somar(ls) {
 function renderResultados() {
   if (currentPage !== 'resultados' || !document.getElementById('res-kpis')) return;
   const { dias, linhas } = _montarLinhasResultado(); _resLinhas = linhas;
-  const T = _somar(linhas), giroRede = T.maq ? T.ciclos / T.maq / dias : 0;
-  document.getElementById('res-periodo').textContent = `${dias} dia${dias > 1 ? 's' : ''} no período filtrado · ${linhas.length} PDVs · use os filtros do topo para mudar o período`;
+  const T = _somar(linhas), giroRede = T.maq ? T.ciclos / T.maq / dias : 0, parcial = _finBaseAteOntem().parcial;
+  document.getElementById('res-periodo').textContent = `${_rotuloPeriodo()} · ${parcial ? 'hoje (parcial)' : `até ontem (${dias} dia${dias > 1 ? 's' : ''} fechados)`} · ${linhas.length} PDVs · use os filtros do topo para mudar o período`;
+  const PR = _finProjecao(), hz = PR ? (PR.P.escopo === 'mes' ? 'do mês' : PR.P.escopo === 'ano' ? 'do ano' : 'do período') : '';
+  const kProj = !PR ? '' : PR.P.consolidado
+    ? `<div class="res-kpi ${PR.resultado >= 0 ? 'pos' : 'neg'}"><div class="rot">Resultado ${hz} (fechado)</div><div class="val">${fmtBRL(PR.resultado)}</div><div class="sub">Período encerrado · receita ${fmtBRL(PR.receita)}</div></div>`
+    : `<div class="res-kpi ${PR.resultado >= 0 ? 'pos' : 'neg'}"><div class="rot">Resultado projetado ${hz}</div><div class="val">${fmtBRL(PR.resultado)}</div><div class="sub">Receita proj. ${fmtBRL(PR.receita)} · margem ${fmtN(PR.receita > 0 ? PR.resultado / PR.receita * 100 : 0, 1)}% · média de ${PR.P.passados} dia${PR.P.passados > 1 ? 's' : ''} até ontem, ${PR.P.restantes} rest. até ${_fmtDataCurta(PR.P.fim)}</div></div>`;
   const k = (rot, val, sub, cls) => `<div class="res-kpi ${cls || ''}"><div class="rot">${rot}</div><div class="val">${val}</div><div class="sub">${sub}</div></div>`;
   document.getElementById('res-kpis').innerHTML =
     k('Receita', fmtBRL(T.receita), `${T.ciclos.toLocaleString('pt-BR')} ciclos`) +
     k('Custos (produto, água, luz e fixos)', fmtBRL(T.custos), `${T.receita > 0 ? fmtN(T.custos / T.receita * 100, 1) : '0'}% da receita`) +
-    k('Resultado líquido', fmtBRL(T.resultado), T.resultado >= 0 ? 'Lucro no período' : 'Prejuízo no período', T.resultado >= 0 ? 'pos' : 'neg') +
+    k('Resultado líquido', fmtBRL(T.resultado), `${T.resultado >= 0 ? 'Lucro' : 'Prejuízo'} ${parcial ? 'de hoje (parcial)' : 'até ontem'}`, T.resultado >= 0 ? 'pos' : 'neg') + kProj +
     k('Margem líquida', `${fmtN(T.margem, 1)}%`, 'Resultado ÷ receita', T.margem >= 15 ? 'pos' : T.margem < 0 ? 'neg' : '') +
     k('PDVs no prejuízo', `${T.neg} de ${T.n}`, T.neg ? 'Veja as ações abaixo' : 'Todos no azul', T.neg ? 'neg' : 'pos') +
-    k('giro da rede', fmtN(giroRede, 1), 'ciclos por máquina por dia (meta 2,5)', giroRede >= 2.5 ? 'pos' : '');
+    k('giro da rede', fmtN(giroRede, 1), `ciclos/máq/dia ${parcial ? 'hoje (parcial)' : 'até ontem'} (meta 2,5)`, giroRede >= 2.5 ? 'pos' : '');
 
   // Por tipo de negócio
   document.getElementById('res-tipos').innerHTML = Object.entries(_TIPOS_NEG).map(([cod, info]) => {
@@ -4144,7 +4191,7 @@ renderFinanceiro = function () { _renderFinanceiroBase(); try { renderResultados
 // PERGUNTE AO PAINEL — entende perguntas em português e responde com os dados
 // (roda no próprio navegador, sem enviar dados para fora)
 // ══════════════════════════════════════════════════════
-const QA_SUGESTOES = ['Quantas fichas vendemos este mês?', 'Onde tem mais secagens do que lavagens?', 'Quais PDVs estão no prejuízo?', 'Top 5 em faturamento no mês passado',
+const QA_SUGESTOES = ['Quanto tem de combo Lav+Sec por PDV?', 'Quantas fichas vendemos este mês?', 'Onde tem mais secagens do que lavagens?', 'Quais PDVs estão no prejuízo?', 'Top 5 em faturamento no mês passado',
   'Qual PDV tem o menor giro?', 'Quais PDVs estão sem venda?', 'Como está o Rio Branco?', 'Horário de pico nos condomínios', 'giro abaixo de 1,5', 'Quanto faturamos hoje?'];
 function _qaNorm(t) { return (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[?!.;]/g, ' ').replace(/\s+/g, ' ').trim(); }
 function _qaFmtD(d) { return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; }
@@ -4168,14 +4215,7 @@ function _qaPeriodo(q) {
   if (anoM) return { a: ini(+anoM[1], 0, 1), b: fim(+anoM[1], 11, 31), rot: `ano de ${anoM[1]}` };
   return null;
 }
-function _qaRotuloFiltro() {
-  const ds = document.getElementById('date-start').value, de = document.getElementById('date-end').value;
-  const fy = document.getElementById('filter-year').value, fm = document.getElementById('filter-month').value;
-  if (ds || de) return `${ds || 'início'} a ${de || 'hoje'}`;
-  if (fy !== 'all' && fm !== 'all') return `${_QA_MESES[+fm - 1].replace('marco', 'março')}/${fy}`;
-  if (fy !== 'all') return `ano de ${fy}`;
-  return 'todo o período';
-}
+function _qaRotuloFiltro() { return _rotuloPeriodo(); }
 function _qaSegmento(q) {
   if (/\b(gpa|extras?)\b/.test(q)) return 'GPA';
   if (/condomini/.test(q)) return 'CONDO';
@@ -4238,7 +4278,24 @@ function _qaResponder(perguntaOriginal) {
   if (!q || /^(ajuda|help|o que (voce|vc) sabe|exemplos?)$/.test(q))
     return resp('Posso responder sobre faturamento, vendas, ciclos, lavagens, secagens, giro, ticket, resultado e PDVs parados — por PDV, por tipo (GPA, rua, condomínio) e por período (hoje, ontem, este mês, mês passado, um mês pelo nome).', '', '');
 
-  // 0) Fichas (moedas) e app da Speed Queen (SQI)
+  // 0) Combo Lav+Sec (lavagem seguida de secagem pelo mesmo cliente)
+  if (/(combo|lav ?\+ ?sec|lavagem e secagem|lava e seca|lavou e secou|lavar e secar)/.test(q)) {
+    const pdvC = _qaPdvCitado(q), set = _detectarCombos(D.rows), m = {};
+    D.rows.forEach(r => { if (set.has(r) && isMaqWash(r)) { const n = getCanonicalPdvName(r); m[n] = (m[n] || 0) + 1; } });
+    const ls = D.lista.filter(a => (!pdvC || a.pdv === pdvC) && a.ciclos > 0).map(a => { const c = m[a.pdv] || 0;
+      return { ...a, combos: c, pctCiclos: a.ciclos ? c * 2 / a.ciclos * 100 : 0, pctLav: a.lav ? c / a.lav * 100 : 0 }; })
+      .sort((a, b) => b.pctCiclos - a.pctCiclos || b.combos - a.combos);
+    if (!ls.length) return resp(`Sem ciclos ${pdvC ? 'em ' + pdvC + ' ' : ''}no período.`);
+    const T = ls.reduce((s, a) => { s.c += a.combos; s.ci += a.ciclos; s.l += a.lav; return s; }, { c: 0, ci: 0, l: 0 });
+    const pct = v => fmtN(v, 1) + '%';
+    return resp(`Combo Lav+Sec: ${T.c.toLocaleString('pt-BR')} sessões = ${(T.c * 2).toLocaleString('pt-BR')} ciclos, ${pct(T.ci ? T.c * 2 / T.ci * 100 : 0)} dos ${T.ci.toLocaleString('pt-BR')} ciclos${pdvC ? ' — ' + pdvC : ''}`,
+      _qaTabela(['PDV', 'Combos', 'Ciclos em combo', '% dos ciclos', '% das lavagens'], ls.map(a => ({ pdv: a.pdv,
+        cols: [a.pdv, a.combos.toLocaleString('pt-BR'), `${(a.combos * 2).toLocaleString('pt-BR')} de ${a.ciclos.toLocaleString('pt-BR')}`, { v: pct(a.pctCiclos), cls: a.pctCiclos >= 30 ? 'pos' : '' }, pct(a.pctLav)] }))
+        .concat([{ cols: [{ v: '<b>Total</b>' }, { v: `<b>${T.c.toLocaleString('pt-BR')}</b>` }, { v: `<b>${(T.c * 2).toLocaleString('pt-BR')} de ${T.ci.toLocaleString('pt-BR')}</b>` }, { v: `<b>${pct(T.ci ? T.c * 2 / T.ci * 100 : 0)}</b>` }, { v: `<b>${pct(T.l ? T.c / T.l * 100 : 0)}</b>` }] }])),
+      nota + ' Combo = uma lavagem seguida de uma secagem no mesmo PDV, pelo mesmo cliente, entre 25 e 95 min depois. Cada combo soma 2 ciclos.');
+  }
+
+  // 0b) Fichas (moedas) e app da Speed Queen (SQI)
   if (/(ficha|moeda|\bsqi\b|speed ?queen|sq insights)/.test(q)) {
     const pdvF = _qaPdvCitado(q);
     const sq = D.rows.filter(r => { const pg = (r[C.pagamento] || '').toUpperCase(); return (pg === 'MOEDA' || pg === 'APLICATIVO') && String(r[C.nsu] || '').startsWith('SQ-') && (!pdvF || getCanonicalPdvName(r) === pdvF); });
@@ -4276,7 +4333,7 @@ function _qaResponder(perguntaOriginal) {
     return resp(ls.length ? `${ls.length} PDV${ls.length > 1 ? 's' : ''} ${neg ? 'no prejuízo' : 'com lucro'}, somando ${fmtBRL(tot)}:` : `Nenhum PDV ${neg ? 'no prejuízo' : 'com lucro'} no período.`,
       ls.length ? _qaTabela(['PDV', 'Receita', 'Custos', 'Resultado', 'Margem'], ls.map(({ custo, calc }) => ({ pdv: custo.pdv,
         cols: [custo.pdv, fmtBRL(calc.receita), fmtBRL(calc.totalCustos), { v: fmtBRL(calc.resultado), cls: calc.resultado < 0 ? 'neg' : 'pos' }, fmtN(calc.margemLiq, 1) + '%'] }))) : '',
-      `Resultado usa o período filtrado no painel (${_qaRotuloFiltro()})${rotSeg}. Para outro mês, mude o filtro no topo.`);
+      `Resultado usa o período filtrado no painel (${_qaRotuloFiltro()}), até ontem${rotSeg}. Para outro mês, mude o filtro no topo.`);
   }
   // 3) Sem venda / parados
   if (/(sem venda|sem vender|parad|inativ|nao vend|nao esta vendendo|fora do ar)/.test(q)) {
@@ -4354,7 +4411,7 @@ function _qaResponder(perguntaOriginal) {
     const extra = m === 'receita' ? ['Ciclos', a => a.ciclos.toLocaleString('pt-BR')] : ['Faturamento', a => fmtBRL(a.receita)];
     return resp(`${asc ? 'Menor' : 'Maior'} ${_QA_MET[m].rot.toLowerCase()}: ${curto(ls[0].pdv)} (${_QA_MET[m].f(ls[0][m])}).`,
       _qaTabela(['PDV', _QA_MET[m].rot, extra[0]], ls.map(a => ({ pdv: a.pdv, cols: [a.pdv, { v: _QA_MET[m].f(a[m]), cls: (m === 'resultado' && a[m] < 0) ? 'neg' : '' }, extra[1](a)] }))),
-      (m === 'resultado' || m === 'margem') ? `Resultado usa o período filtrado no painel (${_qaRotuloFiltro()})${rotSeg}.` : nota);
+      (m === 'resultado' || m === 'margem') ? `Resultado usa o período filtrado no painel (${_qaRotuloFiltro()}), até ontem${rotSeg}.` : nota);
   }
   return resp('Não entendi essa pergunta. Tente um destes formatos:', `<div class="qa-sug">${QA_SUGESTOES.map(s => `<button type="button" onclick="perguntar('${s.replace(/'/g, "\\'")}')">${s}</button>`).join('')}</div>`, '');
 }
@@ -4367,6 +4424,7 @@ function abrirPerguntas() {
   setTimeout(() => document.getElementById('qa-input').focus(), 50);
 }
 const QA_SUG_TOPO = [
+  ['fa-link', 'Quanto tem de combo Lav+Sec por PDV?', 'combo'],
   ['fa-coins', 'Quantas fichas vendemos este mês?', 'fichas SQI'],
   ['fa-mobile-screen', 'Vendas pelo app da Speed Queen no mês passado', 'app SQI'],
   ['fa-scale-unbalanced', 'Onde tem mais secagens do que lavagens?', 'mix'],
@@ -4657,9 +4715,16 @@ function setFinView(mode) {
   if (mode === 'table') renderFinanceiro();
 }
 
-function getFilteredPdvData() {
-  const diasPeriodo = getFilteredDaysCount(), mainPdv = document.getElementById('filter-pdv').value, pdvMap = {};
-  filtered.forEach(r => {
+// Financeiro segue a mesma regra do giro: só dias fechados (até ontem). Sem dia fechado no filtro (ex.: "Hoje") → hoje parcial.
+function _finBaseAteOntem() {
+  const dias = _diasFechados(), hojeS = getTodayStr();
+  if (dias > 0) return { rows: filtered.filter(r => r[C.data] !== hojeS), dias, parcial: false };
+  return { rows: filtered, dias: 1, parcial: true };
+}
+function getFilteredPdvData() { const B = _finBaseAteOntem(); const o = _pdvDataDe(B.rows, B.dias); o.parcial = B.parcial; return o; }
+function _pdvDataDe(rows, diasPeriodo) {
+  const mainPdv = document.getElementById('filter-pdv').value, pdvMap = {};
+  rows.forEach(r => {
     let maqName = normalizePdvName((r[C.maquina] || '').trim()); if (/^\d+$/.test(maqName)) maqName = normalizePdvName((r[0] || maqName).trim()); if (!maqName) return;
     if (!pdvMap[maqName]) pdvMap[maqName] = {wash:0, dry:0, receita:0};
     const cycles = getRowCycles(r); if (isMaqWash(r)) pdvMap[maqName].wash += cycles; else if (isMaqDry(r)) pdvMap[maqName].dry += cycles; pdvMap[maqName].receita += toNum(r[C.total]);
@@ -4682,6 +4747,18 @@ function getFilteredPdvData() {
   });
   if (mainPdv !== 'all') result = result.filter(x => x.custo.pdv === mainPdv || (x.custo.pdv.match(/^(\d+#)/) && mainPdv.toLowerCase().startsWith(x.custo.pdv.match(/^(\d+#)/)[1].toLowerCase())));
   result.sort((a,b) => b.calc.receita - a.calc.receita); return {result, diasPeriodo};
+}
+
+// Projeção financeira: dias fechados até ontem projetados até o fim do mês / ano / período (mesma regra do card Projeção)
+function _finProjecao() {
+  const P = _projecaoInfo(), tot = P.passados + P.restantes;
+  const somar = res => res.reduce((s, { calc }) => { s.receita += calc.receita; s.custos += calc.totalCustos; s.resultado += calc.resultado; return s; }, { receita: 0, custos: 0, resultado: 0 });
+  if (!P.passados) return null;
+  const base = _pdvDataDe(P.rowsAte, P.passados).result;
+  if (P.consolidado) return { ...somar(base), P };
+  const f = tot / P.passados;
+  const proj = base.map(({ custo, calc }) => ({ custo, calc: calcCustoPDV(custo, calc.washCycles * f, calc.dryCycles * f, calc.receita * f, tot) }));
+  return { ...somar(proj), P };
 }
 
 let _finBaseSnapshot = null;
@@ -4778,9 +4855,8 @@ let _reportData = null;
 function openReportModal() {
   const rawData = getFilteredPdvData(), result = rawData.result || rawData, diasPeriodo = rawData.diasPeriodo || getFilteredDaysCount();
   _reportData = {result, diasPeriodo};
-  const fv = document.getElementById('date-start').value, tv = document.getElementById('date-end').value, fy = document.getElementById('filter-year').value, fm = document.getElementById('filter-month').value;
-  const periodoLabel = (fv && tv) ? `${fv} a ${tv}` : (fy !== 'all' && fm !== 'all') ? `${['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][parseInt(fm)-1]}/${fy}` : (fy !== 'all') ? `Ano ${fy}` : 'Todo o período';
-  document.getElementById('report-modal-subtitle').textContent = `${result.length} PDVs · ${diasPeriodo} dias · Período: ${periodoLabel}`;
+  const periodoLabel = _rotuloPeriodo();
+  document.getElementById('report-modal-subtitle').textContent = `${result.length} PDVs · ${rawData.parcial ? 'hoje (parcial)' : `até ontem (${diasPeriodo} dias fechados)`} · Período: ${periodoLabel}`;
   document.getElementById('report-footer-date').textContent = `Gerado em ${new Date().toLocaleString('pt-BR')}`;
   let totR=0, totCMV=0, totOPEX=0, totRes=0, totCic=0, neg=0;
   result.forEach(({calc}) => { totR += calc.receita; totCMV += calc.totalCMV; totOPEX += calc.totalOPEX; totRes += calc.resultado; totCic += (calc.washCycles + calc.dryCycles); if (calc.resultado < 0) neg++; });
@@ -4871,13 +4947,8 @@ function _primeiraData() {
 }
 function _isoData(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function getWeatherPeriod() {
-  const hoje = new Date(), fy = document.getElementById('filter-year').value, fm = document.getElementById('filter-month').value;
-  let ini, fim;
-  if (dtFrom || dtTo) { ini = dtFrom || _primeiraData(); fim = dtTo || hoje; }                       // De/Até, Hoje, Ontem, 7d, 15d
-  else if (fy !== 'all' && fm !== 'all') { ini = new Date(+fy, +fm - 1, 1); fim = new Date(+fy, +fm, 0); } // Este mês, Mês anterior, Ano+Mês
-  else if (fy !== 'all') { ini = new Date(+fy, 0, 1); fim = new Date(+fy, 11, 31); }                  // só o ano
-  else if (fm !== 'all') { ini = new Date(hoje.getFullYear(), +fm - 1, 1); fim = new Date(hoje.getFullYear(), +fm, 0); }
-  else { ini = _primeiraData(); fim = hoje; }                                                          // Ver Tudo
+  const hoje = new Date(), iv = _intervalosPeriodo();
+  let ini = iv[0][0], fim = iv.reduce((m, x) => x[1] > m ? x[1] : m, iv[0][1]);
   if (fim > hoje) fim = hoje;
   if (ini > fim) ini = new Date(fim);
   const limite = new Date(fim); limite.setFullYear(limite.getFullYear() - 3); if (ini < limite) ini = limite; // no máximo 3 anos
