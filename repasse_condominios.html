@@ -836,7 +836,6 @@ h1, h2, h3, .kpi-value, .condo-stat-val, .condo-repasse-val, .chart-title, .tabl
 .btn-page.active { background: var(--ink); border-color: var(--ink); color: #fff; }
 
 .brand-icon.brand-logo-img{width:56px;height:56px;border-radius:0;background:none;padding:0;box-shadow:none;display:block}
-.tl-rodape{text-align:center;font-size:12px;color:var(--slate);padding:6px 0 18px}.tl-rodape strong{color:var(--ink)}.tl-rodape a{color:var(--aqua-d);font-weight:600;text-decoration:none}.tl-rodape a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -1199,7 +1198,6 @@ h1, h2, h3, .kpi-value, .condo-stat-val, .condo-repasse-val, .chart-title, .tabl
     </div>
   </section>
 
-  <footer class="tl-rodape">Desenvolvido e criado por <strong>TabaLabs</strong> · <a href="https://tabalabs.dev" target="_blank" rel="noopener">tabalabs.dev</a></footer>
 </div>
 
 <script>
@@ -1217,7 +1215,8 @@ const MATRICULAS_YOU_GO = {
   '359479550': { torre: 'You Go 2', maquina: 'Lavadora' },
   '707317086': { torre: 'You Go 2', maquina: 'Secadora' },
   '707317126': { torre: 'You Go 3', maquina: 'Lavadora' },
-  '707317098': { torre: 'You Go 3', maquina: 'Secadora' }
+  '707317098': { torre: 'You Go 3', maquina: 'Secadora' },
+  '707321962': { torre: 'You Go 2', maquina: 'Secadora' }   // terminal novo desde 22/10/2026
 };
 
 const MOLA_TIPO_MAP = {
@@ -1517,15 +1516,23 @@ function extractResidentAndApt(userRaw, nsuRaw, condoKey) {
   };
 }
 
+// You Go: os terminais (matrículas PayBlu) trocaram de máquina em 22/10/2026.
+// Papéis conferidos pelo uso real (quem lava primeiro e seca depois, mesmo morador, 25–95 min).
+const YOUGO_LAV_ATE_21OUT26 = new Set(['359479550', '707317086', '707317126']);
+const YOUGO_LAV_DESDE_22OUT26 = new Set(['359476934', '707316858', '707317086']);
+const YOUGO_TERMINAIS = new Set(['359476934', '707316858', '359479550', '707317086', '707317126', '707317098', '707321962']);
+function tipoMatriculaYouGo(matr, dataStr) {
+  matr = String(matr || '').trim(); if (!YOUGO_TERMINAIS.has(matr)) return null;
+  const p = String(dataStr || '').split('/'); const ymd = p.length === 3 ? (+p[2]) * 10000 + (+p[1]) * 100 + (+p[0]) : 0;
+  const lav = ymd >= 20261022 ? YOUGO_LAV_DESDE_22OUT26 : YOUGO_LAV_ATE_21OUT26;
+  return lav.has(matr) ? 'Lavadora' : 'Secadora';
+}
 // Detecta tipo de máquina (Lavadora / Secadora)
 function detectMachineType(row) {
   const matr = (row[21] || '').trim();
   if (MATRICULAS_YOU_GO[matr]) {
-    return {
-      type: MATRICULAS_YOU_GO[matr].maquina,
-      torre: MATRICULAS_YOU_GO[matr].torre,
-      isWash: MATRICULAS_YOU_GO[matr].maquina === 'Lavadora'
-    };
+    const tipo = tipoMatriculaYouGo(matr, row[11]) || MATRICULAS_YOU_GO[matr].maquina;
+    return { type: tipo, torre: MATRICULAS_YOU_GO[matr].torre, isWash: tipo === 'Lavadora' };
   }
 
   const prod = (row[5] || '').toUpperCase();

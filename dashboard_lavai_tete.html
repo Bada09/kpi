@@ -2113,6 +2113,17 @@ const MATRICULA_PDV_MAP = {
   '707321962': { pdv: '34# Gestão You Go Vila Mariana', torre: 'You Go 2', maquina: 'Lavadora' },
 };
 
+// You Go: os terminais (matrículas PayBlu) trocaram de máquina em 22/10/2026.
+// Papéis conferidos pelo uso real (quem lava primeiro e seca depois, mesmo morador, 25–95 min).
+const YOUGO_LAV_ATE_21OUT26 = new Set(['359479550', '707317086', '707317126']);
+const YOUGO_LAV_DESDE_22OUT26 = new Set(['359476934', '707316858', '707317086']);
+const YOUGO_TERMINAIS = new Set(['359476934', '707316858', '359479550', '707317086', '707317126', '707317098', '707321962']);
+function tipoMatriculaYouGo(matr, dataStr) {
+  matr = String(matr || '').trim(); if (!YOUGO_TERMINAIS.has(matr)) return null;
+  const p = String(dataStr || '').split('/'); const ymd = p.length === 3 ? (+p[2]) * 10000 + (+p[1]) * 100 + (+p[0]) : 0;
+  const lav = ymd >= 20261022 ? YOUGO_LAV_DESDE_22OUT26 : YOUGO_LAV_ATE_21OUT26;
+  return lav.has(matr) ? 'Lavadora' : 'Secadora';
+}
 function enrichRowsFromMatricula(rows) {
   return rows.map(r => {
     while (r.length < 23) r.push('');
@@ -2120,7 +2131,7 @@ function enrichRowsFromMatricula(rows) {
     const info = MATRICULA_PDV_MAP[matricula];
     if (info) {
       r[C.maquina] = info.pdv;
-      r[C.produto] = info.maquina; 
+      r[C.produto] = tipoMatriculaYouGo(matricula, r[C.data]) || info.maquina;
       r[C.torre]   = info.torre;
     }
     if (!r[C.torre]) r[C.torre] = '';
