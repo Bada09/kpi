@@ -2919,11 +2919,13 @@ function renderKPIs(){
   document.getElementById('kpi-revenue-delta').innerHTML = prevDeltaHtml;
 
   const pdvsAtivos = new Set(); let totalTorres = 0;
+  // Parque no fim do período (ou hoje): torres que existiam nesse dia
+  const _ivP = _intervalosPeriodo(), _refParque = Math.min(_dia(new Date()).getTime(), _ivP.reduce((m, x) => Math.max(m, _dia(x[1]).getTime()), 0));
   filtered.forEach(r => {
     const pdv = normalizePdvName((r[C.maquina] || '').trim());
     if (!pdv) return;
     const custoObj = findCustoPDV(pdv), nome = custoObj ? custoObj.pdv : getCanonicalPdvName(r);
-    if (!pdvsAtivos.has(nome)) { pdvsAtivos.add(nome); totalTorres += custoObj ? (custoObj.stack || 1) : 1; }
+    if (!pdvsAtivos.has(nome)) { pdvsAtivos.add(nome); const tq = _torresNoDia(nome, _refParque); totalTorres += tq ? tq : custoObj ? (custoObj.stack || 1) : 1; }
   });
   const totalMaquinas = totalTorres * 2;
   document.getElementById('kpi-pdvs-val').textContent = pdvsAtivos.size.toLocaleString('pt-BR');
@@ -3414,7 +3416,7 @@ function renderPdvList(){
     const cycles = getRowCycles(r);
     if (!pdvs[maquina]) {
       const custo = findCustoPDV(maquina);
-      const maqs = custo ? custo.stack * 2 : 2;
+      const maqs = _stackMedio(maquina, custo ? custo.stack : 1) * 2;
       pdvs[maquina] = { name: maquina, revenue: 0, wash: 0, dry: 0, totalCycles: 0, ciclosFech: 0, maquinas: maqs, prevRev: 0 };
     }
     pdvs[maquina].revenue += _rv(r);
@@ -3802,6 +3804,85 @@ function isParceria(nome) {
   const n = String(nome || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   return PDVS_PARCERIA.includes(n);
 }
+// ── Histórico de torres por PDV (planilha "Local Interno Máquinas" + ajustes vistos nos dados) ──
+// [início, fim (null = ativa), nome]. Ajustes: 31# PUQ, 21# Graça e 22# Limeira seguem as datas em que os
+// terminais de cada torre aparecem/somem nas vendas (as torres saídas de Graça e Limeira foram para o PUQ em 13/03/2026).
+const TORRES_HIST = {
+  '1': [["2020-11-10", null, "Itaquera 1"], ["2020-11-10", null, "Itaquera 2"]],
+  '2': [["2020-12-09", null, "Rego Freitas 1"], ["2023-02-17", null, "Rego Freitas 2"]],
+  '3': [["2021-11-29", null, "Rio Branco 1"], ["2023-02-18", null, "Rio Branco 2"], ["2023-10-09", null, "Rio Branco 3"]],
+  '4': [["2021-12-04", null, "Palmeiras 1"]],
+  '5': [["2022-04-16", null, "Glicério 1"], ["2022-07-29", null, "Glicério 2"]],
+  '6': [["2022-05-07", "2024-10-14", "Liberdade 1"]],
+  '7': [["2022-05-30", null, "Maria Luiza 1"]],
+  '8': [["2022-08-11", null, "Jacu Pessego 1"]],
+  '9': [["2022-09-01", "2023-10-28", "Santa Catarina 1"], ["2022-09-01", "2023-03-23", "Santa Catarina 2"]],
+  '10': [["2022-08-20", null, "Vila Mariana 1"], ["2022-08-20", null, "Vila Mariana 2"]],
+  '11': [["2022-07-20", null, "Barra Funda 1"]],
+  '12': [["2022-10-29", null, "Brooklin 1"], ["2022-10-29", "2023-09-04", "Brooklin 2"]],
+  '13': [["2022-09-22", null, "São Caetano 1"], ["2022-09-22", "2023-10-11", "São Caetano 2"]],
+  '14': [["2022-10-24", null, "São Bernardo 1"], ["2022-10-24", "2024-02-13", "São Bernardo 2"]],
+  '15': [["2022-11-25", "2024-04-14", "Veridiana 1"], ["2022-11-25", "2024-04-14", "Veridiana 2"]],
+  '16': [["2023-01-28", "2023-04-11", "Tucuruvi 1"]],
+  '17': [["2023-02-01", null, "Teotônio 1"]],
+  '18': [["2023-02-12", null, "São Miguel 1"]],
+  '19': [["2023-02-06", "2023-06-26", "Brigadeiro 1"]],
+  '20': [["2023-03-08", null, "Belenzinho 1"], ["2023-03-08", null, "Belenzinho 2"]],
+  '21': [["2023-03-23", null, "Graça 1"], ["2024-12-11", "2026-02-12", "Graça 2"]],
+  '22': [["2023-03-29", null, "Br. De Limeira 1"], ["2025-04-11", "2026-02-12", "Br. De Limeira 2"]],
+  '23': [["2023-05-10", null, "Dia 24 de Maio 1"], ["2023-09-05", null, "Dia 24 de Maio 2"]],
+  '24': [["2023-06-19", "2024-02-15", "Taipas 1"]],
+  '25': [["2023-06-28", "2024-09-17", "Bourrol 1"]],
+  '26': [["2023-10-01", null, "Grevilia 1"]],
+  '27': [["2024-02-10", null, "Smart Fit VNC 1"]],
+  '28': [["2024-02-15", null, "Smart Fit Imirim 1"]],
+  '29': [["2024-04-12", null, "Target Carlão 1"]],
+  '30': [["2024-05-17", null, "Karina 1"]],
+  '31': [["2024-08-16", null, "PUQ 1"], ["2024-08-25", null, "PUQ 2"], ["2024-10-12", "2026-03-08", "PUQ 3"], ["2025-02-13", null, "PUQ 4"], ["2025-10-17", null, "PUQ 5"], ["2026-03-13", null, "PUQ 6"]],
+  '32': [["2024-09-19", null, "Gaúcho 1"]],
+  '33': [["2024-10-15", null, "Paraisópolis 1"]],
+  '34': [["2024-11-30", null, "You Go VM 1"], ["2024-11-30", null, "You Go VM 2"], ["2024-11-30", null, "You Go VM 3"]],
+  '35': [["2024-12-31", null, "Cupecê 1"]],
+};
+
+const _isoMs = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+function _numPdv(nome) { const m = String(nome || '').match(/^\s*(\d+)\s*#/); return m ? m[1] : null; }
+let _pdvVida = null, _stackCache = {};
+function _vidaPdvs() {
+  if (_pdvVida && _pdvVida._r === allRows && _pdvVida._n === allRows.length) return _pdvVida;
+  const v = {};
+  allRows.forEach(r => { const n = _numPdv(getCanonicalPdvName(r)), ms = _rms(r); if (!n || ms === null) return;
+    const x = v[n] || (v[n] = { a: ms, b: ms }); if (ms < x.a) x.a = ms; if (ms > x.b) x.b = ms; });
+  v._r = allRows; v._n = allRows.length; _pdvVida = v; _stackCache = {}; return v;
+}
+// Quantas torres o PDV tinha nesse dia (null = PDV fora da planilha → usa o cadastro de custos)
+// Vale a partir da 1ª venda registrada; se o PDV não vende há mais de 30 dias, considera encerrado na última venda.
+function _torresNoDia(nome, ms) {
+  const n = _numPdv(nome), H = n && TORRES_HIST[n]; if (!H) return null;
+  const vida = _vidaPdvs()[n]; if (!vida) return 0;
+  const hoje = _dia(new Date()).getTime(), fimVida = vida.b < hoje - 30 * 86400000 ? vida.b : Infinity;
+  if (ms < vida.a || ms > fimVida) return 0;
+  let t = 0; H.forEach(([a, b]) => { if (ms >= _isoMs(a) && (!b || ms <= _isoMs(b))) t++; }); return t;
+}
+// Dias usados no cálculo de ciclos médios: período filtrado até ontem (ou hoje, se ainda não há dia fechado)
+function _diasGiroLista(faixa) {
+  const hoje = _dia(new Date()).getTime(), ontem = hoje - 86400000;
+  let ivs = faixa ? [faixa] : _intervalosPeriodo().map(([a, b]) => [a.getTime(), b.getTime()]);
+  const lim = !faixa && _diasFechados() === 0 ? hoje : faixa ? Math.min(faixa[1], hoje) : ontem;
+  const out = []; ivs.forEach(([a, b]) => { for (let t = _dia(new Date(a)).getTime(); t <= Math.min(b, lim); t += 86400000) out.push(t); });
+  if (!out.length) out.push(hoje); return out;
+}
+// Média de torres do PDV nos dias do período (respeita ampliações e retrações)
+function _stackMedio(nome, fallback, faixa) {
+  _vidaPdvs();
+  const dias = _diasGiroLista(faixa), k = nome + '|' + dias[0] + '|' + dias[dias.length - 1] + '|' + dias.length;
+  if (_stackCache[k] !== undefined) return _stackCache[k];
+  let v;
+  if (!TORRES_HIST[_numPdv(nome)]) v = fallback;
+  else { let soma = 0; dias.forEach(t => { soma += _torresNoDia(nome, t) || 0; }); v = soma / dias.length; if (!(v > 0)) v = fallback; }
+  _stackCache[k] = v; return v;
+}
+const _fmtMaq = m => Number.isInteger(m) ? String(m) : fmtN(m, 1);
 function calcCiclosPorMaquinaDia(rows, dias) {
   const porPdv = {};
   rows.forEach(r => {
@@ -3813,7 +3894,7 @@ function calcCiclosPorMaquinaDia(rows, dias) {
   });
   let lav = 0, sec = 0, torres = 0;
   Object.entries(porPdv).forEach(([nome, v]) => {
-    const custo = findCustoPDV(nome); lav += v.lav; sec += v.sec; torres += custo ? custo.stack : 1;
+    const custo = findCustoPDV(nome); lav += v.lav; sec += v.sec; torres += _stackMedio(nome, custo ? custo.stack : 1);
   });
   const maquinas = torres * 2, d = Math.max(1, dias || 1);
   return { lav, sec, ciclos: lav + sec, pdvs: Object.keys(porPdv).length, torres, maquinas, dias: d,
@@ -3993,14 +4074,14 @@ function renderDetalhe() {
     titulo.innerHTML = '<i class="fas fa-gauge-high" style="color:#0E2A47"></i> Ciclos médios &amp; Eficiência — utilizações por máquina/dia';
     const META = 2.5, hojeS = getTodayStr(), dF = _diasFechados(), parcialG = dF === 0, diasG = parcialG ? 1 : dF;
     const aggG = _aggPorPdv(parcialG ? filtered : filtered.filter(r => r[C.data] !== hojeS));
-    const linhas = aggG.filter(a => a.lav + a.sec > 0).map(a => { const c = findCustoPDV(a.pdv), maq = (c ? c.stack : 1) * 2;
+    const linhas = aggG.filter(a => a.lav + a.sec > 0).map(a => { const c = findCustoPDV(a.pdv), maq = _stackMedio(a.pdv, c ? c.stack : 1) * 2;
       return { pdv: a.pdv, ciclos: a.lav + a.sec, maq, giro: (a.lav + a.sec) / maq / diasG }; }).sort((a, b) => b.giro - a.giro);
     const geral = _giroAteOntem(filtered);
     titulo.innerHTML += parcialG ? ' <span style="font-weight:500;color:var(--slate);font-size:13px">(hoje, parcial)</span>' : ` <span style="font-weight:500;color:var(--slate);font-size:13px">(até ontem · ${dF} dias)</span>`;
     resumo.innerHTML = chip(fmtN(geral.valor, 1), 'média da rede (sem parcerias)') + chip(fmtN(META, 1), 'meta ideal') + chip(linhas.filter(l => l.giro < META && !isParceria(l.pdv)).length, 'PDVs abaixo da meta');
     const max = Math.max(META, ...linhas.map(l => l.giro));
     html = `<div class="drill-row cab"><span></span><span>PDV</span><span class="drill-num">Utilizações</span><span class="drill-num">Máquinas</span><span class="drill-num">Utilizações/máq/dia</span></div>` +
-      linhas.map(l => _linhaPdv(l.pdv, isParceria(l.pdv) ? '' : l.giro >= META ? '' : l.giro >= META * 0.6 ? 'warn' : 'danger', [l.ciclos.toLocaleString('pt-BR') + (isParceria(l.pdv) ? '<div class="drill-sub">parceria · fora da média</div>' : ''), l.maq,
+      linhas.map(l => _linhaPdv(l.pdv, isParceria(l.pdv) ? '' : l.giro >= META ? '' : l.giro >= META * 0.6 ? 'warn' : 'danger', [l.ciclos.toLocaleString('pt-BR') + (isParceria(l.pdv) ? '<div class="drill-sub">parceria · fora da média</div>' : ''), _fmtMaq(l.maq),
         `${fmtN(l.giro, 1)}<div class="drill-barra"><span class="${l.giro < META ? 'baixo' : ''}" style="width:${Math.min(100, l.giro / max * 100)}%"></span></div>`])).join('');
   }
   else if (t === 'faturamento') {
@@ -4029,7 +4110,7 @@ function renderDetalhe() {
   }
   else if (t === 'vendas') {
     titulo.innerHTML = '<i class="fas fa-bullseye" style="color:#0E2A47"></i> Vendas no período — meta por PDV';
-    const linhas = _uniaoEsperados(agg).map(a => { const c = findCustoPDV(a.pdv), maq = (c ? c.stack : 1) * 2, meta = Math.round(maq * 2.56 * dias);
+    const linhas = _uniaoEsperados(agg).map(a => { const c = findCustoPDV(a.pdv), maq = _stackMedio(a.pdv, c ? c.stack : 1) * 2, meta = Math.round(maq * 2.56 * dias);
       return { pdv: a.pdv, vendas: a.vendas, meta, pct: meta > 0 ? a.vendas / meta * 100 : 0 }; }).sort((a, b) => b.pct - a.pct);
     const v = linhas.reduce((s, l) => s + l.vendas, 0), abaixo = linhas.filter(l => l.pct < 65).length;
     resumo.innerHTML = chip(v.toLocaleString('pt-BR'), 'vendas no período') + chip(linhas.filter(l => l.pct >= 90).length, 'PDVs com 90%+ da meta') + chip(abaixo, 'PDVs abaixo de 65%');
@@ -4054,7 +4135,7 @@ function renderDetalhe() {
   }
   else if (t === 'ticket') {
     titulo.innerHTML = '<i class="fas fa-receipt" style="color:#5B6E82"></i> Ticket Médio &amp; RevPAM — por PDV';
-    const linhas = agg.filter(a => a.lav + a.sec > 0).map(a => { const c = findCustoPDV(a.pdv), maq = (c ? c.stack : 1) * 2, ci = a.lav + a.sec;
+    const linhas = agg.filter(a => a.lav + a.sec > 0).map(a => { const c = findCustoPDV(a.pdv), maq = _stackMedio(a.pdv, c ? c.stack : 1) * 2, ci = a.lav + a.sec;
       return { pdv: a.pdv, ticket: a.receita / ci, revpam: a.receita / maq / dias, ciclos: ci, receita: a.receita, maq }; }).sort((a, b) => b.revpam - a.revpam);
     const R = linhas.reduce((s, l) => s + l.receita, 0), CI = linhas.reduce((s, l) => s + l.ciclos, 0), M = linhas.reduce((s, l) => s + l.maq, 0), max = linhas.length ? linhas[0].revpam : 1;
     resumo.innerHTML = chip(fmtBRL(CI ? R / CI : 0), 'ticket médio da rede') + chip(fmtBRL(M ? R / M / dias : 0), 'RevPAM (por máq/dia)') + chip(linhas.length, 'PDVs');
@@ -4164,7 +4245,7 @@ function renderTicker() {
     itens.push(_tkItem('LÍDER', agg[0].pdv.replace(/^\d+#\s*/, ''), `${fmtBRL(agg[0].receita)} · ${fmtN(agg[0].receita / tot * 100, 1)}% da rede`, "abrirDetalhe('faturamento')"));
   }
   const dias = Math.max(1, getFilteredDaysCount());
-  const abaixo = _uniaoEsperados(_aggPorPdv(filtered)).filter(a => { const c = findCustoPDV(a.pdv), meta = (c ? c.stack : 1) * 2 * 2.56 * dias; return meta > 0 && a.vendas / meta < 0.65; }).length;
+  const abaixo = _uniaoEsperados(_aggPorPdv(filtered)).filter(a => { const c = findCustoPDV(a.pdv), meta = _stackMedio(a.pdv, c ? c.stack : 1) * 2 * 2.56 * dias; return meta > 0 && a.vendas / meta < 0.65; }).length;
   if (abaixo) itens.push(_tkItem('ABAIXO DE 65% DA META', `${abaixo} PDVs`, '', "abrirDetalhe('vendas')", true));
   const cred = filtered.filter(isCredito).length;
   if (cred) itens.push(_tkItem('CRÉDITOS CONCEDIDOS', `${cred}`, 'vendas de R$ 0,00', "abrirDetalhe('faturamento')"));
@@ -4242,7 +4323,7 @@ function _acaoPdv(l) {
 function _montarLinhasResultado() {
   const { result, diasPeriodo } = getFilteredPdvData(), dias = Math.max(1, diasPeriodo || 1), tend = _tendenciasPorPdv();
   return { dias, linhas: result.map(({ custo, calc }) => {
-    const ciclos = calc.washCycles + calc.dryCycles, maq = Math.max(1, custo.stack) * 2;
+    const ciclos = calc.washCycles + calc.dryCycles, maq = _stackMedio(custo.pdv, Math.max(1, custo.stack)) * 2;
     const l = { pdv: custo.pdv, tipo: _tipoNegocio(custo), receita: calc.receita, custos: calc.totalCustos, resultado: calc.resultado,
       margem: calc.margemLiq, ciclos, maq, giro: ciclos / maq / dias, tend: tend[custo.pdv] || null,
       faltaMes: isFinite(calc.ciclosBE) ? (calc.ciclosBE - ciclos) / dias * 30 : Infinity };
@@ -4390,7 +4471,8 @@ function _qaPdvCitado(q) {
 function _qaDados(per, seg) {
   const rows = per ? allRows.filter(r => { const d = _rd(r); return d && d >= per.a && d <= per.b && _passaFiltrosAtivos(r); }) : filtered;
   const dias = per ? Math.max(1, Math.round((Math.min(per.b, new Date()) - per.a) / 86400000) + (per.b > new Date() ? 1 : 0) || 1) : Math.max(1, getFilteredDaysCount());
-  const lista = _aggPorPdv(rows).map(a => { const c = findCustoPDV(a.pdv), maq = (c ? c.stack : 1) * 2, ci = a.lav + a.sec;
+  const _fx = per ? [_dia(per.a).getTime(), _dia(per.b).getTime()] : null;
+  const lista = _aggPorPdv(rows).map(a => { const c = findCustoPDV(a.pdv), maq = _stackMedio(a.pdv, c ? c.stack : 1, _fx) * 2, ci = a.lav + a.sec;
     return { ...a, ciclos: ci, maq, giro: ci / maq / dias, ticket: ci ? a.receita / ci : 0, tipo: _qaTipoPdv(a.pdv) }; })
     .filter(a => !seg || a.tipo === seg);
   const rowsSeg = seg ? rows.filter(r => _qaTipoPdv(getCanonicalPdvName(r)) === seg) : rows;
@@ -4531,7 +4613,7 @@ function _qaResponder(perguntaOriginal) {
     const ult = _ultimaVendaPorPdv()[pdv];
     const pos = [...D.lista].sort((x, y) => y.receita - x.receita).findIndex(x => x.pdv === pdv) + 1;
     const linhas = [['Faturamento', fmtBRL(a.receita) + (pos ? ` · ${pos}º de ${D.lista.length}` : '')], ['Vendas', a.vendas.toLocaleString('pt-BR') + (a.cred ? ` (+${a.cred} créditos)` : '')],
-      ['Lavagens / secagens', `${a.lav.toLocaleString('pt-BR')} / ${a.sec.toLocaleString('pt-BR')}`], ['Ciclos médios', `${fmtN(a.giro, 1)} utilizações/máq/dia (${a.maq} máquinas)`],
+      ['Lavagens / secagens', `${a.lav.toLocaleString('pt-BR')} / ${a.sec.toLocaleString('pt-BR')}`], ['Ciclos médios', `${fmtN(a.giro, 1)} utilizações/máq/dia (${_fmtMaq(a.maq)} máquinas)`],
       ['Ticket médio', fmtBRL(a.ticket)], ['Última venda', ult ? `${_tempoDesde(ult)} (${ult.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })})` : '—']];
     if (fin && !per) linhas.push(['Resultado', `${fmtBRL(fin.resultado)} · margem ${fmtN(fin.margemLiq, 1)}%`]);
     return resp(`${pdv}`, `<table class="qa-tab"><tbody>${linhas.map(([k, v]) => `<tr onclick="filtrarPorPdv('${pdv.replace(/'/g, "\\'")}')"><td>${k}</td><td>${v}</td></tr>`).join('')}</tbody></table>`);

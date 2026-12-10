@@ -141,7 +141,7 @@ window.LAVAI_CUSTOS_PDV = [
   },
   {
     "pdv": "21# Graça Teotônio",
-    "stack": 2,
+    "stack": 1,
     "tipo": "RUA",
     "internet": 80.0,
     "mp": 100.0,
@@ -155,7 +155,7 @@ window.LAVAI_CUSTOS_PDV = [
   },
   {
     "pdv": "22# Dia - Br. De Limeira",
-    "stack": 2,
+    "stack": 1,
     "tipo": "RUA",
     "internet": 80.0,
     "mp": 100.0,
