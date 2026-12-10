@@ -9554,6 +9554,9 @@ LAVAÍ - You Go;34# Gestão You Go Vila Mariana;PayBlu (Private Label);PayBlu;PR
 LAVAÍ - You Go;34# Gestão You Go Vila Mariana;PayBlu (Private Label);PayBlu;PRIVATE LABEL;1 Pulso(s);1 Pulso(s);7,0;Não Informado;7,0;Não utilizado;10/12/2026;15:52:11;707316858;PB-707316858|10/12/2026|15:52:11;;Private Label;PayBlu;Private Label;Larissa Morais Borem - apt 83;;707316858
 LAVAÍ - You Go;34# Gestão You Go Vila Mariana;PayBlu (Private Label);PayBlu;PRIVATE LABEL;1 Pulso(s);1 Pulso(s);7,0;Não Informado;7,0;Não utilizado;10/12/2026;16:02:14;707317086;PB-707317086|10/12/2026|16:02:14;;Private Label;PayBlu;Private Label;Yasmin Azevedo - Apt 92;;707317086
 LAVAÍ - You Go;34# Gestão You Go Vila Mariana;PayBlu (Private Label);PayBlu;PRIVATE LABEL;1 Pulso(s);1 Pulso(s);7,0;Não Informado;7,0;Não utilizado;10/12/2026;16:59:20;707317098;PB-707317098|10/12/2026|16:59:20;;Private Label;PayBlu;Private Label;Yasmin Azevedo - Apt 92;;707317098
+LAVAÍ - You Go;34# Gestão You Go Vila Mariana;PayBlu (Private Label);PayBlu;PRIVATE LABEL;1 Pulso(s);1 Pulso(s);7,0;Não Informado;7,0;Não utilizado;10/12/2026;18:11:44;707317086;PB-707317086|10/12/2026|18:11:44;;Private Label;PayBlu;Private Label;Marcos Barbosa Alves - Apto 147;;707317086
+LAVAÍ - You Go;34# Gestão You Go Vila Mariana;PayBlu (Private Label);PayBlu;PRIVATE LABEL;1 Pulso(s);1 Pulso(s);7,0;Não Informado;7,0;Não utilizado;10/12/2026;18:22:38;707321962;PB-707321962|10/12/2026|18:22:38;;Private Label;PayBlu;Private Label;MAX SHUNJI TSUBAKI apto - 81;;707321962
+LAVAÍ - You Go;34# Gestão You Go Vila Mariana;PayBlu (Private Label);PayBlu;PRIVATE LABEL;1 Pulso(s);1 Pulso(s);7,0;Não Informado;7,0;Não utilizado;10/12/2026;18:24:56;707317098;PB-707317098|10/12/2026|18:24:56;;Private Label;PayBlu;Private Label;Marcus rachid bydlowski - Apt 185;;707317098
 LAVAÍ - You Go;34# Gestão You Go Vila Mariana;PayBlu;PayBlu;TEF;1 Pulso(s);1 Pulso(s);7;Não Informado;7;Não utilizado;01/06/2026;08:56:13;51SKFO85H7;51SKFO85H7;51SKFO85H7;Private Label;Private Label;Private Label;BRANA SANCTOS ALÃ BONDER apto - 44;;707317126
 LAVAÍ - You Go;34# Gestão You Go Vila Mariana;PayBlu;PayBlu;TEF;1 Pulso(s);1 Pulso(s);7;Não Informado;7;Não utilizado;01/06/2026;09:17:30;DAXV9LVF4C;DAXV9LVF4C;DAXV9LVF4C;Private Label;Private Label;Private Label;Caterina Girardi - apto 148;;707317086
 LAVAÍ - You Go;34# Gestão You Go Vila Mariana;PayBlu;PayBlu;TEF;1 Pulso(s);1 Pulso(s);7;Não Informado;7;Não utilizado;01/06/2026;09:47:11;350BMFT0BR;350BMFT0BR;350BMFT0BR;Private Label;Private Label;Private Label;BRANA SANCTOS ALÃ BONDER apto - 44;;707317098
@@ -12915,4 +12918,4 @@ Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$
   "SQInsights": `
 Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$);Total;Código Promocional;Data;Hora;Nº Logico;NSU;Autorização;Tipo Cartão;Rede;Bandeira;Usuário;Nº Cartão;Matricula`
 };
-window.LAVAI_REPASSE_ATUALIZADO = "10/12/2026 às 18:03";
+window.LAVAI_REPASSE_ATUALIZADO = "10/12/2026 às 18:43";
