@@ -3785,9 +3785,16 @@ function gerarAlerta(calc, custo) {
   return {cls:'ok', icon:'fa-circle-check', msg:`Operação saudável — margem líquida de ${fmtN(calc.margemLiq,1)}%.`};
 }
 
+// PDVs em modelo de parceria: aparecem nas listas, mas ficam fora da média de ciclos médios da rede
+const PDVS_PARCERIA = ['38# condominio imigrantes', '41# imigrantes 2'];
+function isParceria(nome) {
+  const n = String(nome || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  return PDVS_PARCERIA.includes(n);
+}
 function calcCiclosPorMaquinaDia(rows, dias) {
   const porPdv = {};
   rows.forEach(r => {
+    if (isParceria(getCanonicalPdvName(r))) return;
     const c = getRowCycles(r);
     const t = isMaqWash(r) ? 'lav' : isMaqDry(r) ? 'sec' : null; if (!t) return;
     const nome = getCanonicalPdvName(r);
@@ -3812,7 +3819,7 @@ function renderMachineCycles() {
   document.getElementById('kpi-machine-cycles-val').textContent = valStr;
   document.getElementById('kpi-machine-cycles-sub').innerHTML = r.parcial
     ? `<span>Hoje (parcial) • Meta ideal: 2,5 • ${r.pdvs} PDVs</span>`
-    : `<span>${_projecaoInfo().consolidado ? `Período fechado (${r.dias} dias)` : `Até ontem (${r.dias} dias)`} • Meta ideal: 2,5 • ${r.pdvs} PDVs • Stack médio ${r.pdvs > 0 ? fmtN(r.torres / r.pdvs, 1) : '0,0'}</span>`;
+    : `<span>${_projecaoInfo().consolidado ? `Período fechado (${r.dias} dias)` : `Até ontem (${r.dias} dias)`} • Meta ideal: 2,5 • ${r.pdvs} PDVs (sem parcerias) • Stack médio ${r.pdvs > 0 ? fmtN(r.torres / r.pdvs, 1) : '0,0'}</span>`;
   const refEl = document.getElementById('kpi-ticket-cycles-ref');
   if (refEl) refEl.textContent = valStr;
 }
@@ -3979,10 +3986,10 @@ function renderDetalhe() {
       return { pdv: a.pdv, ciclos: a.lav + a.sec, maq, giro: (a.lav + a.sec) / maq / diasG }; }).sort((a, b) => b.giro - a.giro);
     const geral = _giroAteOntem(filtered);
     titulo.innerHTML += parcialG ? ' <span style="font-weight:500;color:var(--slate);font-size:13px">(hoje, parcial)</span>' : ` <span style="font-weight:500;color:var(--slate);font-size:13px">(até ontem · ${dF} dias)</span>`;
-    resumo.innerHTML = chip(fmtN(geral.valor, 1), 'média da rede') + chip(fmtN(META, 1), 'meta ideal') + chip(linhas.filter(l => l.giro < META).length, 'PDVs abaixo da meta');
+    resumo.innerHTML = chip(fmtN(geral.valor, 1), 'média da rede (sem parcerias)') + chip(fmtN(META, 1), 'meta ideal') + chip(linhas.filter(l => l.giro < META && !isParceria(l.pdv)).length, 'PDVs abaixo da meta');
     const max = Math.max(META, ...linhas.map(l => l.giro));
     html = `<div class="drill-row cab"><span></span><span>PDV</span><span class="drill-num">Utilizações</span><span class="drill-num">Máquinas</span><span class="drill-num">Utilizações/máq/dia</span></div>` +
-      linhas.map(l => _linhaPdv(l.pdv, l.giro >= META ? '' : l.giro >= META * 0.6 ? 'warn' : 'danger', [l.ciclos.toLocaleString('pt-BR'), l.maq,
+      linhas.map(l => _linhaPdv(l.pdv, isParceria(l.pdv) ? '' : l.giro >= META ? '' : l.giro >= META * 0.6 ? 'warn' : 'danger', [l.ciclos.toLocaleString('pt-BR') + (isParceria(l.pdv) ? '<div class="drill-sub">parceria · fora da média</div>' : ''), l.maq,
         `${fmtN(l.giro, 1)}<div class="drill-barra"><span class="${l.giro < META ? 'baixo' : ''}" style="width:${Math.min(100, l.giro / max * 100)}%"></span></div>`])).join('');
   }
   else if (t === 'faturamento') {
@@ -4233,7 +4240,7 @@ function _montarLinhasResultado() {
 }
 function _somar(ls) {
   const s = { receita: 0, custos: 0, resultado: 0, ciclos: 0, maq: 0, n: ls.length, neg: 0 };
-  ls.forEach(l => { s.receita += l.receita; s.custos += l.custos; s.resultado += l.resultado; if (l.receita > 0) { s.ciclos += l.ciclos; s.maq += l.maq; } if (l.resultado < 0) s.neg++; });
+  ls.forEach(l => { s.receita += l.receita; s.custos += l.custos; s.resultado += l.resultado; if (l.receita > 0 && !isParceria(l.pdv)) { s.ciclos += l.ciclos; s.maq += l.maq; } if (l.resultado < 0) s.neg++; });
   s.margem = s.receita > 0 ? s.resultado / s.receita * 100 : 0; return s;
 }
 function renderResultados() {
@@ -4532,11 +4539,12 @@ function _qaResponder(perguntaOriginal) {
   // 7) Totais: "quanto faturamos", "total de utilizações"
   if (met && /(quanto|total|soma|quantos|quantas)/.test(q) && !/(quais|qual pdv|quem|onde|top|ranking)/.test(q)) {
     const T = D.lista.reduce((s, a) => { ['receita', 'vendas', 'ciclos', 'lav', 'sec', 'cred'].forEach(k => s[k] += a[k] || 0); s.maq += a.maq; return s; }, { receita: 0, vendas: 0, ciclos: 0, lav: 0, sec: 0, cred: 0, maq: 0 });
-    const val = met === 'giro' ? (T.maq ? T.ciclos / T.maq / D.dias : 0) : met === 'ticket' ? (T.ciclos ? T.receita / T.ciclos : 0) : (T[met] !== undefined ? T[met] : T.receita);
+    const TG = D.lista.reduce((s, a) => { if (!isParceria(a.pdv)) { s.c += a.lav + a.sec; s.m += a.maq; } return s; }, { c: 0, m: 0 });
+    const val = met === 'giro' ? (TG.m ? TG.c / TG.m / D.dias : 0) : met === 'ticket' ? (T.ciclos ? T.receita / T.ciclos : 0) : (T[met] !== undefined ? T[met] : T.receita);
     const m = _QA_MET[met] && T[met] !== undefined || met === 'giro' || met === 'ticket' ? met : 'receita';
     return resp(`${_QA_MET[m].rot}: ${_QA_MET[m].f(val)}`, _qaTabela(['Indicador', 'Valor'], [
       { cols: ['Faturamento', fmtBRL(T.receita)] }, { cols: ['Vendas', T.vendas.toLocaleString('pt-BR')] }, { cols: ['Utilizações (lav. / sec.)', `${T.ciclos.toLocaleString('pt-BR')} (${T.lav.toLocaleString('pt-BR')} / ${T.sec.toLocaleString('pt-BR')})`] },
-      { cols: ['Ticket médio', fmtBRL(T.ciclos ? T.receita / T.ciclos : 0)] }, { cols: ['Ciclos médios da rede', fmtN(T.maq ? T.ciclos / T.maq / D.dias : 0, 1)] }, { cols: ['PDVs com venda', D.lista.length] }]));
+      { cols: ['Ticket médio', fmtBRL(T.ciclos ? T.receita / T.ciclos : 0)] }, { cols: ['Ciclos médios da rede (sem parcerias)', fmtN(TG.m ? TG.c / TG.m / D.dias : 0, 1)] }, { cols: ['PDVs com venda', D.lista.length] }]));
   }
   // 8) Ranking
   if (met || temRanking) {
@@ -5132,7 +5140,7 @@ function renderWeatherChart() {
   const nd = n => `${n} dia${n === 1 ? '' : 's'}`;
   const maqRede = Math.max(1, calcCiclosPorMaquinaDia(filtered, getFilteredDaysCount()).maquinas);
   const ciclosDia = {};
-  filtered.forEach(r => { const d = _rd(r); if (!d) return; const k = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; ciclosDia[k] = (ciclosDia[k] || 0) + getRowCycles(r); });
+  filtered.forEach(r => { if (isParceria(getCanonicalPdvName(r))) return; const d = _rd(r); if (!d) return; const k = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; ciclosDia[k] = (ciclosDia[k] || 0) + getRowCycles(r); });
   const hojeK = _isoData(new Date());
   const dias = D.time.map((t, i) => ({ t, g: Math.round((ciclosDia[t] || 0) / maqRede * 100) / 100, r: D.rain_sum[i] == null ? 0 : D.rain_sum[i],
     tmin: D.temperature_2m_min[i], tmax: D.temperature_2m_max[i], temDado: (ciclosDia[t] || 0) > 0 }));
