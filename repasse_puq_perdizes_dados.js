@@ -370,6 +370,7 @@ Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25004 - SECA - 01;7;
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25005 - LAVA - 01;7;Não Informado;7;Não utilizado;10/12/2026;18:56:49;888BC736000A4F4F8BED3A3006CCDE2F;121003344950;3D04C01E32;Débito;PagBank;MAESTRO;Gabriel Donati;44764338807;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;26490 - LAVA - 04;6,99;Não Informado;6,99;Não utilizado;10/12/2026;18:57:57;D4ED62CF05544473B67E71162C7A5042;121060844951;94FB4623B4;Débito;PagBank;MAESTRO;Gabriel Donati;44764338807;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25474 - LAVA - 1;7;Não Informado;7;Não utilizado;10/12/2026;19:12:06;CAE2602EEC0345D28AC28DDBA8E992D0;121039910438;4873E7A968;Débito;PagBank;MAESTRO;Vinicius;45557202889;020924
+Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25006 - SECA - 02;7;Aguardando;7;Não utilizado;10/12/2026;19:31:29;DEB4FE92C81645ADAFC2191409C50C81;121096244952;6E30C5F0A7;Débito;PagBank;MAESTRO;Gabriel Donati;44764338807;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;26490;6,99;Não Informado;6,99;Não utilizado;01/11/2026;01:32:45;FC9DB520E5974C57B6EE11FA274932F8;110134543295;D08C8C8F23;Débito;PagSeguro;MASTER;Clayton Takemoto;30741749866;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25006;7;Não Informado;7;Não utilizado;01/11/2026;02:14:38;DB423C27FEF44315975A014792D797AF;110187843296;1E5883FA82;Débito;PagSeguro;MASTER;Clayton Takemoto;30741749866;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25005;6,99;Não Informado;6,99;Não utilizado;01/11/2026;06:51:34;F146E05375B94E27B91BA88C23D6FFD0;110146043297;4EE79D0C80;Crédito;PagSeguro;MASTER;Eleonora;03324384575;040920241459
@@ -20949,4 +20950,4 @@ Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$
   "SQInsights": `
 Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$);Total;Código Promocional;Data;Hora;Nº Logico;NSU;Autorização;Tipo Cartão;Rede;Bandeira;Usuário;Nº Cartão;Matricula`
 };
-window.LAVAI_REPASSE_ATUALIZADO = "10/12/2026 às 19:25";
+window.LAVAI_REPASSE_ATUALIZADO = "10/12/2026 às 19:35";
