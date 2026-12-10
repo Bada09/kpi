@@ -197,7 +197,7 @@ window.LAVAI_CUSTOS_PDV = [
   },
   {
     "pdv": "31# Gestão PUQ - Perdizes",
-    "stack": 3,
+    "stack": 5,
     "tipo": "CONDO",
     "internet": 0.0,
     "mp": 100.0,
