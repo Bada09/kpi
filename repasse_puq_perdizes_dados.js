@@ -346,6 +346,8 @@ Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25007 - LAVA - 02;7;
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25004 - SECA - 01;7;Aguardando;7;Não utilizado;10/12/2026;13:51:48;936C69A0E0464A6F8E4B6FC41497264E;121088544926;8DFF11F668;Débito;PagBank;MAESTRO;Sophia Prata;40162198841;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25007 - LAVA - 02;7;Aguardando;7;Não utilizado;10/12/2026;14:19:15;7AC55DE728EE4FECB70D00B0586F4777;121079544927;30D8B81EAD;Crédito;PagBank;MASTERCARD;Maria;04305911108;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25343 - LAVA - 03;6,99;Aguardando;6,99;Não utilizado;10/12/2026;14:21:25;EE184ABACA6C499590DB5EF5E8F95A9F;121006944929;158FC7ADB5;Débito;PagBank;MAESTRO;Maria;04305911108;040920241459
+Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25005 - LAVA - 01;7;Aguardando;7;Não utilizado;10/12/2026;14:35:42;313D573C68F745BA8F516D3CCA9186E7;121078744930;381265EAC8;Débito;PagBank;MASTERCARD;Rafael;06722305180;040920241459
+Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;26490 - LAVA - 04;6,99;Aguardando;6,99;Não utilizado;10/12/2026;14:37:13;9048F38BE15E410285C8FBC29B33F038;121005844931;BD114621C8;Débito;PagBank;MASTERCARD;Rafael;06722305180;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;26490;6,99;Não Informado;6,99;Não utilizado;01/11/2026;01:32:45;FC9DB520E5974C57B6EE11FA274932F8;110134543295;D08C8C8F23;Débito;PagSeguro;MASTER;Clayton Takemoto;30741749866;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25006;7;Não Informado;7;Não utilizado;01/11/2026;02:14:38;DB423C27FEF44315975A014792D797AF;110187843296;1E5883FA82;Débito;PagSeguro;MASTER;Clayton Takemoto;30741749866;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25005;6,99;Não Informado;6,99;Não utilizado;01/11/2026;06:51:34;F146E05375B94E27B91BA88C23D6FFD0;110146043297;4EE79D0C80;Crédito;PagSeguro;MASTER;Eleonora;03324384575;040920241459
@@ -20925,4 +20927,4 @@ Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$
   "SQInsights": `
 Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$);Total;Código Promocional;Data;Hora;Nº Logico;NSU;Autorização;Tipo Cartão;Rede;Bandeira;Usuário;Nº Cartão;Matricula`
 };
-window.LAVAI_REPASSE_ATUALIZADO = "10/12/2026 às 14:33";
+window.LAVAI_REPASSE_ATUALIZADO = "10/12/2026 às 14:43";
