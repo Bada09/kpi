@@ -355,6 +355,9 @@ Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25005 - LAVA - 01;7;
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25007 - LAVA - 02;6,99;Aguardando;6,99;Não utilizado;10/12/2026;15:36:33;92A87D0C7A994972B3623EC45DEA8F54;634418933401;C623F2947C;Crédito;PagBank;VISA;Bianca;07922190743;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25343 - LAVA - 03;7;Aguardando;7;Não utilizado;10/12/2026;15:37:17;CC862A09F4E14B37AAC03092CDEEBC9C;634418937296;1E602EB377;Crédito;PagBank;VISA;Bianca;07922190743;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;26490 - LAVA - 04;6,99;Aguardando;6,99;Não utilizado;10/12/2026;15:37:57;02EA4E43343B4F17B2540430497A2C3D;634418937892;B81BF546E7;Crédito;PagBank;VISA;Bianca;07922190743;040920241459
+Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25005 - LAVA - 01;7;Aguardando;7;Não utilizado;10/12/2026;16:17:06;758098AC879F44059C92808C97541B3D;634419309013;17D2D0923A;Crédito;PagBank;VISA;Bianca;07922190743;040920241459
+Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25006 - SECA - 02;6,99;Aguardando;6,99;Não utilizado;10/12/2026;16:18:54;B28A1BFD7FCD4AFB81D1E50EF5834EE1;634419557209;4EE3BA4E40;Crédito;PagBank;VISA;Bianca;07922190743;040920241459
+Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;26490 - LAVA - 04;7;Aguardando;7;Não utilizado;10/12/2026;16:20:26;994671204943459F90CBCE63B116E615;634419566863;463DF2751D;Crédito;PagBank;VISA;Bianca;07922190743;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;26490;6,99;Não Informado;6,99;Não utilizado;01/11/2026;01:32:45;FC9DB520E5974C57B6EE11FA274932F8;110134543295;D08C8C8F23;Débito;PagSeguro;MASTER;Clayton Takemoto;30741749866;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25006;7;Não Informado;7;Não utilizado;01/11/2026;02:14:38;DB423C27FEF44315975A014792D797AF;110187843296;1E5883FA82;Débito;PagSeguro;MASTER;Clayton Takemoto;30741749866;040920241459
 Estoque - LAVAI;31# Gestão PUQ - Perdizes;;;TEF;Indefinido;25005;6,99;Não Informado;6,99;Não utilizado;01/11/2026;06:51:34;F146E05375B94E27B91BA88C23D6FFD0;110146043297;4EE79D0C80;Crédito;PagSeguro;MASTER;Eleonora;03324384575;040920241459
@@ -20934,4 +20937,4 @@ Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$
   "SQInsights": `
 Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$);Total;Código Promocional;Data;Hora;Nº Logico;NSU;Autorização;Tipo Cartão;Rede;Bandeira;Usuário;Nº Cartão;Matricula`
 };
-window.LAVAI_REPASSE_ATUALIZADO = "10/12/2026 às 16:13";
+window.LAVAI_REPASSE_ATUALIZADO = "10/12/2026 às 16:23";
