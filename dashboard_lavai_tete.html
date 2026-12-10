@@ -2892,15 +2892,27 @@ function renderKPIs(){
       prevDeltaHtml = `<span class="${cls}">${arrow} ${diffPct >= 0 ? '+' : ''}${fmtN(diffPct, 1)}%</span><span>vs. período ant. (${fmtBRL(prevTotal)})</span>`;
     }
   }
+  if (datesInFiltered.length > 0 && numDays > 90) {
+    // Período longo (ex.: ano de 2025): compara com o mesmo período do ano anterior
+    const ivAnt = _intervalosPeriodo().map(([a, b]) => [new Date(a.getFullYear() - 1, a.getMonth(), a.getDate()).getTime(), new Date(b.getFullYear() - 1, b.getMonth(), b.getDate(), 23, 59, 59).getTime()]);
+    const hojeLim = Date.now() - 365 * 86400000;
+    const prevTotal = allRows.reduce((s, r) => {
+      const ms = _rms(r); if (ms === null || ms > hojeLim || !ivAnt.some(([a, b]) => ms >= a && ms <= b)) return s;
+      return _passaFiltrosAtivos(r) ? s + _rv(r) : s;
+    }, 0);
+    if (prevTotal > 0) {
+      const diffPct = ((total - prevTotal) / prevTotal) * 100;
+      prevDeltaHtml = `<span class="${diffPct >= 0 ? 'exec-delta-up' : 'exec-delta-down'}">${diffPct >= 0 ? '↗ +' : '↘ '}${fmtN(diffPct, 1)}%</span><span>vs. mesmo período do ano anterior (${fmtBRL(prevTotal)})</span>`;
+    }
+  }
   document.getElementById('kpi-revenue-delta').innerHTML = prevDeltaHtml;
 
   const pdvsAtivos = new Set(); let totalTorres = 0;
   filtered.forEach(r => {
     const pdv = normalizePdvName((r[C.maquina] || '').trim());
     if (!pdv) return;
-    const custoObj = findCustoPDV(pdv);
-    if (!custoObj) return;
-    if (!pdvsAtivos.has(custoObj.pdv)) { pdvsAtivos.add(custoObj.pdv); totalTorres += custoObj.stack; }
+    const custoObj = findCustoPDV(pdv), nome = custoObj ? custoObj.pdv : getCanonicalPdvName(r);
+    if (!pdvsAtivos.has(nome)) { pdvsAtivos.add(nome); totalTorres += custoObj ? (custoObj.stack || 1) : 1; }
   });
   const totalMaquinas = totalTorres * 2;
   document.getElementById('kpi-pdvs-val').textContent = pdvsAtivos.size.toLocaleString('pt-BR');
@@ -2988,17 +3000,27 @@ function renderKPIs(){
     return true;
   };
 
-  const todayRows = allRows.filter(r => r[C.data] === todayStr && matchActiveFilters(r));
-  const yesterdayRows = allRows.filter(r => r[C.data] === yesterdayStr && matchActiveFilters(r));
+  // Período que termina antes de hoje (ex.: ano de 2025): o card usa o último dia do período no lugar de "hoje"
+  const _ivs = _intervalosPeriodo(), _fimPer = _ivs.reduce((m, x) => x[1] > m ? x[1] : m, _ivs[0][1]);
+  const _hoje0 = _dia(new Date()), passado = _fimPer < _hoje0;
+  let refDia = _hoje0;
+  if (passado) { let mx = -Infinity; filtered.forEach(r => { const ms = _rms(r); if (ms !== null && ms > mx) mx = ms; }); refDia = isFinite(mx) ? new Date(mx) : _fimPer; }
+  const _fmtStr = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+  const refStr = passado ? _fmtStr(refDia) : todayStr;
+  const antStr = passado ? _fmtStr(new Date(refDia.getFullYear(), refDia.getMonth(), refDia.getDate() - 1)) : yesterdayStr;
+  const todayRows = allRows.filter(r => r[C.data] === refStr && matchActiveFilters(r));
+  const yesterdayRows = allRows.filter(r => r[C.data] === antStr && matchActiveFilters(r));
   const todayCount = todayRows.filter(r => !isCredito(r)).length;
   const yesterdayCount = yesterdayRows.filter(r => !isCredito(r)).length;
 
-  const now = new Date();
+  const now = passado ? new Date(refDia.getFullYear(), refDia.getMonth(), refDia.getDate(), 23, 59) : new Date();
   const todayDow = now.getDay();
   const dowShort = ['domingos', 'segundas', 'terças', 'quartas', 'quintas', 'sextas', 'sábados'][todayDow];
-  document.getElementById('kpi-today-yesterday-title').textContent = `Utilizações Hoje (vs. ${DOW[todayDow]})`;
+  document.getElementById('kpi-today-yesterday-title').textContent = passado ? `Utilizações em ${refStr.slice(0, 5)} (${DOW[todayDow]})` : `Utilizações Hoje (vs. ${DOW[todayDow]})`;
   document.getElementById('kpi-today-count').textContent = todayCount.toLocaleString('pt-BR');
   document.getElementById('kpi-yesterday-count').textContent = yesterdayCount.toLocaleString('pt-BR');
+  const _lblOntem = document.getElementById('kpi-yesterday-count').parentElement;
+  if (_lblOntem && _lblOntem.firstChild && _lblOntem.firstChild.nodeType === 3) _lblOntem.firstChild.textContent = passado ? 'Dia anterior: ' : 'Ontem: ';
 
   const curMinutes = now.getHours() * 60 + now.getMinutes();
   const sameDowTotals = {};
@@ -3019,7 +3041,7 @@ function renderKPIs(){
     const wowPct = ((todayCount - dowAvgSameHour) / dowAvgSameHour) * 100;
     const cls = wowPct >= 0 ? 'exec-delta-up' : 'exec-delta-down';
     const arrow = wowPct >= 0 ? '↗' : '↘';
-    document.getElementById('kpi-wow-compare').innerHTML = `<span class="${cls}">${arrow} ${wowPct >= 0 ? '+' : ''}${fmtN(wowPct, 0)}%</span><span>vs. média das ${dowShort} (até agora)</span>`;
+    document.getElementById('kpi-wow-compare').innerHTML = `<span class="${cls}">${arrow} ${wowPct >= 0 ? '+' : ''}${fmtN(wowPct, 0)}%</span><span>vs. média das ${dowShort}${passado ? ' anteriores' : ' (até agora)'}</span>`;
   } else {
     document.getElementById('kpi-wow-compare').innerHTML = `<span>Sem histórico recente de ${dowShort}</span>`;
   }
@@ -3075,12 +3097,19 @@ function renderKPIs(){
     return true;
   });
 
-  const cutoff24h = now.getTime() - (24 * 3600 * 1000);
   const pdvsWithRecentSale = new Set();
-  allRows.forEach(r => {
-    const ms = getRowTimestampMs(r);
-    if (ms >= cutoff24h) pdvsWithRecentSale.add(getCanonicalPdvName(r));
-  });
+  if (passado) {
+    // Período passado: base = PDVs com movimento no período; ativos = venderam na última semana do período
+    expectedPdvs.length = 0; [...pdvsAtivos].sort().forEach(n => expectedPdvs.push({ pdv: n }));
+    const lim = refDia.getTime() - 6 * 86400000;
+    filtered.forEach(r => { const ms = _rms(r); if (ms !== null && ms >= lim) pdvsWithRecentSale.add(getCanonicalPdvName(r)); });
+  } else {
+    const cutoff24h = now.getTime() - (24 * 3600 * 1000);
+    allRows.forEach(r => {
+      const ms = getRowTimestampMs(r);
+      if (ms >= cutoff24h) pdvsWithRecentSale.add(getCanonicalPdvName(r));
+    });
+  }
 
   const totalExpectedCount = expectedPdvs.length || pdvsAtivos.size;
   const healthyCount = expectedPdvs.length > 0
@@ -3090,24 +3119,24 @@ function renderKPIs(){
   const healthPct = totalExpectedCount > 0 ? Math.round((healthyCount / totalExpectedCount) * 100) : 100;
 
   document.getElementById('kpi-health-active').textContent = healthyCount;
-  document.getElementById('kpi-health-total').textContent = `/ ${totalExpectedCount} PDVs Ativos`;
+  document.getElementById('kpi-health-total').textContent = passado ? `/ ${totalExpectedCount} PDVs no período` : `/ ${totalExpectedCount} PDVs Ativos`;
 
   const healthBadge = document.getElementById('kpi-health-badge');
   const healthCard = document.getElementById('card-network-health');
   const healthFooter = document.getElementById('kpi-health-footer');
 
   if (silentPdvs.length === 0) {
-    healthBadge.textContent = '100% Operacional';
+    healthBadge.textContent = passado ? '100% ativos no fim' : '100% Operacional';
     healthBadge.className = 'exec-pill mint';
     healthCard.className = 'exec-card accent-mint';
-    healthFooter.innerHTML = `<span class="status-dot ok"></span><span>Nenhum PDV sem utilização &gt; 24h</span>`;
+    healthFooter.innerHTML = `<span class="status-dot ok"></span><span>${passado ? 'Todos venderam na última semana do período' : 'Nenhum PDV sem utilização &gt; 24h'}</span>`;
   } else {
-    healthBadge.textContent = `${healthPct}% Operacional`;
+    healthBadge.textContent = passado ? `${healthPct}% ativos no fim` : `${healthPct}% Operacional`;
     healthBadge.className = silentPdvs.length <= 2 ? 'exec-pill amber' : 'exec-pill red';
     healthCard.className = silentPdvs.length <= 2 ? 'exec-card accent-sun' : 'exec-card';
     const preview = silentPdvs.slice(0, 2).map(n => n.replace(/^\d+#\s*/, '')).join(', ');
     const extra = silentPdvs.length > 2 ? ` +${silentPdvs.length - 2}` : '';
-    healthFooter.innerHTML = `<span class="status-dot ${silentPdvs.length <= 2 ? 'warn' : 'danger'}"></span><span>Sem venda &gt;24h: <strong>${preview}${extra}</strong></span>`;
+    healthFooter.innerHTML = `<span class="status-dot ${silentPdvs.length <= 2 ? 'warn' : 'danger'}"></span><span>${passado ? `Sem venda na última semana (até ${refStr.slice(0, 5)})` : 'Sem venda &gt;24h'}: <strong>${preview}${extra}</strong></span>`;
   }
 
   document.getElementById('kpi-park-footer').innerHTML = `<span class="status-dot ok"></span><span>${pdvsAtivos.size} PDVs com movimento • Stack médio ${pdvsAtivos.size > 0 ? fmtN(totalTorres / pdvsAtivos.size, 1) : '0,0'}</span>`;
@@ -3783,7 +3812,7 @@ function renderMachineCycles() {
   document.getElementById('kpi-machine-cycles-val').textContent = valStr;
   document.getElementById('kpi-machine-cycles-sub').innerHTML = r.parcial
     ? `<span>Hoje (parcial) • Meta ideal: 2,5 • ${r.pdvs} PDVs</span>`
-    : `<span>Até ontem (${r.dias} dias) • Meta ideal: 2,5 • ${r.pdvs} PDVs • Stack médio ${r.pdvs > 0 ? fmtN(r.torres / r.pdvs, 1) : '0,0'}</span>`;
+    : `<span>${_projecaoInfo().consolidado ? `Período fechado (${r.dias} dias)` : `Até ontem (${r.dias} dias)`} • Meta ideal: 2,5 • ${r.pdvs} PDVs • Stack médio ${r.pdvs > 0 ? fmtN(r.torres / r.pdvs, 1) : '0,0'}</span>`;
   const refEl = document.getElementById('kpi-ticket-cycles-ref');
   if (refEl) refEl.textContent = valStr;
 }
