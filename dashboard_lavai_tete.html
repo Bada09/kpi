@@ -1050,7 +1050,7 @@ body{padding-bottom:88px}
     scroll-margin-top:10px;
   }
 
-  /* BLOCO 1: Pergunte ao painel (tipografia legível igual ao ticker) */
+  /* BLOCO 2: Pergunte ao painel (tipografia legível igual ao ticker) */
   .qa-top-card{
     min-height:auto !important;
     display:block;
@@ -1068,7 +1068,7 @@ body{padding-bottom:88px}
   .qa-hero-ex button i{font-size:12px}
   .mob-swipe-hint{display:none !important}
 
-  /* BLOCO 2: Cabeçalho LAVAÍ + Filtros */
+  /* BLOCO 1: Cabeçalho LAVAÍ + Filtros */
   header{
     min-height:auto !important;
     padding:16px;margin-bottom:0;border-radius:18px;
@@ -1226,34 +1226,6 @@ body{padding-bottom:88px}
 
 <div class="app-container">
 
-  <!-- CARD INDEPENDENTE NO TOPO: PERGUNTE AO PAINEL -->
-  <section class="qa-top-card" role="search" aria-label="Pergunte ao painel">
-    <div class="qa-top-head">
-      <div class="qa-top-title">
-        <i class="fas fa-wand-magic-sparkles"></i>
-        <span>Pergunte ao painel</span>
-        <span class="qa-hero-tag">novo</span>
-      </div>
-    </div>
-    <p class="qa-top-sub">Veja a resposta calculada com os dados: faturamento, fichas (SQI), utilizações, lavagens × secagens, ciclos médios, prejuízo, PDVs parados e horários — por PDV, tipo de negócio ou período. Clique no campo para ver sugestões.</p>
-    <form class="qa-hero-form" onsubmit="event.preventDefault();perguntarDoTopo()">
-      <input id="qa-hero-input" type="text" autocomplete="off" placeholder="Ex.: onde tem mais secagens do que lavagens?" aria-label="Sua pergunta" role="combobox" aria-controls="qa-sugestoes" aria-expanded="false" onfocus="mostrarSugestoes()" oninput="mostrarSugestoes()" onkeydown="navegarSugestoes(event)" onblur="setTimeout(esconderSugestoes,150)">
-      <button type="button" class="qa-mic" data-alvo="qa-hero-input" onclick="ouvirPergunta(this)" aria-label="Perguntar falando" title="Perguntar falando" hidden><i class="fas fa-microphone"></i></button>
-      <button type="submit" aria-label="Perguntar"><i class="fas fa-paper-plane"></i><span class="txt"> Perguntar</span></button>
-    </form>
-    <div class="qa-hero-ex" aria-label="Atalhos de perguntas">
-      <span class="rot">Atalhos:</span>
-      <button type="button" onclick="perguntarDoTopo('Quanto tem de combo Lav+Sec por PDV?')"><i class="fas fa-link"></i>Combo Lav+Sec</button>
-      <button type="button" onclick="perguntarDoTopo('Onde tem mais secagens do que lavagens?')"><i class="fas fa-scale-unbalanced"></i>Mais secagem que lavagem</button>
-      <button type="button" onclick="perguntarDoTopo('Quais PDVs estão no prejuízo?')"><i class="fas fa-triangle-exclamation"></i>PDVs no prejuízo</button>
-      <button type="button" onclick="perguntarDoTopo('Quais PDVs estão sem venda há mais de 24h?')"><i class="fas fa-plug-circle-xmark"></i>Sem venda &gt;24h</button>
-      <button type="button" onclick="perguntarDoTopo('Qual PDV tem os menores ciclos médios?')"><i class="fas fa-gauge"></i>Menores ciclos médios</button>
-    </div>
-    <button type="button" class="mob-swipe-hint" onclick="mobIrPagina(1)">
-      <span>Deslize para ver os indicadores</span> <i class="fas fa-chevron-down"></i>
-    </button>
-  </section>
-
   <!-- HEADER ENXUTO COM BADGES CONTEXTUAIS E FILTROS -->
   <header>
     <div class="brand-section">
@@ -1307,6 +1279,34 @@ var t=setInterval(function(){if(!el||!ld||ld.classList.contains('hidden')){retur
       </div>
     </div>
   </header>
+
+  <!-- CARD INDEPENDENTE NO TOPO: PERGUNTE AO PAINEL -->
+  <section class="qa-top-card" role="search" aria-label="Pergunte ao painel">
+    <div class="qa-top-head">
+      <div class="qa-top-title">
+        <i class="fas fa-wand-magic-sparkles"></i>
+        <span>Pergunte ao painel</span>
+        <span class="qa-hero-tag">novo</span>
+      </div>
+    </div>
+    <p class="qa-top-sub">Veja a resposta calculada com os dados: faturamento, fichas (SQI), utilizações, lavagens × secagens, ciclos médios, prejuízo, PDVs parados e horários — por PDV, tipo de negócio ou período. Clique no campo para ver sugestões.</p>
+    <form class="qa-hero-form" onsubmit="event.preventDefault();perguntarDoTopo()">
+      <input id="qa-hero-input" type="text" autocomplete="off" placeholder="Ex.: onde tem mais secagens do que lavagens?" aria-label="Sua pergunta" role="combobox" aria-controls="qa-sugestoes" aria-expanded="false" onfocus="mostrarSugestoes()" oninput="mostrarSugestoes()" onkeydown="navegarSugestoes(event)" onblur="setTimeout(esconderSugestoes,150)">
+      <button type="button" class="qa-mic" data-alvo="qa-hero-input" onclick="ouvirPergunta(this)" aria-label="Perguntar falando" title="Perguntar falando" hidden><i class="fas fa-microphone"></i></button>
+      <button type="submit" aria-label="Perguntar"><i class="fas fa-paper-plane"></i><span class="txt"> Perguntar</span></button>
+    </form>
+    <div class="qa-hero-ex" aria-label="Atalhos de perguntas">
+      <span class="rot">Atalhos:</span>
+      <button type="button" onclick="perguntarDoTopo('Quanto tem de combo Lav+Sec por PDV?')"><i class="fas fa-link"></i>Combo Lav+Sec</button>
+      <button type="button" onclick="perguntarDoTopo('Onde tem mais secagens do que lavagens?')"><i class="fas fa-scale-unbalanced"></i>Mais secagem que lavagem</button>
+      <button type="button" onclick="perguntarDoTopo('Quais PDVs estão no prejuízo?')"><i class="fas fa-triangle-exclamation"></i>PDVs no prejuízo</button>
+      <button type="button" onclick="perguntarDoTopo('Quais PDVs estão sem venda há mais de 24h?')"><i class="fas fa-plug-circle-xmark"></i>Sem venda &gt;24h</button>
+      <button type="button" onclick="perguntarDoTopo('Qual PDV tem os menores ciclos médios?')"><i class="fas fa-gauge"></i>Menores ciclos médios</button>
+    </div>
+    <button type="button" class="mob-swipe-hint" onclick="mobIrPagina(2)">
+      <span>Deslize para ver os indicadores</span> <i class="fas fa-chevron-down"></i>
+    </button>
+  </section>
 
   <!-- NAVEGAÇÃO + CONTROLE SEGMENTADO ÚNICO + BOTÃO FILTROS AVANÇADOS -->
   <div class="nav-controls-row">
@@ -5345,8 +5345,8 @@ document.addEventListener('DOMContentLoaded', () => { fetchWeatherData(); });
 
 <!-- NAVEGAÇÃO POR PÁGINAS NO MÓBILE -->
 <nav class="mob-page-nav" id="mob-page-nav" aria-label="Páginas do painel">
-  <button type="button" class="mob-pg-btn ativo" data-mpg="0" onclick="mobIrPagina(0)"><i class="fas fa-wand-magic-sparkles"></i> Perguntar</button>
-  <button type="button" class="mob-pg-btn" data-mpg="1" onclick="mobIrPagina(1)"><i class="fas fa-sliders"></i> Filtros</button>
+  <button type="button" class="mob-pg-btn ativo" data-mpg="0" onclick="mobIrPagina(0)"><i class="fas fa-sliders"></i> Filtros</button>
+  <button type="button" class="mob-pg-btn" data-mpg="1" onclick="mobIrPagina(1)"><i class="fas fa-wand-magic-sparkles"></i> Perguntar</button>
   <button type="button" class="mob-pg-btn" data-mpg="2" onclick="mobIrPagina(2)"><i class="fas fa-sack-dollar"></i> Receita</button>
   <button type="button" class="mob-pg-btn" data-mpg="3" onclick="mobIrPagina(3)"><i class="fas fa-network-wired"></i> Rede</button>
   <button type="button" class="mob-pg-btn" data-mpg="4" onclick="mobIrPagina(4)"><i class="fas fa-trophy"></i> Ranking</button>
@@ -5355,8 +5355,8 @@ document.addEventListener('DOMContentLoaded', () => { fetchWeatherData(); });
 <script>
 (function(){
   const getMobTargets = () => [
-    document.querySelector('.qa-top-card'),
     document.querySelector('header'),
+    document.querySelector('.qa-top-card'),
     document.querySelector('.kpi-exec-row-1'),
     document.querySelector('.kpi-exec-row-2'),
     document.querySelector('.dashboard-grid'),
