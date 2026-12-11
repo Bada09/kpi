@@ -1,5 +1,31 @@
 window.LAVAI_VMPAY_DATA = `
 Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$);Total;Código Promocional;Data;Hora;Nº Logico;NSU;Autorização;Tipo Cartão;Rede;Bandeira;Usuário;Nº Cartão;Matricula
+Estoque - LAVAÍ;5# Extra Glicério;;VMPay;VMPay;Secadora;2;14,99;Não Informado;14,99;Não utilizado;11/12/2026;13:42:11;;1081738783;;Crédito;Vertipay;Mastercard;;;
+Estoque - LAVAÍ;26# Condominio Grevilia;;VMPay;VMPay;Secadora;2;14,99;Não Informado;14,99;Não utilizado;11/12/2026;13:20:35;;1081715549;;Crédito;Vertipay;Visa;;;
+Estoque - LAVAÍ;37# Mini Extra Rio Branco;;VMPay;VMPay;Lavadora;1;14,99;Não Informado;14,99;Não utilizado;11/12/2026;13:08:52;;1081703751;;Crédito;Vertipay;Mastercard;;;
+Estoque - LAVAÍ;5# Extra Glicério;;VMPay;VMPay;Lavadora;1;14,99;Não Informado;14,99;Não utilizado;11/12/2026;13:03:38;;1081697439;;Crédito;Vertipay;Mastercard;;;
+Estoque - LAVAÍ;26# Condominio Grevilia;;VMPay;VMPay;Lavadora;1;14,99;Não Informado;14,99;Não utilizado;11/12/2026;12:42:07;;1081675346;;Crédito;Vertipay;Visa;;;
+Estoque - LAVAÍ;38# Condomínio Imigrantes;;VMPay;VMPay;Lavadora;1;16,0;Não Informado;16,0;Não utilizado;11/12/2026;12:37:29;;1081670089;;Débito;Vertipay;Visa;;;
+Estoque - LAVAÍ;38# Condomínio Imigrantes;;VMPay;VMPay;Secadora;2;16,0;Não Informado;16,0;Não utilizado;11/12/2026;12:35:56;;1081668231;;Débito;Vertipay;Visa;;;
+Estoque - LAVAÍ;38# Condomínio Imigrantes;;VMPay;VMPay;Lavadora;1;16,0;Não Informado;16,0;Não utilizado;11/12/2026;11:58:51;;1081631122;;Débito;Vertipay;Visa;;;
+Estoque - LAVAÍ;5# Extra Glicério;;VMPay;VMPay;Lavadora;1;14,99;Não Informado;14,99;Não utilizado;11/12/2026;11:14:23;;1081596004;;Débito;Vertipay;Visa;;;
+Estoque - LAVAÍ;5# Extra Glicério;;VMPay;VMPay;Lavadora;1;14,99;Não Informado;14,99;Não utilizado;11/12/2026;11:13:12;;1081595188;;Débito;Vertipay;Visa;;;
+Estoque - LAVAÍ;4# Extra Palmeiras;;VMPay;VMPay;Secadora;2;14,99;Não Informado;14,99;Não utilizado;11/12/2026;11:08:37;;1081592660;;Crédito;Vertipay;Mastercard;;;
+Estoque - LAVAÍ;38# Condomínio Imigrantes;;VMPay;VMPay;Secadora;2;16,0;Não Informado;16,0;Não utilizado;11/12/2026;10:34:25;;1081570499;;Débito;Vertipay;Mastercard;;;
+Estoque - LAVAÍ;8# Lopes - Jacu Pessego;;VMPay;VMPay;Secadora;2;14,99;Não Informado;14,99;Não utilizado;11/12/2026;10:30:32;;1081567474;;Débito;Vertipay;Visa;;;
+Estoque - LAVAÍ;4# Extra Palmeiras;;VMPay;VMPay;Lavadora;1;14,99;Não Informado;14,99;Não utilizado;11/12/2026;10:26:24;;1081565520;;Crédito;Vertipay;Mastercard;;;
+Estoque - LAVAÍ;7# Dia - Maria Luiza;;VMPay;VMPay;Secadora;2;16,0;Não Informado;16,0;Não utilizado;11/12/2026;10:24:36;;1081564301;;Débito;Vertipay;Visa;;;
+Estoque - LAVAÍ;38# Condomínio Imigrantes;;VMPay;VMPay;Lavadora;1;16,0;Não Informado;16,0;Não utilizado;11/12/2026;09:56:20;;1081544563;;Débito;Vertipay;Mastercard;;;
+Estoque - LAVAÍ;7# Dia - Maria Luiza;;VMPay;VMPay;Lavadora;1;16,0;Não Informado;16,0;Não utilizado;11/12/2026;09:53:12;;1081542930;;Débito;Vertipay;Visa;;;
+Estoque - LAVAÍ;5# Extra Glicério;;VMPay;VMPay;Secadora;2;14,99;Não Informado;14,99;Não utilizado;11/12/2026;09:48:13;;1081538437;;Crédito;Vertipay;Visa;;;
+Estoque - LAVAÍ;5# Extra Glicério;;VMPay;VMPay;Lavadora;1;14,99;Não Informado;14,99;Não utilizado;11/12/2026;09:06:59;;1081510865;;Crédito;Vertipay;Visa;;;
+Estoque - LAVAÍ;5# Extra Glicério;;VMPay;VMPay;Lavadora;1;14,99;Não Informado;14,99;Não utilizado;11/12/2026;08:25:38;;1081484045;;Débito;Vertipay;Mastercard;;;
+Estoque - LAVAÍ;26# Condominio Grevilia;;VMPay;VMPay;Secadora;2;14,99;Não Informado;14,99;Não utilizado;10/12/2026;23:52:35;;1081350867;;Débito;Vertipay;Mastercard;;;
+Estoque - LAVAÍ;26# Condominio Grevilia;;VMPay;VMPay;Lavadora;1;14,99;Não Informado;14,99;Não utilizado;10/12/2026;23:51:53;;1081350860;;Débito;Vertipay;Mastercard;;;
+Estoque - LAVAÍ;26# Condominio Grevilia;;VMPay;VMPay;Lavadora;1;14,99;Não Informado;14,99;Não utilizado;10/12/2026;22:58:27;;1081316781;;Débito;Vertipay;Mastercard;;;
+Estoque - LAVAÍ;26# Condominio Grevilia;;VMPay;VMPay;Secadora;2;14,99;Não Informado;14,99;Não utilizado;10/12/2026;22:57:29;;1081316088;;Débito;Vertipay;Mastercard;;;
+Estoque - LAVAÍ;26# Condominio Grevilia;;VMPay;VMPay;Lavadora;1;14,99;Não Informado;14,99;Não utilizado;10/12/2026;22:20:25;;1081283755;;Débito;Vertipay;Mastercard;;;
+Estoque - LAVAÍ;4# Extra Palmeiras;;VMPay;VMPay;Secadora;2;14,99;Não Informado;14,99;Não utilizado;10/12/2026;20:08:07;;1081152707;;Débito;Vertipay;Visa;;;
 Estoque - LAVAÍ;37# Mini Extra Rio Branco;;VMPay;VMPay;Lavadora;1;14,99;Não Informado;14,99;Não utilizado;10/12/2026;19:33:22;;1081117021;;Crédito;Vertipay;Mastercard;;;
 Estoque - LAVAÍ;26# Condominio Grevilia;;VMPay;VMPay;Secadora;2;14,99;Não Informado;14,99;Não utilizado;10/12/2026;19:32:03;;1081115631;;Débito;Vertipay;Visa;;;
 Estoque - LAVAÍ;4# Extra Palmeiras;;VMPay;VMPay;Secadora;2;14,99;Não Informado;14,99;Não utilizado;10/12/2026;19:22:47;;1081106528;;Débito;Vertipay;Visa;;;
