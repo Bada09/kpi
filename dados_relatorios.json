@@ -1,11 +1,11 @@
 {
-  "gerado_em": "2026-12-11T20:46:59.950850-03:00",
+  "gerado_em": "2026-12-11T20:59:41.062875-03:00",
   "proxima_coleta": null,
   "status": "ok",
-  "total_transacoes": 280047,
-  "portal_transacoes": 95593,
-  "api_transacoes": 0,
+  "total_transacoes": 280062,
+  "portal_transacoes": 95602,
+  "api_transacoes": 91,
   "excel_transacoes": 86339,
   "sq_transacoes": 6864,
-  "payblu_transacoes": 12918
+  "payblu_transacoes": 12920
 }
