@@ -1,5 +1,5 @@
 window.LAVAI_STATUS = {
-  "gerado_em": "2026-12-11T22:38:53.001335-03:00",
+  "gerado_em": "2026-12-11T22:48:44.590058-03:00",
   "proxima_coleta": null,
   "status": "ok",
   "total_transacoes": 280065,
