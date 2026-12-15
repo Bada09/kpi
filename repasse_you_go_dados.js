@@ -9658,6 +9658,7 @@ LAVAÍ - You Go;34# Gestão You Go Vila Mariana;PayBlu (Private Label);PayBlu;PR
 LAVAÍ - You Go;34# Gestão You Go Vila Mariana;PayBlu (Private Label);PayBlu;PRIVATE LABEL;1 Pulso(s);1 Pulso(s);7,0;Não Informado;7,0;Não utilizado;14/12/2026;21:38:58;707317098;PB-707317098|14/12/2026|21:38:58;;Private Label;PayBlu;Private Label;NATASHA GONZAGA NASCIMENTO apto - 178;;707317098
 LAVAÍ - You Go;34# Gestão You Go Vila Mariana;PayBlu (Private Label);PayBlu;PRIVATE LABEL;1 Pulso(s);1 Pulso(s);7,0;Não Informado;7,0;Não utilizado;15/12/2026;11:03:22;359476934;PB-359476934|15/12/2026|11:03:22;;Private Label;PayBlu;Private Label;MAX SHUNJI TSUBAKI apto - 81;;359476934
 LAVAÍ - You Go;34# Gestão You Go Vila Mariana;PayBlu (Private Label);PayBlu;PRIVATE LABEL;1 Pulso(s);1 Pulso(s);7,0;Não Informado;7,0;Não utilizado;15/12/2026;11:07:04;707316858;PB-707316858|15/12/2026|11:07:04;;Private Label;PayBlu;Private Label;JOSE ROBERTO RAMOS FABRETI apto - 141;;707316858
+LAVAÍ - You Go;34# Gestão You Go Vila Mariana;PayBlu (Private Label);PayBlu;PRIVATE LABEL;1 Pulso(s);1 Pulso(s);7,0;Não Informado;7,0;Não utilizado;15/12/2026;11:43:46;707317098;PB-707317098|15/12/2026|11:43:46;;Private Label;PayBlu;Private Label;MAX SHUNJI TSUBAKI apto - 81;;707317098
 LAVAÍ - You Go;34# Gestão You Go Vila Mariana;PayBlu;PayBlu;TEF;1 Pulso(s);1 Pulso(s);7;Não Informado;7;Não utilizado;01/06/2026;08:56:13;51SKFO85H7;51SKFO85H7;51SKFO85H7;Private Label;Private Label;Private Label;BRANA SANCTOS ALÃ BONDER apto - 44;;707317126
 LAVAÍ - You Go;34# Gestão You Go Vila Mariana;PayBlu;PayBlu;TEF;1 Pulso(s);1 Pulso(s);7;Não Informado;7;Não utilizado;01/06/2026;09:17:30;DAXV9LVF4C;DAXV9LVF4C;DAXV9LVF4C;Private Label;Private Label;Private Label;Caterina Girardi - apto 148;;707317086
 LAVAÍ - You Go;34# Gestão You Go Vila Mariana;PayBlu;PayBlu;TEF;1 Pulso(s);1 Pulso(s);7;Não Informado;7;Não utilizado;01/06/2026;09:47:11;350BMFT0BR;350BMFT0BR;350BMFT0BR;Private Label;Private Label;Private Label;BRANA SANCTOS ALÃ BONDER apto - 44;;707317098
@@ -13019,4 +13020,4 @@ Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$
   "SQInsights": `
 Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$);Total;Código Promocional;Data;Hora;Nº Logico;NSU;Autorização;Tipo Cartão;Rede;Bandeira;Usuário;Nº Cartão;Matricula`
 };
-window.LAVAI_REPASSE_ATUALIZADO = "15/12/2026 às 11:40";
+window.LAVAI_REPASSE_ATUALIZADO = "15/12/2026 às 11:49";
