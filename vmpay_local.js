@@ -1,5 +1,6 @@
 window.LAVAI_VMPAY_DATA = `
 Cliente;Máquina;Modelo;Fabricante;Pagamento;Produtos;Mola;Venda (R$);Preço (R$);Total;Código Promocional;Data;Hora;Nº Logico;NSU;Autorização;Tipo Cartão;Rede;Bandeira;Usuário;Nº Cartão;Matricula
+Estoque - LAVAÍ;37# Mini Extra Rio Branco;;VMPay;VMPay;Lavadora;1;14,99;Não Informado;14,99;Não utilizado;15/12/2026;13:25:54;;1085388134;;Débito;Vertipay;Mastercard;;;
 Estoque - LAVAÍ;38# Condomínio Imigrantes;;VMPay;VMPay;Secadora;2;16,0;Não Informado;16,0;Não utilizado;15/12/2026;12:12:05;;1085313324;;Débito;Vertipay;Visa;;;
 Estoque - LAVAÍ;38# Condomínio Imigrantes;;VMPay;VMPay;Lavadora;1;16,0;Não Informado;16,0;Não utilizado;15/12/2026;11:24:29;;1085275865;;Débito;Vertipay;Visa;;;
 Estoque - LAVAÍ;38# Condomínio Imigrantes;;VMPay;VMPay;Secadora;2;16,0;Não Informado;16,0;Não utilizado;15/12/2026;11:23:57;;1085275553;;Débito;Vertipay;Visa;;;
